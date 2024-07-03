@@ -1,0 +1,117 @@
+% 
+\documentclass{jsarticle}
+
+\begin{document}
+
+\newcommand{\fun}[2]{\lambda {#1}.{#2}}
+\newcommand{\app}[2]{{#1}@{#2}}
+
+\newcommand{\bracket}[1]{\langle {#1} \rangle}
+\newcommand{\escape}[1]{\sim {#1}}
+\newcommand{\hop}[1]{\${#1}}
+
+\newcommand{\match}[1]{{\cal M}\mbox{${}^0$}(#1)}
+\newcommand{\matchc}[1]{{\cal M}\mbox{${}^1$}(#1)}
+
+\newcommand{\subst}[2]{{#1}\rightarrow{#2}}
+
+
+\begin{center}
+  Pattern matching with HO patterns \\
+  July 27, 2024
+\end{center}
+
+
+\section{Syntax}
+
+Syntax for
+level-0 expressions ($e^0$),
+level-1 expressions ($e^1$),
+level-0 values ($v^0$),
+level-1 values ($v^1$),
+level-0 patterns ($p^0$), and
+level-1 patterns ($p^1$).
+
+\begin{eqnarray*}
+e^0 & ::= & x \mid n \mid \fun{x}{e^0} \mid \app{e^0}{e^0} \mid \bracket{e^1} \\
+e^1 & ::= & x \mid n \mid \fun{x}{e^1} \mid \app{e^1}{e^1} \mid \escape{e^0} \\
+v^0 & ::= & x \mid n \mid \fun{x}{e^0} \mid \bracket{e^1} \\
+v^1 & ::= & x \mid n \mid \fun{x}{v^1} \mid \app{v^1}{v^1} \\
+p^0 & ::= & x \mid n \mid \bracket{p^1} \\
+p^1 & ::= & x \mid n \mid \fun{x}{p^1} \mid \app{p^1}{p^1} \mid \hop{f}(x,\cdots,x) \\
+\end{eqnarray*}
+where $f$ is a higher-order variable.
+
+\section{Pattern Matching}
+
+Pattern matching for level-0 values and level-0 patterns
+would result in either (1) success with a subsitution,
+or (2) failure.
+
+\begin{eqnarray*}
+\match{v^0,x} & = & [x=v^0] \\
+%
+\match{v^0,n} & = & 
+\left\{
+\begin{array}{ll}
+[] & ~~\mathrm{if}~v^0=n \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^0,\bracket{p^1}} & = &
+\left\{
+\begin{array}{ll}
+\matchc{v^1,p^1,[]} & ~~\mathrm{if}~v^0=\bracket{v^1} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\end{eqnarray*}
+
+\begin{eqnarray*}
+\matchc{v^1,x,\theta} & = & 
+\left\{
+\begin{array}{ll}
+[] & ~~\mathrm{if}~v^1=x \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,n,\theta} & = & 
+\left\{
+\begin{array}{ll}
+[] & ~~\mathrm{if}~v^1=n \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,\app{p^1_1}{p^1_2},\theta} & = &
+\left\{
+\begin{array}{ll}
+\matchc{v^1_1,p^1_1,\theta}\cup
+\matchc{v^1_2,p^1_2,\theta} & ~~\mathrm{if}~v^1=\app{v^1_1}{v^1_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,\fun{y}{p^1}} & = &
+\left\{
+\begin{array}{ll}
+\matchc{v^1_1,p^1, \theta\cup [\subst{x}{y}]} 
+& ~~\mathrm{if}~v^1=\fun{x}{v^1_1} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,\hop{f}(x_1,\cdots,x_n),\theta} & = &
+\left\{
+\begin{array}{ll}
+[\subst{f}{\fun{x_1}{\cdots\fun{x_n}{v^1\theta}}}]
+& \mathrm{if}~FV(v^1\theta) \subset \{x_1,\cdots,x_n\} \\
+fail & \mathrm{otherwise}
+\end{array}
+\right. \\
+\end{eqnarray*}
+
+\end{document}
