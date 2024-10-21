@@ -1,5 +1,5 @@
 open Syntax
-open version_1
+open MMOCaml
 
 type ty = TInt |TBool |TArrow of ty * ty |TPair of ty * ty |TCode of ty |TVar of string(*this is the type var alpha*)
 type poly = TMono of ty |TForall of string * poly
