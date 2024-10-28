@@ -11,7 +11,7 @@ type
   | App0 of exp0 * exp0
   | Pair0 of exp0 * exp0
   | Let0 of string * exp0 * exp0
-  | Match of exp0 * caseList 
+  | Match of exp0 * match_cases 
   | Code of exp1
 
 
@@ -80,7 +80,8 @@ and
 
 case = pattern0 * exp0 
 and 
-caseList = case list (*include empty, list of one elements and so on*)
+caseList = case list 
+match_cases = (caseList * exp0) (*exp0 is final case(failure case) when it can't match with any pattern we evaluate exp0*) (*include empty, list of one elements and so on*)
 (* | Empty                 (*  *)
 | Com of case * caseList   (*type term = Plus of term * term
                         type cases = XXX of caseList * case*)*) 

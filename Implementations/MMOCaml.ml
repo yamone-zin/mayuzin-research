@@ -60,7 +60,7 @@ let rec subset l1 l2 = (*check if l1 is a subset of l2 or not*)
         then subset tail l2 
     else false 
 
-let rec construct xlist e1 = (*constructing lambdax1...lambdaxn.codeofe1*)
+let rec construct xlist e1 = (*constructing lambdax1...lambdaxn.codeofe1<e1>*)
   match xlist with 
   |[] -> Code(e1)
   |head::tail -> Fun0(head,construct tail e1) (*return type is exp0*)
@@ -129,20 +129,20 @@ let rec insert_splice value1 env = (*env rho*)
         with _ -> Let1(a, insert_splice v11 env, insert_splice v12 env)) 
       
 let rec eval0 exp0 env =
-    let rec find_cases v0 caseList env =  
-      match caseList with
-        | [] -> failwith ("fail with pattern matching")
-        | (pattern,exp0)::caseList -> (*c is pair of pattern and term so we replace *)
+    let rec find_cases v0 match_cases env =  
+      match match_cases with
+        | ([], exp0) -> eval0 exp0 env
+        | ((pattern,exp1)::caseList, exp0) ->  (*c is pair of pattern and term so we replace *)
            (*the pair of exp var and pattern var*)
-    let env1 = match0 v0 pattern in (*the return value of match 0 can be some or none*)
-      begin 
-        match env1 with 
-          | None -> find_cases v0 caseList env(*if none we need to consider the next case or pattern*)
-          | Some(env2) ->  (*if some of the env then we need to combine current env and this env *)
-            let env3 = union env env2 in
-              eval0 exp0 env3 (*then evaluate exp0 with this combined env*)
-            end
-        in     
+          let env1 = match0 v0 pattern in (*the return value of match 0 can be some or none*)
+            begin 
+            match env1 with 
+            | None -> find_cases v0 (caseList,exp0) env(*if none we need to consider the next case or pattern*)
+            | Some(env2) ->  (*if some of the env then we need to combine current env and this env *)
+              let env3 = union env env2 in
+                eval0 exp1 env3 (*then evaluate exp1 which is matched with target pattern with this combined env*)
+              end
+          in     
         match exp0 with
           | IntCons0(n) -> ValInt0(n)
 
@@ -188,7 +188,7 @@ let rec eval0 exp0 env =
             let env1 = (ext env x val1) in 
             eval0 exp2 env1
 
-          | Match(exp0, caseList) ->   (*match e with
+          | Match(exp0, match_cases) ->   (*match e with
                                           | x + y ->   Not OK
                                           | (x,y) ->   OK
                                           | <$x $y> ->   OK
@@ -196,7 +196,7 @@ let rec eval0 exp0 env =
                                           | < fun x -> ...  OK
                                           | < ($x,$y) > ->   OK*)
             let vt = eval0 exp0 env in 
-            find_cases vt caseList env 
+            find_cases vt match_cases env 
 
           | Pair0 (exp1, exp2) -> (*here exp1, exp2 are not level 1 and 2 these are level0 expressions and 1 and 2 are just for differentiate them*)
             let v1 = eval0 exp1 env in 

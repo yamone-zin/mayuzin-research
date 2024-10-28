@@ -185,15 +185,15 @@ and
               tcheckcases t1 caseList t_res te
           else failwith "Type of pattern or expression is not the same as type of e1 or the type of the result of first case"
 and 
-       tcheckcase1 e1 caseList te = 
+       tcheckcase1 e1 match_cases te = 
             let t1 = tcheck0 te e1 in (*t1 should be the same as type of pattern p0 in caselist*)
             (*assert (t1 = TCode(TArrow((TInt, TPair(TInt,TInt))))); check t1*)
-            match caseList with
-            | [] -> failwith "empty case list" (*it's means perform pattern match for no pattern*)
-            | (p0,e0)::caseList -> (*check the first case pair of pattern and result exp*)
+            match match_cases with
+            | ([],e0) -> tcheck0 te e0  (*it's means perform pattern match for no pattern*)
+            | ((p0,e01)::caseList,e0) -> (*check the first case pair of pattern and result exp*)
           (*  assert(tcheckpat0 te p0 = TCode(TArrow((TInt, TPair(TInt,TInt)))));  *)
             if t1 = tcheckpat0 te p0 then 
-                  tcheckcases t1 caseList (tcheck0 te e0) te (*match e1 with
+                  tcheckcases t1 ((p0,e01)::caseList) (tcheck0 te e0) te (*the 2nd arg is list of cases 3rd arg is type of the result of whole match.*)(*match e1 with
                 | p0 -> e0 e0 is the result of the whole expression so we have to check the type of e0 to get type of result t_res *)(*if type of p0 is equal t1 call other fun to check the rest of cases*)
               else failwith "Type of expression and pattern are different."
 and
@@ -239,8 +239,8 @@ and
           let t2 = tcheck0 te e2 in 
           TPair(t1,t2)
       
-      | Match(e1,caseList) -> 
-        tcheckcase1 e1 caseList te
+      | Match(e1,match_cases) -> 
+        tcheckcase1 e1 match_cases te
  
       | Let0(x,e1,e2) -> 
         let tau1 = lookup x te in (*t1 is polytype we need to decompose this to change it to monotype*)
