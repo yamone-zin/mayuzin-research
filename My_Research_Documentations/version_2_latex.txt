@@ -64,6 +64,7 @@ We sometimes write $\$ f$ for $\hop{f}()$
 (a higher-order
 pattern with no arguments).
 
+We use so-called Barendregt's convention to assume all bound variables are distinct from each other and from free variables.
 \section{Pattern Matching}
 
 Pattern matching for values against patterns results in either
@@ -1092,81 +1093,86 @@ If
 \end{proof}
 \end{lem}
 \begin{lem}
-    If $\match{v^1}{p}{\rho} = [\overline{x_l \mapsto v^0_l}]$, $\Gamma,\Gamma_a \vdash^1 v^1 : t$, and $\Gamma_a \ \rho \vdash^1 p : t \dashv \Gamma_p$, then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : \forall\hat{\alpha_l}. t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l \land \hat{\alpha_l} = free(t_l) - free(\Gamma))$ %The result of substitution only appers in stage 0.
+    If
+    \begin{align}
+        \match{v^i}{p}{\rho} = [\overline{x_l \mapsto v^0_l}] \label{l7-0-1} \\
+        \Gamma,\Gamma_a \vdash^i v^i : t \label{l7-0-2} \\
+        \Gamma_a \ \rho \vdash^i p : t \dashv \Gamma_p \label{l7-0-3}
+    \end{align} then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : \forall\hat{\alpha_l}. t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l \land \hat{\alpha_l} = free(t_l) - free(\Gamma))$. %The result of substitution(the return of pattern matching) only appers in stage 0.
     \begin{proof}
-        The proof proceeds by induction on the structure of the pattern $p$ at stage greater than zero.
+        The proof proceeds by induction on the structure of the pattern $p$ at stages greater than zero.
     \begin{itemize}
-    \item Case $p = x$: By the definition of pattern matching, $\match{v^1}{x}{\rho} = [] $.
+    \item Case $p = x$: By the definition of pattern matching, $\match{v^i}{x}{\rho} = [] $.
        \newline
-        By \textsc{T-Pat-Var-1}, we derive
+        By \textsc{T-Pat-Var-Plus} with (\ref{l7-0-3}), we derive
           $ \Gamma_p = \emptyset $.
-    \item Case $p = n$: By the definition of pattern matching, $\match{v^1}{n}{\rho} = [] $.
+    \item Case $p = n$: By the definition of pattern matching, $\match{v^i}{n}{\rho} = [] $.
        \newline
-        By \textsc{T-Pat-Int}, we derive
+        By \textsc{T-Pat-Int} with (\ref{l7-0-3}), we derive
           $ \Gamma_p = \emptyset $.
-    \item Case $p = \pair{p_1}{p_2}$: By the definition of pattern matching, $\match{v^1}{\pair{p_1}{p_2}}{\rho} = \match{v^1_1}{p_1}{\rho} \cup \match{v^1_2}{p_2}{\rho}$ and $v^1 = \pair{v^1_1}{v^1_2}$.
+    \item Case $p = \pair{p_1}{p_2}$: By the definition of pattern matching, $\match{v^i}{\pair{p_1}{p_2}}{\rho} = \match{v^i_1}{p_1}{\rho} \cup \match{v^i_2}{p_2}{\rho}$ and $v^i = \pair{v^i_1}{v^i_2}$.
     \newline
      We assume
         \begin{align}
-            \match{v^1_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-3-1} \\
-            \match{v^1_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-3-2}
+            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-3-1} \\
+            \match{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-3-2}
         \end{align}
-        Then, $\match{v^1}{\pair{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
-        By \textsc{T-Pat-Pair}, we derive
+        Then, $\match{v^i}{\pair{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        By \textsc{T-Pat-Pair} with (\ref{l7-0-3}), we derive
         \begin{align}
           \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l7-3-3} \\
-          \Gamma_a \ \rho \vdash^1 p_1 : t_1 \dashv \Gamma_{p1} \label{l7-3-4} \\
-          \Gamma_a \ \rho \vdash^1 p_2 : t_2 \dashv \Gamma_{p2} \label{l7-3-5}
+          \Gamma_a \ \rho \vdash^i p_1 : t_1 \dashv \Gamma_{p1} \label{l7-3-4} \\
+          \Gamma_a \ \rho \vdash^i p_2 : t_2 \dashv \Gamma_{p2} \label{l7-3-5}
         \end{align}
-         By \textsc{T-Pair},  we derive 
+         By \textsc{T-Pair} with (\ref{l7-0-2}),  we derive 
         \begin{align}
            t = \pair{t_1}{t_2} \label{l7-3-6} \\
-        \Gamma,\Gamma_a \vdash^1 v^1_1 : t_1 \label{l7-3-7} \\
-        \Gamma,\Gamma_a \vdash^1 v^1_2 : t_2 \label{l7-3-8}
+        \Gamma,\Gamma_a \vdash^i v^i_1 : t_1 \label{l7-3-7} \\
+        \Gamma,\Gamma_a \vdash^i v^i_2 : t_2 \label{l7-3-8}
         \end{align}
-         By induction hypothesis on (\ref{l7-3-1}), (\ref{l7-3-4}) and (\ref{l7-3-7}) then we obtain
+         By induction hypothesis on (\ref{l7-3-1}), (\ref{l7-3-7}) and (\ref{l7-3-4}) then we obtain
         \newline
-        $\Gamma_{p1} = \overline{y_{l_1} : \tau_{l_1}}$ and 
-        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$.
+        $\Gamma_{p1} = \overline{y_{l_1} : \forall\hat{\alpha_{l_1}}.t_{l_1}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land \hat{\alpha_{l_1}} = free(t_{l_1}) - free(\Gamma))$.
         \newline
-         By induction hypothesis on (\ref{l7-3-2}), (\ref{l7-3-5}) and (\ref{l7-3-8}) then we obtain
+         By induction hypothesis on (\ref{l7-3-2}), (\ref{l7-3-8}) and (\ref{l7-3-5}) then we obtain
         \newline
-        $\Gamma_{p2} = \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and 
-        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        $\Gamma_{p2} = \overline{{y_{l_2}}' : {\forall\hat{{\alpha_{l_2}}'}.{t_{l_2}}'}}$ and 
+        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {\hat{\alpha_{l_2}}}' = free({t_{l_2}}') - free(\Gamma))$.
         \newline 
         By (\ref{l7-3-3}), 
-        $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}, \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}) ) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
-        \item Case $p = \app{p_1}{p_2}$: By the definition of pattern matching, $\match{v^1}{\app{p_1}{p_2}}{\rho} = \match{v^1_1}{p_1}{\rho} \cup \match{v^1_2}{p_2}{\rho}$ and $v^1 = \app{v^1_1}{v^1_2}$.
+        $\Gamma_p = \overline{y_{l_1} : \forall\hat{\alpha_{l_1}}.t_{l_1}}, \overline{{y_{l_2}}' : {\forall\hat{{\alpha_{l_2}}'}.{t_{l_2}}'}}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land \hat{\alpha_{l_1}} = free(t_{l_1}) - free(\Gamma)) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {\hat{\alpha_{l_2}}}' = free({t_{l_2}}') - free(\Gamma))$.
+        \item Case $p = \app{p_1}{p_2}$: By the definition of pattern matching, $\match{v^i}{\app{p_1}{p_2}}{\rho} = \match{v^i_1}{p_1}{\rho} \cup \match{v^i_2}{p_2}{\rho}$ and $v^i = \app{v^i_1}{v^i_2}$.
         \newline
         We assume
         \begin{align}
-            \match{v^1_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-4-1} \\
-            \match{v^1_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-4-2}
+            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-4-1} \\
+            \match{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-4-2}
         \end{align}
-        Then, $\match{v^1}{\app{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
-        By \textsc{T-Pat-App}, we derive
+        Then, $\match{v^i}{\app{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        By \textsc{T-Pat-App} with (\ref{l7-0-3}), we derive
         \begin{align}
           \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l7-4-3} \\
-          \Gamma_a \ \rho \vdash^1 p_1 : t_2 \to t \dashv \Gamma_{p1} \label{l7-4-4} \\
-          \Gamma_a \ \rho \vdash^1 p_2 : t_2 \dashv \Gamma_{p2} \label{l7-4-5} 
+          \Gamma_a \ \rho \vdash^i p_1 : t_2 \to t \dashv \Gamma_{p1} \label{l7-4-4} \\
+          \Gamma_a \ \rho \vdash^i p_2 : t_2 \dashv \Gamma_{p2} \label{l7-4-5} 
         \end{align}
-        By \textsc{T-App},  we derive 
+        By \textsc{T-App} with (\ref{l7-0-2}),  we derive 
         \begin{align}
-        \Gamma,\Gamma_a \vdash^1 v^1_1 : t_2 \to t \label{l7-4-7} \\
-        \Gamma,\Gamma_a \vdash^1 v^1_2 : t_2 \label{l7-4-8}
+        \Gamma,\Gamma_a \vdash^i v^i_1 : t_2 \to t \label{l7-4-7} \\
+        \Gamma,\Gamma_a \vdash^i v^i_2 : t_2 \label{l7-4-8}
         \end{align}
-        By induction hypothesis on (\ref{l7-4-1}), (\ref{l7-4-4}) and (\ref{l7-4-7}) then we obtain
+        By induction hypothesis on (\ref{l7-4-1}), (\ref{l7-4-7}) and (\ref{l7-4-4}) then we obtain
         \newline
-        $\Gamma_{p1} = \overline{y_{l_1} : \tau_{l_1}}$ and 
-        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$.
+        $\Gamma_{p1} = \overline{y_{l_1} : \forall{\hat{\alpha_{l_1}}.t_{l_1}}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land \hat{\alpha_{l_1}} = free(t_{l_1}) - free(\Gamma))$.
         \newline
-         By induction hypothesis on (\ref{l7-4-2}), (\ref{l7-4-5}) and (\ref{l7-4-8}) then we obtain
+         By induction hypothesis on (\ref{l7-4-2}), (\ref{l7-4-8}) and (\ref{l7-4-5}) then we obtain
         \newline
-        $\Gamma_{p2} = \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and 
-        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        $\Gamma_{p2} = \overline{{y_{l_2}'} : \forall{\hat{{\alpha_{l_2}}'}.{t_{l_2}}'}}$ and 
+        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land \hat{{\alpha_{l_2}}'} = free({t_{l_2}}') - free(\Gamma))$.
         \newline 
          By (\ref{l7-4-3}), 
-        $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}, \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}) ) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        $\Gamma_p = \overline{y_{l_1} : \forall\hat{\alpha_{l_1}}.t_{l_1}}, \overline{{y_{l_2}}' : {\forall\hat{{\alpha_{l_2}}'}.{t_{l_2}}'}}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land \hat{\alpha_{l_1}} = free(t_{l_1}) - free(\Gamma)) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {\hat{\alpha_{l_2}}}' = free({t_{l_2}}') - free(\Gamma))$.
         \item Case $p = \fun{x}{p_1}$: By the definition of pattern matching, $\match{v^1}{\fun{x}{p_1}}{\rho } = \match{v^1_1}{p_1}{\rho \cup [(a/x)]}$ and $v^1 = \fun{a}{v^1_1}$.
         \newline 
         We assume 
@@ -1195,7 +1201,7 @@ If
         We assume 
          \begin{align}
             \match{v^1_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-6-1} \\
-            \matchc{v^1_2}{p_2}{\rho \cup [(a/x)]} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-6-2}
+            \match{v^1_2}{p_2}{\rho \cup [(a/x)]} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-6-2}
         \end{align}
         Then, $\match{v^1}{\Let{x}{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}},\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$.
         \newline
