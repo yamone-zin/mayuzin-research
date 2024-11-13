@@ -1,0 +1,1315 @@
+\documentclass{article}
+% 
+\usepackage{bussproofs}
+\usepackage[left = 0.5cm]{geometry}
+\usepackage{amsmath,mathtools}
+\usepackage{amsthm}
+
+\begin{document}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\newcommand{\defeq}{\coloneqq}
+\newcommand{\unify}[2]{unify  ({#1},{#2})}
+\newcommand{\inst}[1]{inst ({#1})}
+\newcommand{\Int}{\text{int}}
+\newcommand{\case}[2]{{#1} \to {#2}}
+\newcommand{\fun}[2]{\lambda {#1}.{#2}}
+\newcommand{\app}[2]{{#1}@{#2}}
+\newcommand{\pair}[2]{({#1},{#2})}
+\newcommand{\ematch}[2]{match \ {#1} \ with \ {#2}}
+\newcommand{\bracket}[1]{\langle {#1} \rangle}
+\newcommand{\escape}[1]{\sim {#1}}
+\newcommand{\hop}[1]{\${#1}}
+\newcommand{\Let}[3]{let \ {#1} \ = \ {#2} \ in \ {#3}}%1st is variable, 2nd is the result which is bound by 1st var, 3rd is result of the whole expression.
+
+\newcommand{\match}[1]{{\cal M}\mbox{${}^0$}(#1)}
+\newcommand{\matchc}[1]{{\cal M}\mbox{${}^1$}(#1)}
+
+\newcommand{\subst}[2]{[{#1}\mapsto{#2}]}
+\newcommand{\subapp}[2]{{#2}~{#1}}
+\newcommand{\rename}[2]{({#1}/{#2})}
+\newcommand{\renameapp}[2]{{#2}~{#1}}
+\newcommand{\renamelift}[2]{{#2}\downarrow{#1}}
+
+\newcommand{\FV}[1]{\mathrm{FV}{#1}}
+\newcommand{\Range}[1]{\mathrm{Rng}(#1)}
+
+\begin{center}
+  Pattern matching with higher-order patterns \\
+  \today 
+\end{center}
+
+
+\section{Syntax}
+
+Syntax for
+level-0 expressions ($e^0$),
+level-1 expressions ($e^1$),
+level-0 values ($v^0$),
+level-1 values ($v^1$),
+level-0 patterns ($p^0$), and
+level-1 patterns ($p^1$).
+
+\begin{eqnarray*}
+e^0 & ::= & a \mid n \mid \fun{a}{e^0} \mid \app{e^0}{e^0} \mid \pair{e^0}{e^0} \mid \ematch{e^0}{(\mid \case{p^0}{e^0} \mid ... \mid  \case{p^0}{e^0} \mid \case{\_}{e^0} )} \mid \bracket{e^1} \mid \Let{a}{e^0}{e^0}\\
+e^1 & ::= & a \mid n \mid \fun{a}{e^1} \mid \app{e^1}{e^1} \mid \pair{e^1}{e^1} \mid \escape{e^0} \mid \Let{a}{e^1}{e^1} \\
+v^0 & ::= & \phantom{a} \mid n \mid \fun{a}{e^0} \mid \pair{v^0}{v^0} \mid \bracket{v^1} \\
+v^1 & ::= & a \mid n \mid \fun{a}{v^1} \mid \app{v^1}{v^1} \mid \pair{v^1}{v^1} \mid \Let{a}{v^1}{v^1}\\
+p^0 & ::= & x \mid n \mid \pair{p^0}{p^0} \mid \bracket{p^1} \\
+p^1 & ::= & x \mid n \mid \fun{x}{p^1} \mid \app{p^1}{p^1} \mid \pair{p^1}{p^1} \mid \hop{f}(x,\cdots,x) \mid \Let{x}{p^1}{p^1} \\
+t &::= & \Int \mid  t \to t  \mid \pair{t}{t} \mid \bracket{t} \mid \alpha\\ %alpha is the type var
+\tau & ::= & t \mid \forall\alpha. \tau % alpha is type var and tau is return type
+\end{eqnarray*}
+where $a$ is a value variable,
+$x$ is a pattern variable, and
+$f$ is a higher-order pattern variable.
+
+We sometimes write $\$ f$ for $\hop{f}()$
+(a higher-order
+pattern with no arguments).
+
+\section{Pattern Matching}
+
+Pattern matching for level-0 values against
+level-0 patterns results in either
+(1) success with a subsitution $\theta$,
+or (2) failure.
+
+The substitution $\theta$ maps
+pattern-variables to values.
+
+\begin{eqnarray*}
+\match{v^0,x} & \defeq & \subst{x}{v^0} \\
+%
+\match{v^0,n} & \defeq & 
+\left\{
+\begin{array}{ll}
+[~] & ~~\mathrm{if}~v^0=n \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^0,\pair{p^0_1}{p^0_2}} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^0_1,p^0_1} \cup \match{v^0_2,p^0_2}
+& ~~\mathrm{if}~v^0=\pair{v^0_1}{v^0_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^0,\bracket{p^1}} & \defeq &
+\left\{
+\begin{array}{ll}
+\matchc{v^1,p^1,[~]} & ~~\mathrm{if}~v^0=\bracket{v^1} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\end{eqnarray*}
+
+The expression $X \cup Y$ (in the third clause
+returns the union of $X$ and $Y$
+if both computations succeed, and the resulting
+substitutions are compatible (no variables are
+in the domain of $X$ and the domain of $Y$),
+and fails otherwise.
+
+Pattern matching for level-1 values against
+level-1 patterns results in either
+(1) success with a subsitution $\theta$,
+or (2) failure.
+
+In addition to $\theta$,
+we use a renaming $\rho$ internally,
+which maps (locally bound) value-variables
+to (locally bound) pattern-variables.
+Note that the direction of $\theta$ and $\rho$ are opposite.
+
+\begin{eqnarray*}
+\matchc{v^1,x,\rho} & \defeq & 
+\left\{
+\begin{array}{ll}
+[~] & ~~\mathrm{if} ~\rename{v^1}{x} \in \rho  \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,n,\rho} & \defeq & 
+\left\{
+\begin{array}{ll}
+[] & ~~\mathrm{if}~v^1=n \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,\app{p^1_1}{p^1_2},\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\matchc{v^1_1,p^1_1,\rho}\cup
+\matchc{v^1_2,p^1_2,\rho} & ~~\mathrm{if}~v^1=\app{v^1_1}{v^1_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,\pair{p^1_1}{p^1_2},\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\matchc{v^1_1,p^1_1,\rho}\cup
+\matchc{v^1_2,p^1_2,\rho} & ~~\mathrm{if}~v^1=\pair{v^1_1}{v^1_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,\fun{x}{p^1},\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\matchc{v^1_1,p^1, \rho\cup [\rename{a}{x}]} 
+& ~~\mathrm{if}~v^1=\fun{a}{v^1_1} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,\Let{x}{p_1^1}{p_2^1},\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\matchc{v^1_1,p^1_1,\rho}\cup
+\matchc{v^1_2,p^1_2,\rho \cup [\rename{a}{x}]} & ~~\mathrm{if}~v^1= (\Let{a}{v_1^1}{v_2^1}) \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\matchc{v^1,\hop{f}(x_1,\cdots,x_n),\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+  \subst{f}{\fun{x_1}{\cdots\fun{x_n}
+      {\bracket{\renamelift{\rho}{v^1}}}}}
+& \mathrm{if}~FV(\renameapp{\rho}{v^1}) \subset \{x_1,\cdots,x_n\} \land \{x_1,\cdots,x_n\} \subset \Range{\rho} \\
+fail & \mathrm{otherwise}
+\end{array}
+\right. \\
+\end{eqnarray*}
+
+In the above defintion, we use $\renameapp{\rho}{v^1}$,
+which simply applies the renaming $\rho$ to $v^1$,
+and $\renamelift{\rho}{v^1}$ defined below.
+
+\begin{eqnarray*}
+\renamelift{\rho}{a} & \defeq & 
+\left\{
+\begin{array}{ll}
+\escape{x} & ~~\mathrm{if}~\rename{a}{x} \in \rho \\
+a    & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\renamelift{\rho}{n} & \defeq & n \\
+%
+\renamelift{\rho}{(\fun{a}{v^1_1})} & \defeq &
+\fun{a}{(\renamelift{\rho}{v^1_1})}
+~~\mathrm{if}~\rename{a}{x} \not\in \rho
+\\
+%
+\renamelift{\rho}{\app{v^1_1}{v^1_2}} & \defeq &
+\app{(\renamelift{\rho}{v^1_1})}
+    {(\renamelift{\rho}{v^1_2})}
+\\
+%
+\renamelift{\rho}{\pair{v^1_1}{v^1_2}} & \defeq &
+\pair{\renamelift{\rho}{v^1_1}}
+     {~\renamelift{\rho}{v^1_2}}
+\\
+\renamelift{\rho}{(\Let{a}{v_1^1}{v_2^1})} & \defeq &
+\Let{a}{(\renamelift{\rho}{v^1_1})}{(\renamelift{\rho}{v^1_2})}~~\mathrm{if}~\rename{a}{x} \not\in \rho
+\\
+\end{eqnarray*}
+
+The range of the renaming $\Range{\rho}$ is defined as
+follows:
+
+\begin{eqnarray*}
+\Range{[~]} & \defeq & \{\} \\
+\Range{\rename{a}{x} \cup \rho} & \defeq &
+    \{x\} \cup \Range{\rho}
+\end{eqnarray*}
+\newline 
+\newline
+\text{Typing Rules} \qquad
+\newline 
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^i   n : \Int$} % Int is the type of constant \vdash is for |-
+\end{prooftree}
+\center{\textsc{(T-Int)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.22\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ a : ^i \tau \in \Gamma $}
+\AxiomC{$ t = \inst{\tau} $}
+ % while we don't need assumption
+\BinaryInfC{$ \Gamma \vdash ^i a : t $} 
+\end{prooftree}
+\center{\textsc{(T-Var)}}
+\end{minipage}
+\begin{minipage}{0.55\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma, a : ^i t_1 \vdash ^i e^i : t_2 $} % \vdash is for |-
+\UnaryInfC{$\Gamma \vdash ^i \fun{a}{e^i} : t_1 \to t_2  $}
+\end{prooftree}
+\center{\textsc{(T-Fun)}}
+\end{minipage}
+\newline
+\newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  e_1^i : t_2 \to t $} % \vdash is for |-
+\AxiomC{$\Gamma \vdash ^i  e_2^i : t_2$}
+\BinaryInfC{$ \Gamma \vdash ^i \app{e_1^i}{e_2^i} : t$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-App)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  e_1^i : t_1 $}
+\AxiomC{$ \Gamma \vdash ^i  e_2^i : t_2 $}
+ % while we don't need assumption
+\BinaryInfC{$ \Gamma \vdash ^i \pair{e_1^i}{e_2^i} : \pair{t_1}{t_2} $} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pair)}}
+\end{minipage}
+\newline
+\newline
+\begin{minipage}{0.2\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^1  e^1 : t$} % \vdash is for |-
+\UnaryInfC{$ \Gamma \vdash ^0 \bracket{e^1} : \bracket{t}$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Code)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.2\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^0  e^0 : \bracket{t} $} % while we don't need assumption
+\UnaryInfC{$ \Gamma \vdash ^1 \escape{e^0} : t $} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Splice)}}
+\end{minipage}
+\begin{minipage}{0.6\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i e_1^i : t $} % \vdash is for |-
+\AxiomC{$ \Gamma, a :^i \forall \hat{\alpha}.t \vdash ^i e_2^i : t' $}
+\AxiomC{$ \hat{\alpha} = free(t) - free(\Gamma) $}
+\TrinaryInfC{$\Gamma \vdash ^i \Let{a}{e_1^i}{e_2^i} : t' $}
+\end{prooftree}
+\center{\textsc{(T-Let)}}
+\end{minipage}
+\newline
+\newline \newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^0  e^0 : t_1 $} % while we don't need assumption
+\AxiomC{$\forall j \in [1, n] \  (\emptyset \vdash ^0 p_j^0: t_1 \dashv \Gamma_{p_j} \  \land \  \Gamma,\Gamma_{p_j} \vdash ^0  e_j^0 : t) \ $}
+\AxiomC{$ \Gamma \vdash ^0  e_{n+1}^0 : t $}
+\TrinaryInfC{$ \Gamma \vdash ^0 \ematch{e^0}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid  \case{\_}{e^0_{n+1}})} : t $} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Match)}}
+\end{minipage}
+\newline
+\newline
+\text{Typing Rules for Patterns} \qquad
+\newline 
+\begin{minipage}{0.22\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^i   n : \Int \dashv \emptyset$} % Int is the type of constant \vdash is for |-
+\end{prooftree}
+\center{\textsc{(T-Pat-Int)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ x : ^1 \tau \in \Gamma $}
+\AxiomC{$ t = \inst{\tau} $}
+ % while we don't need assumption
+\BinaryInfC{$ \Gamma \vdash ^1 x : t \dashv \emptyset$} 
+\end{prooftree}
+\center{\textsc{(T-Pat-Var-1)}}
+\end{minipage}
+\begin{minipage}{0.22\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ t = \inst{\tau} $}
+\UnaryInfC{$ \Gamma \vdash ^0 x : t \dashv x :^0 \tau $} 
+\end{prooftree}
+\center{\textsc{(T-Pat-Var-0)}}
+\end{minipage}
+\begin{minipage}{0.55\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma, x : ^i t_1 \vdash ^i p^i : t_2 \dashv \Gamma_p $} %\Gamma_p is the environment for the result of type checking for pattern % \vdash is for |-
+\UnaryInfC{$\Gamma \vdash ^i \fun{x}{p^i} : t_1 \to t_2  \dashv \Gamma_p$}
+\end{prooftree}
+\center{\textsc{(T-Pat-Fun)}}
+\end{minipage}
+\newline
+\newline
+\begin{minipage}{0.6\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  p_1^i : t_2 \to t  \dashv \Gamma_{p1}$} % \vdash is for |-
+\AxiomC{$\Gamma \vdash ^i  p_2^i : t_2 \dashv \Gamma_{p2}$}
+\BinaryInfC{$ \Gamma \vdash ^i \app{p_1^i}{p_2^i} : t \dashv \Gamma_{p1},\Gamma_{p2}$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-App)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.4\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  p_1^i : t_1 \dashv \Gamma_{p1}$}
+\AxiomC{$ \Gamma \vdash ^i  p_2^i : t_2 \dashv \Gamma_{p2}$}
+ % while we don't need assumption
+\BinaryInfC{$ \Gamma \vdash ^i \pair{p_1^i}{p_2^i} : \pair{t_1}{t_2} \dashv \Gamma_{p1},\Gamma_{p2}$} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Pair)}}
+\end{minipage}
+\newline
+\newline \newline
+\begin{minipage}{0.4\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^1  p^1 : t \dashv \Gamma_p$} % \vdash is for |-
+\UnaryInfC{$ \Gamma \vdash ^0 \bracket{p^1} : \bracket{t} \dashv \Gamma_p$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Code)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.6\textwidth}
+\begin{prooftree}
+\AxiomC{$ x_1 : ^1 \tau_1 \in \Gamma $}
+\AxiomC{$ t_1 = \inst{\tau_1}$}
+\AxiomC{...}
+\AxiomC{$ \hat{\alpha} = free(\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t}) - free(\Gamma)$}
+\QuaternaryInfC{$ \Gamma \vdash ^1 \hop{f(x_1,...,x_n)} : t \dashv f:^0 \forall \hat{\alpha}.\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t} $} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Hop)}} %textsc is a small capital 
+\end{minipage}
+\newline \newline \newline
+\begin{minipage}{1\textwidth}
+\begin{prooftree}
+\AxiomC{$ \Gamma \vdash ^1 p_1^1 : t \dashv \Gamma_{p1} $} % \vdash is for |-
+\AxiomC{$ \Gamma, x :^1 \forall\hat{\alpha}.t \vdash ^1 p_2^1 : t' \dashv \Gamma_{p2}$}
+\AxiomC{$ \hat{\alpha} = free(t) - free(\Gamma) $}
+\TrinaryInfC{$ \Gamma \vdash ^1 \Let{x}{p_1^1}{p_2^1} : t' \dashv \Gamma_{p1}, \Gamma_{p2}$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Let)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline %$$ are only needed for mathematical formulas
+\text{Evaluation Rules}
+\newline \newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^i_1 \longrightarrow^i {e^i_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\app{e^i_1}{e^i_2} \longrightarrow^i  \app{{e^i_1}'} {e^i_2} $}
+\end{prooftree}
+\center{\textsc{(E-App-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^i_2 \longrightarrow^i {e^i_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\app{v^i_1}{e^i_2} \longrightarrow^i  \app{v^i_1} {{e^i_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-App-2)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ \app{(\fun{a}{e^0_1})}{v^0_2} \longrightarrow^0 [a \mapsto v^0_2] \ e^0_1  $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Beta)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^1 \longrightarrow^1 {e^1}' $} % we should use long arrow for eval
+\UnaryInfC{$\fun{a}{e^1} \longrightarrow^1 \fun{a}{{e^1}'}$}
+\end{prooftree}
+\center{\textsc{(E-Fun)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^1 \longrightarrow^1 {e^1}' $} % we should use long arrow for eval
+\UnaryInfC{$\bracket{e^1} \longrightarrow^0 \bracket{{e^1}'} $}
+\end{prooftree}
+\center{\textsc{(E-Code)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^0 \longrightarrow^0 {e^0}' $} % we should use long arrow for eval
+\UnaryInfC{$\escape{e^0} \longrightarrow^1  \ \escape{{e^0}'} $}
+\end{prooftree}
+\center{\textsc{(E-Splice)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ \escape{\bracket{v^1}} \longrightarrow^1  v^1 $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Splice-Red)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^i_1 \longrightarrow^i {e^i_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\pair{e^i_1}{e^i_2} \longrightarrow^i \pair{{e^i_1}'}{e^i_2}$}
+\end{prooftree}
+\center{\textsc{(E-Pair-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^i_2 \longrightarrow^i {e^i_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\pair{v^i_1}{e^i_2} \longrightarrow^i \pair{v^i_1}{{e^i_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Pair-2)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^i_1 \longrightarrow^i {e^i_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\Let{a}{e^i_1}{e^i_2} \longrightarrow^i \Let{a}{{e^i_1}'}{e^i_2} $}
+\end{prooftree}
+\center{\textsc{(E-Let-1)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ \Let{a}{v^0_1}{e^0_2} \longrightarrow^0 [ a \mapsto v^0_1] \ {e^0_2} $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Let-2)}} %after using e-let-2 for substitution let disapper so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{${e^1_2} \longrightarrow^1 {{e^1_2}'}$}
+\UnaryInfC{$ \Let{a}{v^1_1}{e^1_2} \longrightarrow^1 \Let{a}{v^1_1}{{e^1_2}'} $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Let-3)}} %after using e-let-2 for substitution let disapper so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$ e^0 \longrightarrow^0 {e^0}' $} % we should use long arrow for eval
+\UnaryInfC{$\ematch{e^0}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid \case{\_}{e_{n+1}^0})} \longrightarrow^0 \ematch{{e^0}'}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid \case{\_}{e_{n+1}^0})} $}
+\end{prooftree}
+\center{\textsc{(E-Match-Scrut)}} %after using e-let-2 for substitution let disapper so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$ k \leq n $}
+\AxiomC{$\forall j \in [1,k-1]. \ \match{v^0,p^0_j} = fail $}
+\AxiomC{$ \theta = \match{v^0,p^0_k} $} % we should use long arrow for eval
+\AxiomC{$ \theta \neq fail $}
+\QuaternaryInfC{$\ematch{v^0}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid \case{\_}{e_{n+1}^0})} \longrightarrow^0 \theta \ e^0_k $} %we assume that p^0_k match the target expression so the result is e^0_k but from p^0_1 to p^0_(k-1) must fail to match. the result apply substitute theta to e^0_k
+\end{prooftree}
+\center{\textsc{(E-Match-Succ)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$\forall j \in [1,n]. \ \match{v^0,p^0_j} = fail $}
+\UnaryInfC{$\ematch{v^0}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid \case{\_}{e_{n+1}^0})} \longrightarrow^0 e_{n+1}^0 $} %we assume that p^0_k match the target expression so the result is e^0_k but from p^0_1 to p^0_(k-1) must fail to match. the result apply substitute theta to e^0_k
+\end{prooftree}
+\center{\textsc{(E-Match-Fail)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{lem}
+    \begin{itemize}
+        \item If $v^0 : int$, then $v^0 = n$.
+        \item If $v^0 : t_1 \to t_2$, then $v^0 = \fun{a}{e^0}$.
+        \item If $v^0 : (t_1,t_2)$, then $v^0 = \pair{v^0_1}{v^0_2}$.
+        \item If $v^0 : \bracket{t}$, then $v^0 = \bracket{v^1}$.
+    \end{itemize}
+\end{lem}
+\begin{eqnarray*}
+    \Gamma^{\geq 1} ::= \emptyset \mid \Gamma^{\geq 1}, a :^i \tau \ \text{for} \ i \geq 1 
+\end{eqnarray*}
+\begin{lem}
+    If \ $ \Gamma^{\geq 1} \vdash^i e^i : t $, then $ e^i $  is a value or there exists $ {e^i}' $ such $ e^i \longrightarrow {e^i}' $.
+    \begin{proof}
+        It can be proof by induction on typing derivation.
+        \begin{itemize}
+            \item Case \textsc{T-Int}: we assume \ $ e^i = n $ and $ t = int $. 
+            $ e^i$ is a value.
+            \item Case \textsc{T-Var}: we assume \ $ e^i = a $. 
+            \begin{itemize}
+            \item Case $ i = 0 $. As $a : ^0 \tau \not \in \Gamma^{\geq 1} $ by definition of $\Gamma^{\geq 1}$, the precondition $\Gamma^{\geq 1} \vdash^0 a :^0 t$ cannot hold.
+            \item Case $ i = 1$. Trivial, $e^1$ is a value. 
+            \end{itemize}
+            \item Case {T-Fun}: we assume \ $ e^i = \fun{a}{e^i_1} $ and $ t = t_1 \to t_2 $. 
+            \begin{itemize}
+                \item Case $ i = 0 $, $ e^0$ is a value.
+                \item Case $ i = 1 $ then $\Gamma^{\geq 1}, a :^1 t_1 \vdash^1 e^1_1 : t_2$ is hold. By induction hypothesis, $e^1_1 $is a value or there exists ${e^1_1}'$ such $e^1_1 \longrightarrow {e^1_1}'$. % the post condition of the lemma is hold by induction hypothesis because the precondition of the lemma is satisfy by the condition of case i =1. 
+                \newline
+                If $ e^1_1$ is a value, then $ e^1$ is a value. \newline 
+                If $ e^1_1 \longrightarrow {e^1_1}'$ then $\fun{a}{e^1_1} \longrightarrow \fun{a}{{e^1_1}'}$ is satisfy by \textsc{E-Fun}.
+            \end{itemize}
+            \item Case {T-App}: we assume $e^i = \app{e^i_1}{e^i_2}$, $\Gamma^{\geq 1} \vdash^i e^i_1 : t_1 $ and $\Gamma^{\geq 1} \vdash^i e^i_2 : t_2 $. \newline
+            By induction hypothesis, $e^i_1 $is a value or there exists ${e^i_1}'$ such $e^i_1 \longrightarrow {e^i_1}'$ and $e^i_2 $is a value or there exists ${e^i_2}'$ such $e^i_2 \longrightarrow {e^i_2}'$. 
+            \newline
+            If $e^i_1 \longrightarrow {e^i_1}'$ then $\app{e^i_1}{e^i_2} \longrightarrow  \app{{e^i_1}'} {e^i_2} $ is satisfied by \textsc{E-App-1}. \newline
+            If $e^i_1$ is a value and $e^i_2 \longrightarrow {e^i_2}'$ then $\app{e^i_1}{e^i_2} \longrightarrow  \app{e^i_1} {{e^i_2}'} $ is satisfied by \textsc{E-App-2}.\newline
+            If $e^i_1, e^i_2$ are values and $i = 0$ then $e^i_1 : t_2 \to t $. %  t_2 \to t  is the same as t_1
+            \newline
+            By the Lemma 1, $e^0_1 = \fun{a}{e^0_3}$, therefore we can use \textsc{E-Beta} to get a ${e^0}' = [a \mapsto e^0_2] \ e^0_3 $ such that $e^0 \longrightarrow {e^0}'$. 
+            \newline
+            If $e^i_1, e^i_2$ are values and $i = 1$ then $\app{e^1_1}{e^1_2}$ is a value.
+            \item Case {T-Pair}: we assume $e^i = \pair{e^i_1}{e^i_2}$, $\Gamma^{\geq 1} \vdash^i e^i_1 : t_1 $ and $\Gamma^{\geq 1} \vdash^i e^i_2 : t_2 $. 
+            \newline
+            By induction hypothesis, $e^i_1 $is a value or there exists ${e^i_1}'$ such $e^i_1 \longrightarrow {e^i_1}'$ and $e^i_2 $is a value or there exists ${e^i_2}'$ such $e^i_2 \longrightarrow {e^i_2}'$. 
+            \newline
+            If $e^i_1 \longrightarrow {e^i_1}'$ then $\pair{e^i_1}{e^i_2} \longrightarrow  \pair{{e^i_1}'} {e^i_2} $ is satisfied by \textsc{E-Pair-1}. \newline
+            If $e^i_1$ is a value and $e^i_2 \longrightarrow {e^i_2}'$ then $\pair{e^i_1}{e^i_2} \longrightarrow  \pair{e^i_1} {{e^i_2}'} $ is satisfied by \textsc{E-Pair-2}.\newline
+            If $e^i_1, e^i_2$ are values then $\pair{e^i_1}{e^i_2}$ is a value.
+            \newline
+             \item Case {T-Code}: we assume $e^0 = \bracket{e^1}$ and $\Gamma^{\geq 1} \vdash^1 e^1 : t_1 $. 
+             \newline
+             By induction hypothesis, $e^1 $is a value or there exists ${e^1}'$ such $e^1 \longrightarrow {e^1}'$.
+            \newline
+            If $e^1$ is a value then $\bracket{e^1}$ is also a value.
+            \newline
+            If $e^1 \longrightarrow {e^1}'$ then $\bracket{e^1} \longrightarrow \bracket{{e^1}'}$ is satisfied by \textsc{E-Code}.
+            \newline
+             \item Case {T-Splice}: we assume $e^1 = \escape{e^0}$ and $\Gamma^{\geq 1} \vdash^0 e^0 : \bracket{t_1} $. 
+             \newline
+             By induction hypothesis, $e^0 $is a value or there exists ${e^0}'$ such $e^0 \longrightarrow {e^0}'$.
+            \newline
+            If $e^0$ is a value then $e^0 = \bracket{v^1}$ by the Lemma 1 and $\escape{\bracket{v^1}} \longrightarrow v^1 $ is satisfied by \textsc{E-Splice-Red}.
+            \newline
+            If $e^0 \longrightarrow {e^0}'$ then $\escape{e^0} \longrightarrow \escape{{e^0}'}$ is satisfied by \textsc{E-Splice}.
+            \item Case {T-Let}: we assume $e^i = \Let{a}{e_1^i}{e_2^i}$ and $\Gamma^{\geq 1} \vdash^i e^i_1 : t_1 $.
+            \newline
+             By induction hypothesis, $e^i_1 $is a value or there exists ${e^i_1}'$ such $e^i_1 \longrightarrow {e^i_1}'$ and ${e^i_2}$ is a value or there exists ${e^i_2}'$ such $e^i_2 \longrightarrow {e^i_2}'$
+              \newline
+              If $e^i_1 \longrightarrow {e^i_1}'$ then $\Let{a}{e^i_1}{e^i_2} \longrightarrow \Let{a}{{e^i_1}'}{e^i_2}$ is satisfied by \textsc{E-Let-1}.
+            \newline
+            If $e^i_1 $ is a value and $i = 0$ then $ \Let{a}{e^i_1}{e^i_2} \longrightarrow [ a \mapsto e^i_1] \ {e^i_2} $ is satisfied by \textsc{E-Let-2}.
+            \newline
+             If $e^i_1 $ is a value, $i \neq 0$, and $e^i_2 \longrightarrow {e^i_2}'$ then $ \Let{a}{e^i_1}{e^i_2} \longrightarrow \Let{a}{e^i_1}{{e^i_2}'} $ is satisfied by \textsc{E-Let-3}.
+            \newline
+            If $e^i_1 $, $e^i_2 $ are values and $i \neq 0$ then $\Let{a}{e^i_1}{e^i_2} $ is a value.
+            \newline
+             \item Case {T-Match}: we assume $e^0 = \ematch{e^0_m}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid  \case{\_}{e^0_{n+1}})} $ and $\Gamma^{\geq 1} \vdash^0 e^0_m : t_0 $. 
+             \newline
+            By induction hypothesis, $e^0_m $is a value or there exists ${e^0_m}'$ such $e^0_m \longrightarrow {e^0_m}'$.
+            \newline
+            If $ e^0_m $ is a value and $\forall j \in [1,n]. \ \match{e^0_m,p^0_j} = fail $ then $\ematch{e^0_m}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid \case{\_}{e_{n+1}^0})} \longrightarrow e_{n+1}^0 $ by \textsc{E-Match-Fail}.
+            \newline
+            \newline
+            If $ e^0_m $ is a value and $\exists k \in [1,n]. (\match{e^0_m,p^0_k} \neq fail \land \forall j \in [1,k-1]. \match{e^0_m,p^0_j} = fail)$ then \\
+            $\ematch{e^0_m}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid \case{\_}{e_{n+1}^0})} \longrightarrow \theta \ e^0_k $ where $\theta = \match{e^0_m,p^0_k}$ by \textsc{E-Match-Succ}.
+            \newline
+            \newline
+            If $e^0_m \longrightarrow {e^0_m}'$ then $ \ematch{e^0_m}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid \case{\_}{e_{n+1}^0})} \longrightarrow \ematch{{e^0_m}'}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid \case{\_}{e_{n+1}^0})}$ is satisfied by \textsc{E-Match-Scrut}.
+        \end{itemize}
+    \end{proof}
+\end{lem}
+
+\begin{thm}[Progress for Terms]
+    If \ $ \emptyset \vdash^i e^i : t $, then $ e^i $  is a value or there exists $ {e^i}' $ such $ e^i \longrightarrow {e^i}' $.
+    \begin{proof}
+       The proof of the progress trivially follows from Lemma 2, by choosing $\Gamma^{\geq 1} = \emptyset $.
+    \end{proof}
+\end{thm}
+\begin{lem}
+    If $\Gamma \vdash^j e^j_1 : t_1$ and $\Gamma, a :^j \tau_1 \vdash^i e^i_2 : t_2$ and $t_1 = inst(\tau_1)$ then $ \Gamma \vdash^i [ a \mapsto  e^j_1] e^i_2 : t_2$.
+    \newline
+    \begin{proof}
+        Proof by induction on the typing derivation of $\Gamma, a :^j \tau_1 \vdash^i e^i_2 : t_2$.
+        \begin{itemize}
+            \item Case \textsc{T-Int}: $\Gamma, a :^j \tau_1 \vdash^i n : Int $: The substitution yields n which is trivially typeable with T-Int as $\Gamma \vdash^i n : Int $.
+             \item Case \textsc{T-Var}: $\Gamma, a :^j \tau_1 \vdash^i b : t_2  $: 
+             \begin{itemize}
+                 \item Case $i = j$. If $ a \neq b $, substitution will return $b$. We can derive $b :^i \tau \in \Gamma$ and $t_2 = \inst{\tau}$. By T-Var, $\Gamma \vdash^i b  : t_2 $.
+                 \newline
+                 if $ a = b$, substitution will return $e^j_1$, and we can derive $t_2 = \inst{\tau_1}$ by $\Gamma, a :^j \tau_1 \vdash^i a : t_2$. We replaced $b$ with $a$ in this case.  By the first and third assumption, $ \Gamma \vdash^i e^j_1 : t_2$. %t_2 is equal t_1 
+                     \item Case $i \neq j$. If $a = b$, the second assumption will be $\Gamma, a :^j \tau_1 \vdash^i a : t_2  $, which is a contradiction since $a$ appears at both stage $i$ and $j$ even though $i \neq j$.
+                 \newline
+                 If $a \neq b$, substitution will return $b$ and $\Gamma \vdash^i b  : t_2 $.
+             \end{itemize}
+             \item Case \textsc{T-Fun}: $\Gamma, a :^j \tau_1 \vdash^i \fun{b}{e^i} : t_3 \to t_4$ then we obtain
+             \begin{align}
+                 \Gamma, a :^j \tau_1, b :^i t_3 \vdash^i e^i : t_4 \label{l3-3-1}
+             \end{align}
+             \newline
+             Since $a \neq b$, permutation gives us $\Gamma, b :^i t_3, a :^j \tau_1 \vdash^i e^i : t_4$. Weakening for first assumption of this lemma results in 
+             \begin{align}
+                \Gamma, b :^i t_3 \vdash^j e^j_1 : t_1  \label{l3-3-2}
+             \end{align}
+             By induction hypothesis on (\ref{l3-3-1}) and (\ref{l3-3-2}), we get $\Gamma, b :^i t_3 \vdash^i [ a \mapsto  e^j_1] e^i : t_4$. Finally, we apply \textsc{T-Fun} as $\Gamma \vdash^i \fun{b}{[ a \mapsto  e^j_1]e^i} : t_3 \to t_4$.
+             \item Case \textsc{T-App}: $\Gamma, a :^j \tau_1 \vdash^i \app{e^i_3}{e^i_4} : t_2$. We obtain 
+             \begin{align}
+                 \Gamma, a :^j \tau_1 \vdash^i e^i_3: t_4 \to t_2 \label{l3-4-1} \\
+                \Gamma, a :^j \tau_1 \vdash^i e^i_4: t_4  \label{l3-4-2}
+             \end{align}
+             By induction hypothesis on the first and third assumption of lemma and (\ref{l3-4-1}), we get $\Gamma \vdash^i [ a \mapsto  e^j_1] e^i_3 : t_4 \to t_2$.
+             \newline 
+            By induction hypothesis on the first and third assumption of lemma and (\ref{l3-4-2}), we get $\Gamma \vdash^i [ a \mapsto  e^j_1] e^i_4 : t_4$.
+            \newline
+            We apply \textsc{T-App} as $\Gamma \vdash^i \app{[ a \mapsto  e^j_1]e^i_3}{[ a \mapsto  e^j_1]e^i_4} : t_2$.
+            \item Case \textsc{T-Pair}: $\Gamma, a :^j \tau_1 \vdash^i \pair{e^i_3}{e^i_4} : \pair{t_3}{t_4}$.
+            We obtain 
+             \begin{align}
+                 \Gamma, a :^j \tau_1 \vdash^i e^i_3: t_3 \label{l3-5-1} \\
+                \Gamma, a :^j \tau_1 \vdash^i e^i_4: t_4 \label{l3-5-2}
+             \end{align}
+             By induction hypothesis on the first and third assumption of lemma and (\ref{l3-5-1}), we get $\Gamma \vdash^i [ a \mapsto  e^j_1] e^i_3 : t_3$.
+             \newline 
+            By induction hypothesis on the first and third assumption of lemma and (\ref{l3-5-2}), we get $\Gamma \vdash^i [ a \mapsto  e^j_1] e^i_4 : t_4$.
+            \newline
+            We apply \textsc{T-Pair} as $\Gamma \vdash^i \pair{[ a \mapsto  e^j_1]e^i_3}{[ a \mapsto  e^j_1]e^i_4} : \pair{t_3}{t_4}$.
+            \item Case \textsc{T-Code}: $\Gamma, a :^j \tau_1 \vdash^0 \bracket{e^1_3} : \bracket{t_3}$ then we obtain 
+             \begin{align}
+                 \Gamma, a :^j \tau_1 \vdash^1 e^1_3: t_3 \label{l3-6-1}
+             \end{align}
+             By induction hypothesis on the first and third assumption of lemma and (\ref{l3-6-1}), we get $\Gamma \vdash^1 [ a \mapsto  e^j_1] e^1_3 : t_3$.
+             \newline
+              We apply \textsc{T-Code} as $\Gamma \vdash^0 \bracket{[ a \mapsto  e^j_1]e^1_3} : \bracket{t_3}$.
+              \item Case \textsc{T-Splice}: $\Gamma, a :^j \tau_1 \vdash^1 \escape{e^0_3} : t_2$ then we obtain 
+             \begin{align}
+                 \Gamma, a :^j \tau_1 \vdash^0 e^0_3: \bracket{t_2} \label{l3-7-1}%t_2 is the same as t_3 in splice
+             \end{align}
+             By induction hypothesis on the first and third assumption of lemma and (\ref{l3-7-1}), we get $\Gamma \vdash^0 [ a \mapsto  e^j_1] e^0_3 : \bracket{t_2}$.
+             \newline
+              We apply \textsc{T-Splice} as $\Gamma \vdash^1 \escape{[ a \mapsto  e^j_1]e^0_3} : t_2$.
+              \item Case \textsc{T-Let}: $\Gamma, a :^j \tau_1 \vdash^i \Let{b}{e^i_3}{e^i_4} : t_2$ %t_2 is the same as t'
+              then we obtain 
+             \begin{align}
+                 \Gamma, a :^j \tau_1 \vdash^i e^i_3: t_3 \label{l3-8-1}\\
+                 \Gamma, a :^j \tau_1, b :^i \forall \hat{\alpha}.t_3 %because it must be the same as the type of first asumption.
+                 \vdash^i e^i_4: t_2 \label{l3-8-2}\\
+                 \hat{\alpha} = free(t_3) - free(\Gamma, a :^j \tau_1) \label{l3-8-3}
+             \end{align}
+             By induction hypothesis on the first and third assumption of lemma and (\ref{l3-8-1}), we get $\Gamma \vdash^i [ a \mapsto  e^j_1] e^i_3 : t_3$.
+             \newline\newline
+             Since $ a \neq b $, permutation gives us $\Gamma, b :^i \forall \hat{\alpha}.t_3, a :^j \tau_1 \vdash^i e^i_4: t_2$.
+             \newline\newline
+             By induction hypothesis on the first and third assumption of lemma and $\Gamma, b :^i \forall \hat{\alpha}.t_3, a :^j \tau_1 \vdash^i e^i_4: t_2$, we get $\Gamma,b :^i \forall \hat{\alpha}.t_3  \vdash^i [ a \mapsto  e^j_1] e^i_4 : t_2$.
+             \newline
+              We apply \textsc{T-Let} as $\Gamma \vdash^i \Let{b}{[ a \mapsto  e^j_1]e^i_3}{[ a \mapsto  e^j_1]e^i_4} : t_2$.
+              \item Case \textsc{T-Match}: $\Gamma, a :^j \tau_1 \vdash^0 \ematch{e^0_m}{(\mid \case{p_1^0}{e_{m1}^0} \mid ... \mid  \case{p_n^0}{e_{mn}^0} \mid  \case{\_}{e^0_{mn+1}})} : t_2$ %t_2 is the same as t'
+              then we obtain 
+              \begin{align}
+                \Gamma, a :^j \tau_1 \vdash^0 e^0_m : t_3 \label{l3-9-1}\\
+                \forall k \in [1, n] \  (\emptyset \vdash ^0 p_k^0: t_3 \dashv \Gamma_{p_k} \  \land \  \Gamma, a :^j \tau_1,\Gamma_{p_k} \vdash ^0  e_{mk}^0 : t_2)  \label{l3-9-2}\\
+                \Gamma, a :^j \tau_1 \vdash^0 e^0_{mn+1} : t_2 \label{l3-9-3}
+              \end{align}
+              By induction hypothesis on the first and third assumption of lemma and (\ref{l3-9-1}), we get $\Gamma \vdash^0 [ a \mapsto  e^j_1] e^0_m : t_0$.
+              \newline\newline 
+              Permutation gives us 
+              \begin{align}
+                  \forall k \in [1, n] \  (\emptyset \vdash ^0 p_k^0: t_3 \dashv \Gamma_{p_k} \   \land \  \Gamma,\Gamma_{p_k}, a :^j \tau_1 \vdash ^0  e_{mk}^0 : t_2 ) \label{l3-9-4}
+              \end{align}
+              By induction hypothesis on the first and third assumption of lemma and (\ref{l3-9-4}), we get $\Gamma,\Gamma_{pk} \vdash^0 [ a \mapsto  e^j_1] e^0_{mk} : t_2$.
+              \newline
+              By induction hypothesis on the first and third assumption of lemma and (\ref{l3-9-3}), we get $\Gamma \vdash^0 [ a \mapsto  e^j_1] e^0_{mn+1} : t_2$.
+              \newline
+              We apply \textsc{T-Match} as $\Gamma \vdash^0 \ematch{[ a \mapsto  e^j_1]e^0_m}{(\mid \case{p_1^0}{[ a \mapsto  e^j_1]e_{m1}^0} \mid ... \mid  \case{p_n^0}{[ a \mapsto  e^j_1]e_{mn}^0} \mid  \case{\_}{[ a \mapsto  e^j_1]e^0_{mn+1}})} : t_2$.
+        \end{itemize}
+    \end{proof}
+\end{lem}
+\begin{lem}[Extended Substitution]%we need to extend the current one for multiple variables not only a.
+    If  $\forall l.(\Gamma \vdash^j e^j_l : t_l \land t_l = inst(\tau_l))$ and $\Gamma, \overline{a_l :^j \tau_l} \vdash^i e^i : t$ then $ \Gamma \vdash^i [ \overline{a_l \mapsto  e^j_l}] e^i : t$.%\overline{a_l :^j \tau_l} means a_1 :^j \tau_1, a_2 :^j \tau_2, and so on
+\end{lem}
+\begin{thm}[Preservation for Terms]
+    if $\Gamma \vdash^i e^i : t$ and $e^i \longrightarrow {e^i}'$, then $\Gamma \vdash^i {e^i}' : t$.
+    \begin{proof}
+        The proof proceeds by induction on the typing derivation.
+        \begin{itemize}
+            \item Case \textsc{T-Int}: $\Gamma \vdash^i n : int $, in this case $n$ cannot be evaluated.
+            \item Case \textsc{T-Var}: $\Gamma \vdash^i a : t $, in this case $a$ cannot be evaluated.
+            \item Case \textsc{T-Fun}: $\Gamma \vdash^i \fun{a}{e^i_1} : t_1 \to t_2 $, then we obtain
+            \begin{align}
+                \Gamma, a :^i t_1 \vdash^i e^i_1 : t_2 \label{t2-3-1}
+            \end{align}
+            We assume that we can apply \textsc{E-Fun} as % i = 1 
+            $\fun{a}{e^1_1} \longrightarrow \fun{a}{{e^1_1}'}$  then we derive 
+            \begin{align}
+                e^1_1 \longrightarrow {e^1_1}' \label{t2-3-2}
+            \end{align}
+            By induction hypothesis with (\ref{t2-3-1}) and (\ref{t2-3-2}), $\Gamma, a :^1 t_1 \vdash^1 {e^1_1}' : t_2$.
+            \newline 
+            We apply \textsc{T-Fun} to get  $\Gamma \vdash^1 \fun{a}{{e^1_1}'} : t_1 \to t_2$.
+            \item Case \textsc{T-App}: $\Gamma \vdash^i \app{e^i_1}{e^i_2} : t $, then we obtain 
+             \begin{align}
+                \Gamma \vdash^i e^i_1 : t_2 \to t \label{t2-4-1}\\
+                \Gamma \vdash^i  e^i_2 : t_2 \label{t2-4-2}
+            \end{align} 
+            \begin{itemize}
+                \item Case \textsc{E-App-1}: $\app{e^i_1}{e^i_2} \longrightarrow \app{{e^i_1}'}{e^i_2}$ then we derive 
+                \begin{align}
+                    e^i_1 \longrightarrow {e^i_1}' 
+                    \label{t2-4-3}
+                \end{align}
+                By induction hypothesis with (\ref{t2-4-1}) and (\ref{t2-4-3}), $\Gamma \vdash^i {e^i_1}' : t_2 \to t$.
+                \newline
+                We apply \textsc{T-App} to get $\Gamma \vdash^i \app{{e^i_1}'}{e^i_2} : t$.
+                \item Case \textsc{E-App-2}: $\app{e^i_1}{e^i_2} \longrightarrow \app{e^i_1}{{e^i_2}'}$ then we derive 
+                \begin{align}
+                    e^i_2 \longrightarrow {e^i_2}' \label{t2-4-4}
+                \end{align}
+                By induction hypothesis with (\ref{t2-4-2}) and (\ref{t2-4-4}), $\Gamma \vdash^i {e^i_2}' : t_2$.
+                \newline
+                We apply \textsc{T-App} to get $\Gamma \vdash^i \app{e^i_1}{{e^i_2}'} : t$.
+                \item Case \textsc{E-Beta}: $\app{(\fun{a}{e^0_0})}{e^0_2} \longrightarrow [a \mapsto e^0_2]e^0_0$.
+                %for this case E_Beta doesn't have assumption so we need to use substitution lemma and derive the assumption of this lemma. 1st assumption correspond to eq (21). to get 2nd assumption we need to extend (20) 
+                \newline
+                By (\ref{t2-4-1}), $\Gamma \vdash^0 \fun{a}{e^0_0} : t_2 \to t$ then we obtain 
+                \begin{align}
+                    \Gamma, a :^0 t_2 \vdash^0 e^0_0 : t \label{t2-4-5}
+                \end{align}
+                So obviously, 
+                \begin{align}
+                    t_2 = inst(t_2) \label{t2-4-6}
+                \end{align} %this is the third assumption of substitution lemma.
+                By substitution lemma with (\ref{t2-4-2}), (\ref{t2-4-5}) and (\ref{t2-4-6}), $\Gamma \vdash^0 [a \mapsto e^0_2]e^0_0 : t$. 
+                
+                % we got the type of evaluated result and it is the same as before evaluation so it's ok we don't need to use T-App.
+            \end{itemize}
+            \item Case \textsc{T-Pair}: $\Gamma \vdash^i \pair{e^i_1}{e^i_2} : \pair{t_1}{t_2} $, then we obtain 
+             \begin{align}
+                \Gamma \vdash^i e^i_1 : t_1 \label{t2-5-1}\\
+                \Gamma \vdash^i  e^i_2 : t_2  \label{t2-5-2}
+            \end{align} 
+            \begin{itemize}
+                \item Case \textsc{E-Pair-1}: $\pair{e^i_1}{e^i_2} \longrightarrow \pair{{e^i_1}'}{e^i_2}$ then we derive 
+                \begin{align}
+                    e^i_1 \longrightarrow {e^i_1}' \label{t2-5-3}
+                \end{align}
+                By induction hypothesis with (\ref{t2-5-1}) and (\ref{t2-5-3}), $\Gamma \vdash^i {e^i_1}' : t_1$.
+                \newline
+                We apply \textsc{T-Pair} to get $\Gamma \vdash^i \pair{{e^i_1}'}{e^i_2} : \pair{t_1}{t_2}$.
+                \item Case \textsc{E-Pair-2}: $\pair{e^i_1}{e^i_2} \longrightarrow \pair{e^i_1}{{e^i_2}'}$ then we derive 
+                \begin{align}
+                    e^i_2 \longrightarrow {e^i_2}' \label{t2-5-4}
+                \end{align}
+                By induction hypothesis with (\ref{t2-5-2}) and (\ref{t2-5-4}), $\Gamma \vdash^i {e^i_2}' : t_2$.
+                \newline
+                We apply \textsc{T-Pair} to get $\Gamma \vdash^i \pair{e^i_1}{{e^i_2}'} : \pair{t_1}{t_2}$.
+            \end{itemize}
+            \item Case \textsc{T-Code}: $\Gamma \vdash^0 \bracket{e^1_1} : \bracket{t_1} $, then we obtain 
+             \begin{align}
+                \Gamma \vdash^1 e^1_1 : t_1 \label{t2-6-1}
+            \end{align} 
+            We assume that we can apply \textsc{E-Code} as
+            $\bracket{e^1_1} \longrightarrow \bracket{{e^1_1}'}$, then we derive 
+            \begin{align}
+                e^1_1 \longrightarrow {e^1_1}' \label{t2-6-2}
+            \end{align}
+            By induction hypothesis with (\ref{t2-6-1}) and (\ref{t2-6-2}), $\Gamma \vdash^1 {e^1_1}' : t_1$.
+            \newline
+            We apply \textsc{T-Code} to get $\Gamma \vdash^0 \bracket{{e^1_1}'} : \bracket{t_1}$.
+            \item Case \textsc{T-Splice}: $\Gamma \vdash^1 \escape{e^0_1} : t $, then we obtain 
+             \begin{align}
+                \Gamma \vdash^0 e^0_1 : \bracket{t} \label{t2-7-1}
+            \end{align} 
+            \begin{itemize}
+            \item Case \textsc{E-Splice}: as $\escape{e^0_1} \longrightarrow \escape{{e^0_1}'}$, then we derive 
+            \begin{align}
+                e^0_1 \longrightarrow {e^0_1}' \label{t2-7-2}
+            \end{align}
+            By induction hypothesis with (\ref{t2-7-1}) and (\ref{t2-7-2}), $\Gamma \vdash^0 {e^0_1}' : \bracket{t}$.
+             \newline
+            We apply \textsc{T-Splice} to get $\Gamma \vdash^1 \escape{{e^0_1}'} : t $.
+            \item Case \textsc{E-Splice-Red}: as $\escape{\bracket{e^1_0}} \longrightarrow e^1_0$.
+            \newline
+            By (\ref{t2-7-1}), $\Gamma \vdash^0 \bracket{e^1_0} : \bracket{t} $, then we derive 
+               $ \Gamma \vdash^1 e^1_0 : t $.
+            \end{itemize}
+            \item Case \textsc{T-Let}: $\Gamma \vdash^i \Let{a}{e^i_1}{e^i_2} : t $, then we obtain 
+             \begin{align}
+                \Gamma \vdash^i e^i_1 : t_1 \label{t2-8-1}\\
+                \Gamma, a :^i \forall \hat{\alpha}.t_1 \vdash^i e^i_2 : t \label{t2-8-2}\\
+                \hat{\alpha} = free(t_1) - free(\Gamma) \label{t2-8-3}
+            \end{align} 
+             \begin{itemize}
+            \item Case \textsc{E-Let-1}: as $\Let{a}{e^i_1}{e^i_2} \longrightarrow \Let{a}{{e^i_1}'}{e^i_2}$, then we derive 
+            \begin{align}
+                e^i_1 \longrightarrow {e^i_1}' \label{t2-8-4}
+            \end{align}
+            By induction hypothesis with (\ref{t2-8-1}) and (\ref{t2-8-4}), $\Gamma \vdash^i {e^i_1}' : t_1$.
+             \newline
+            We apply \textsc{T-Let} to get $\Gamma \vdash^i \Let{a}{{e^i_1}'}{e^i_2} : t$.
+            \item Case \textsc{E-Let-2}: as $\Let{a}{e^i_1}{e^i_2} \longrightarrow [a \mapsto e^i_1]e^i_2 $.
+            \newline
+            \begin{align}
+                t_1 = inst(\forall\hat{\alpha}.t_1) \label{t2-8-5}%by inst we assign alpha1 to alpha1 ...for all alpha and the result of inst is t_1 itself. 
+            \end{align}
+            By substitution lemma with (\ref{t2-8-1}), (\ref{t2-8-2}) and (\ref{t2-8-5}), we obtain $\Gamma \vdash^i [ a \mapsto e^i_1]e^i_2 : t$.
+            \end{itemize}
+            \item Case \textsc{T-Match}: $\Gamma \vdash ^0 \ematch{e^0_0}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid  \case{\_}{e^0_{n+1}})} : t  $, then we obtain 
+             \begin{align}
+                \Gamma \vdash^0 e^0_0 : t_1 \label{t2-9-1}\\
+                \forall j \in [1, n] \  (\emptyset \vdash ^0 p_j^0: t_1 \dashv \Gamma_{p_j} \  \land \  \Gamma,\Gamma_{p_j} \vdash ^0  e_j^0 : t ) \label{t2-9-2}\\
+                \Gamma \vdash^0 e^0_{n+1} : t \label{t2-9-3}
+            \end{align} 
+            \begin{itemize}
+            \item Case \textsc{E-Match-Scrut}: \\
+              $\ematch{e^0_0}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid  \case{\_}{e^0_{n+1}})} \longrightarrow \ematch{{e^0_0}'}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid  \case{\_}{e^0_{n+1}})}$, then we derive 
+            \begin{align}
+                e^0_0 \longrightarrow {e^0_0}' \label{t2-9-4}
+            \end{align}
+            By induction hypothesis with (\ref{t2-9-1}) and (\ref{t2-9-4}), $\Gamma \vdash^i {e^0_0}' : t_1$.
+             \newline
+            We apply \textsc{T-Match} to get $\Gamma \vdash ^0 \ematch{{e^0_0}'}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid  \case{\_}{e^0_{n+1}})} : t$.
+            \item Case \textsc{E-Match-Fail}: \\
+             $\ematch{e^0_0}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid  \case{\_}{e^0_{n+1}})} \longrightarrow e^0_{n+1}$ 
+            \newline 
+            By (\ref{t2-9-3}), $\Gamma \vdash^0 e^0_{n+1} : t$.
+             \item Case \textsc{E-Match-Succ}: \\
+             $\ematch{e^0_0}{(\mid \case{p_1^0}{e_1^0} \mid ... \mid  \case{p_n^0}{e_n^0} \mid  \case{\_}{e^0_{n+1}})} \longrightarrow \theta e^0_k$ then we obtain 
+            \begin{align}
+                k \leq n \label{t2-9-5}\\ 
+                \forall j \in [1,k-1].\match{e^0_0,p^0_j}=fail \label{t2-9-6}\\
+                \theta = \match{e^0_0,p^0_k} \label{t2-9-7}\\
+                \theta \neq fail \label{t2-9-8}% theta is substitution so we need to use extended substitution lemma
+            \end{align}
+            We assume
+            \begin{align}
+                \theta = \match{e^0_0,p^0_k} = [\overline{x_l \mapsto v^0_l}] \label{t2-9-9}
+            \end{align}
+            By (\ref{t2-9-2}),
+            \begin{align}
+                \emptyset \vdash ^0 p^0_k: t_1 \dashv \Gamma_{p_k} \label{t2-9-10}\\
+                \Gamma, \Gamma_{p_k} \vdash ^0  e^0_k : t \label{t2-9-11}
+            \end{align}
+            By Lemma 5 with (\ref{t2-9-9}), (\ref{t2-9-1}), and (\ref{t2-9-10}), %the definitions of gamma and theta
+            \begin{align} %we assume the vars in Gamma pk are the same vars in theta
+                \Gamma_{p_k} = \overline{x_l : \tau_l} \label{t2-9-12}\\
+                \forall l. (\Gamma \vdash^0 v^0_l : t_l \land t_l = inst(\tau_l)) \label{t2-9-13}
+                %its only involve level0 var and it's poly type because we use match only at stage 0.
+            \end{align}
+            By (\ref{t2-9-11}) and (\ref{t2-9-12}),
+            \begin{align}
+                \Gamma, \overline{x_l : \tau_l} \vdash ^0 \label{t2-9-14}  e^0_k : t % the second assumption
+            \end{align}
+            By Lemma 4 with (\ref{t2-9-13}) and (\ref{t2-9-14}),
+            \begin{align}
+                \Gamma \vdash^0 [ \overline{x_l \mapsto  v^0_l}] e^0_k : t \label{t2-9-15}
+            \end{align}
+            Therefore, $\Gamma \vdash^0 \theta e^0_k : t$.
+            \end{itemize}
+        \end{itemize}
+    \end{proof}
+\end{thm}
+\begin{lem}
+If $\match{v^0,p^0} = [\overline{x_l \mapsto v^0_l}]$, $\Gamma \vdash^0 v^0 : t$, and $\emptyset \vdash^0 p^0 : t \dashv \Gamma_p$, then there exist $\{\overline{t_l}\},\{\overline{\tau_l}\}$ such that $\Gamma_p = \overline{x_l : \tau_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l \land t_l = inst(\tau_l))$ %Gamma x is about bound pattern vars and their type. and Gamma p is about unbound pattern vars and their type. pattern may contain lambda. so pattern vars may bound and a pattern may contain unbound vars. so we need two different environment.
+\begin{proof}
+    The proof proceeds by induction on the structure of the pattern $p^0$.
+    \begin{itemize}
+        \item Case $p^0 = x$: By the definition of pattern matching, $\match{v^0,x} = [x \mapsto v^0]$.
+        \newline
+        By \textsc{T-Pat-Var-0}, we derive
+          $ \Gamma_p = x :^0 \tau $ and $
+            t = inst(\tau)$.
+        \item Case $p^0 = n$: By the definition of pattern matching, $\match{v^0,n} = []$.
+        \newline
+        By \textsc{T-Pat-Int}, we derive
+        $ \Gamma_p = \emptyset $. % we don't need to proof second conclusion because xl v^0_l tau_l are not exist because the result of pattern match is emptyset.
+        \item Case $p^0 = \pair{p^0_1}{p^0_2}$: By the definition of pattern matching, $\match{v^0,\pair{p^0_1}{p^0_2}} = \match{v^0_1,p^0_1} \cup \match{v^0_2,p^0_2}$ and $v^0 = \pair{v^0_1}{v^0_2}$.
+        \newline
+        We assume
+        \begin{align}
+            \match{v^0_1,p^0_1} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l5-3-1}\\
+            \match{v^0_2,p^0_2} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l5-3-2}
+        \end{align}
+        Then, $\match{v^0,\pair{p^0_1}{p^0_2}} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        By \textsc{T-Pat-Pair}, we derive
+        \begin{align}
+          \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l5-3-3}\\
+          \emptyset \vdash^0 p^0_1 : t_1 \dashv \Gamma_{p1} \label{l5-3-4}\\
+          \emptyset \vdash^0 p^0_2 : t_2 \dashv \Gamma_{p2} \label{l5-3-5}
+        \end{align}
+        By \textsc{T-Pair},  we derive 
+        \begin{align}
+           t = \pair{t_1}{t_2} \label{l5-3-6}\\
+        \Gamma \vdash^0 v^0_1 : t_1 \label{l5-3-7}\\
+        \Gamma \vdash^0 v^0_2 : t_2  \label{l5-3-8}
+        \end{align}
+        By induction hypothesis on (\ref{l5-3-1}), (\ref{l5-3-4}) and (\ref{l5-3-7}) then we obtain
+        \newline
+        $\Gamma_{p1} = \overline{y_{l_1} : \tau_{l_1}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$.
+        \newline
+        By induction hypothesis on (\ref{l5-3-2}), (\ref{l5-3-5}) and (\ref{l5-3-8}) then we obtain
+        \newline
+        $\Gamma_{p2} = \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and 
+        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        \newline 
+        By (\ref{l5-3-3}), 
+        $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}, \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}) ) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+         \item Case $p^0 = \bracket{p^1}$: By the definition of pattern matching, $\match{v^0,\bracket{p^1}} = \matchc{v^1_1,p^1_1,[\ ]} $ and $v^0 = \bracket{v^1}$.
+         We assume
+         \begin{align}
+            \matchc{v^1_1,p^1_1,[\ ]} = [\overline{x_l \mapsto v^0_l}] \label{l5-4-1}
+         \end{align}
+         By \textsc{T-Pat-Code}, we derive
+         \begin{align}
+             \emptyset \vdash^1 p^1 : t \dashv \Gamma_p \label{l5-4-2}
+         \end{align}
+         By \textsc{T-Code}, we derive
+         \begin{align}
+             \Gamma \vdash^1 v^1 : t \label{l5-4-3}
+         \end{align}
+         By \textbf{Lemma 6} with (\ref{l5-4-1}),(\ref{l5-4-2}) and (\ref{l5-4-3}) then, we obtain: $\Gamma_p = \overline{x_l : \tau_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l \land t_l = inst(\tau_l))$. 
+    \end{itemize}
+\end{proof}
+\end{lem}
+\begin{lem}
+    If $\matchc{v^1,p^1,\rho} = [\overline{x_l \mapsto v^0_l}]$, $\Gamma,\Gamma_a \vdash^1 v^1 : t$, and $\Gamma_a \ \rho \vdash^1 p^1 : t \dashv \Gamma_p$, then there exist $\{\overline{t_l}\},\{\overline{\tau_l}\}$ such that $\Gamma_p = \overline{x_l : \tau_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l \land t_l = inst(\tau_l))$ %The result of substitution only appers in stage 0.
+    \begin{proof}
+        The proof proceeds by induction on the structure of the pattern $p^1$.
+    \begin{itemize}
+    \item Case $p^1 = x$: By the definition of pattern matching, $\matchc{v^1,x,\rho} = [] $.
+       \newline
+        By \textsc{T-Pat-Var-1}, we derive
+          $ \Gamma_p = \emptyset $.
+    \item Case $p^1 = n$: By the definition of pattern matching, $\matchc{v^1,n,\rho} = [] $.
+       \newline
+        By \textsc{T-Pat-Int}, we derive
+          $ \Gamma_p = \emptyset $.
+    \item Case $p^1 = \pair{p^1_1}{p^1_2}$: By the definition of pattern matching, $\matchc{v^1,\pair{p^1_1}{p^1_2},\rho} = \matchc{v^1_1,p^1_1,\rho} \cup \matchc{v^1_2,p^1_2,\rho}$ and $v^1 = \pair{v^1_1}{v^1_2}$.
+    \newline
+     We assume
+        \begin{align}
+            \matchc{v^1_1,p^1_1,\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l6-3-1} \\
+            \matchc{v^1_2,p^1_2,\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l6-3-2}
+        \end{align}
+        Then, $\matchc{v^1,\pair{p^1_1}{p^1_2},\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        By \textsc{T-Pat-Pair}, we derive
+        \begin{align}
+          \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l6-3-3} \\
+          \Gamma_a \ \rho \vdash^1 p^1_1 : t_1 \dashv \Gamma_{p1} \label{l6-3-4} \\
+          \Gamma_a \ \rho \vdash^1 p^1_2 : t_2 \dashv \Gamma_{p2} \label{l6-3-5}
+        \end{align}
+         By \textsc{T-Pair},  we derive 
+        \begin{align}
+           t = \pair{t_1}{t_2} \label{l6-3-6} \\
+        \Gamma,\Gamma_a \vdash^1 v^1_1 : t_1 \label{l6-3-7} \\
+        \Gamma,\Gamma_a \vdash^1 v^1_2 : t_2 \label{l6-3-8}
+        \end{align}
+         By induction hypothesis on (\ref{l6-3-1}), (\ref{l6-3-4}) and (\ref{l6-3-7}) then we obtain
+        \newline
+        $\Gamma_{p1} = \overline{y_{l_1} : \tau_{l_1}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$.
+        \newline
+         By induction hypothesis on (\ref{l6-3-2}), (\ref{l6-3-5}) and (\ref{l6-3-8}) then we obtain
+        \newline
+        $\Gamma_{p2} = \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and 
+        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        \newline 
+        By (\ref{l6-3-3}), 
+        $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}, \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}) ) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        \item Case $p^1 = \app{p^1_1}{p^1_2}$: By the definition of pattern matching, $\matchc{v^1,\app{p^1_1}{p^1_2},\rho} = \matchc{v^1_1,p^1_1,\rho} \cup \matchc{v^1_2,p^1_2,\rho}$ and $v^1 = \app{v^1_1}{v^1_2}$.
+        \newline
+        We assume
+        \begin{align}
+            \matchc{v^1_1,p^1_1,\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l6-4-1} \\
+            \matchc{v^1_2,p^1_2,\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l6-4-2}
+        \end{align}
+        Then, $\matchc{v^1,\app{p^1_1}{p^1_2},\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        By \textsc{T-Pat-App}, we derive
+        \begin{align}
+          \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l6-4-3} \\
+          \Gamma_a \ \rho \vdash^1 p^1_1 : t_2 \to t \dashv \Gamma_{p1} \label{l6-4-4} \\
+          \Gamma_a \ \rho \vdash^1 p^1_2 : t_2 \dashv \Gamma_{p2} \label{l6-4-5} 
+        \end{align}
+        By \textsc{T-App},  we derive 
+        \begin{align}
+        \Gamma,\Gamma_a \vdash^1 v^1_1 : t_2 \to t \label{l6-4-7} \\
+        \Gamma,\Gamma_a \vdash^1 v^1_2 : t_2 \label{l6-4-8}
+        \end{align}
+        By induction hypothesis on (\ref{l6-4-1}), (\ref{l6-4-4}) and (\ref{l6-4-7}) then we obtain
+        \newline
+        $\Gamma_{p1} = \overline{y_{l_1} : \tau_{l_1}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$.
+        \newline
+         By induction hypothesis on (\ref{l6-4-2}), (\ref{l6-4-5}) and (\ref{l6-4-8}) then we obtain
+        \newline
+        $\Gamma_{p2} = \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and 
+        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        \newline 
+         By (\ref{l6-4-3}), 
+        $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}, \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}) ) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        \item Case $p^1 = \fun{x}{p^1_1}$: By the definition of pattern matching, $\matchc{v^1,\fun{x}{p^1_1},\rho } = \matchc{v^1_1,p^1_1,\rho \cup [(a/x)]}$ and $v^1 = \fun{a}{v^1_1}$.
+        \newline 
+        We assume 
+        \begin{align}
+            \matchc{v^1_1,p^1_1,\rho \cup [(a/x)]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l6-5-1}
+        \end{align}
+        Then, $\matchc{v^1,\fun{x}{p^1_1},\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
+        \newline
+         By \textsc{T-Pat-Fun},  we derive 
+         \begin{align}
+              t = t_1 \to t_2\label{l6-5-2} \\
+              \Gamma_a \ \rho,x :^1 t_1 \vdash^1 p^1_1 : t_2 \dashv \Gamma_p \label{l6-5-3}
+         \end{align}
+         Therefore
+         \begin{align}
+             (\Gamma_a,a :^1 t_1) \ (\rho\cup[(a/x)]) \vdash^1 p^1_1 : t_2 \dashv \Gamma_p \label{l6-5-4}
+         \end{align} %seperate rho and gamma_a and changed x to a and extend rho with substitute x to all a. 
+         By \textsc{T-Fun},  we derive 
+         \begin{align}
+             \Gamma,\Gamma_a,a :^1 t_1 \vdash^1 v^1_1 : t_2  \label{l6-5-5}
+         \end{align}
+         By induction hypothesis on (\ref{l6-5-1}), (\ref{l6-5-4}) and (\ref{l6-5-5}) then we obtain
+          $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$. %within the conclusion part of this case the env gamma need to extend with a but in the conclusion part of this lemma doesn't contain extended env so to remove this extended env we need to show that variable a is not included in w^0_l
+           \item Case $p^1 = \Let{x}{p^1_1}{p^1_2}$: By the definition of pattern matching, $\matchc{v^1,\Let{x}{p^1_1}{p^1_2},\rho} = \matchc{v^1_1,p^1_1,\rho} \cup \matchc{v^1_2,p^1_2,\rho \cup [(a/x)]}$ and $v^1 = \Let{a}{v^1_1}{v^1_2}$.
+        \newline
+        We assume 
+         \begin{align}
+            \matchc{v^1_1,p^1_1,\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l6-6-1} \\
+            \matchc{v^1_2,p^1_2,\rho \cup [(a/x)]} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l6-6-2}
+        \end{align}
+        Then, $\matchc{v^1,\Let{x}{p^1_1}{p^1_2},\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}},\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$.
+        \newline
+        By \textsc{T-Pat-Let}, we derive
+        \begin{align}
+            \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l6-6-3} \\
+            \Gamma_a \ \rho \vdash^1 p^1_1 : t_1 \dashv \Gamma_{p1} \label{l6-6-4} \\
+             \Gamma_a \ \rho, x:^1 \forall \hat{\alpha}.t_1 \vdash^1 p^1_2 : t \dashv \Gamma_{p2} \label{l6-6-5} %t = t'
+        \end{align}
+        Therefore 
+         \begin{align}
+             (\Gamma_a,a :^1 \forall \hat{\alpha}.t_1) \ (\rho\cup[(a/x)]) \vdash^1 p^1_2 : t \dashv \Gamma_{p2} \label{l6-6-6}
+         \end{align}
+        By \textsc{T-Let}, we derive
+        \begin{align}
+            \Gamma,\Gamma_a \vdash^1 v^1_1 : t_1 \label{l6-6-7} \\
+            \Gamma,\Gamma_a, a:^1 \forall \hat{\alpha}.t_1 \vdash^1 v^1_2 : t \label{l6-6-8}
+        \end{align}
+         By induction hypothesis on (\ref{l6-6-1}), (\ref{l6-6-4}) and (\ref{l6-6-7}) then we obtain
+        \newline
+        $\Gamma_{p1} = \overline{y_{l_1} : \tau_{l_1}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$.
+        \newline
+        By induction hypothesis on (\ref{l6-6-2}), (\ref{l6-6-5}) and (\ref{l6-6-8}) then we obtain
+        \newline
+        $\Gamma_{p2} = \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and 
+        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        \newline 
+        By (\ref{l6-6-3}), 
+        $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}, \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}) ) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+         \item Case $p^1 = \hop{f}(x_1,\cdots,x_n)$: By the definition of pattern matching, $\matchc{v^1,\hop{f}(x_1,\cdots,x_n),\rho} = \subst{f}{\fun{x_1}{\cdots\fun{x_n}
+      {\bracket{\renamelift{\rho}{v^1}}}}}$ and $\mathrm{if}~FV(\renameapp{\rho}{v^1}) \subset \{x_1,\cdots,x_n\} \land \{x_1,\cdots,x_n\} \subset \Range{\rho}$.
+      \newline
+      By \textsc{T-Pat-Hop}, we derive 
+      \begin{align}
+           \Gamma_p = f:^0 \forall \hat{\alpha}.\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t} \label{l6-7-1}\\
+           x_1 : ^1 \tau_1 \in \Gamma_a \ \rho \label{l6-7-2}\\ % correspond to Gamma 
+           t_1 = inst(\tau_1) \label{l6-7-3}\\
+           ... \label{l6-7-4}\\
+           \hat{\alpha} = free(\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t}) - free(\Gamma_a \ \rho) \label{l6-7-5}
+      \end{align}
+      We assume
+      \begin{align}
+          \Gamma_a = a_1 :^1 \forall \hat{\alpha_1}. t_1, \ldots, a_n :^1 \forall \hat{\alpha_n}. t_n \label{l6-7-6}
+      \end{align}
+      By applying Lemma 7 to the second assumption, we obtain
+      \begin{align}
+          \Gamma, x_1 :^0 \bracket{t_1}, \ldots, x_n :^0 \bracket{t_n} \vdash^1 v^1 \downarrow \rho: t \label{l6-7-7}
+      \end{align}
+      By \textsc{T-Code},
+      \begin{align}
+          \Gamma, x_1 :^0 \bracket{t_1}, \ldots, x_n :^0 \bracket{t_n} \vdash^0 \bracket{v^1 \downarrow \rho}: \bracket{t} \label{l6-7-8}
+      \end{align}
+      By \textsc{T-Fun},
+      \begin{align}
+          \Gamma, x_1 :^0 \bracket{t_1}, \ldots, x_{n-1} :^0 \bracket{t_{n-1}} \vdash^0 \fun{x_n}{\bracket{v^1 \downarrow \rho}}: \bracket{t_n} \to \bracket{t} \label{l6-7-9}\\
+          \Gamma \vdash^0 \fun{x_1}{.. \fun{x_n}{\bracket{v^1 \downarrow \rho}}} : \bracket{t_1} \to \cdots \to \bracket{t_n} \to \bracket{t} \label{l6-7-10}
+      \end{align}
+    \end{itemize}
+    \end{proof}
+\end{lem}
+
+\begin{lem}
+If $\Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1 : t$ and $\rho = [\overline{(a_l/x_l)}]$, then $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+\begin{proof}
+    The proof proceeds by induction on the structure of a value $v^1$.
+    \begin{itemize}
+        \item Case $v^1 = n $: we can derive 
+        \begin{align}
+             v^1 \downarrow \rho = n \label{l7-1-1}
+        \end{align}
+        By \textsc{T-Int}: 
+        \begin{align}
+            t = int \label{l7-1-2}
+        \end{align}
+        By \textsc{T-Int} with (\ref{l7-1-1}) and (\ref{l7-1-2}), $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$
+        \item Case $v^1 = a $: 
+        \begin{itemize}
+            \item Case $(a/x) \in \rho$: we can derive 
+            \begin{align}
+                 v^1 \downarrow \rho = \escape{x} \label{l7-2-1}
+            \end{align}
+             By \textsc{T-Var}: 
+            \begin{align}
+            a :^1 \tau \in \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \label{l7-2-2} \\
+            t = inst(\tau) \label{l7-2-3}
+            \end{align}
+            By $(a/x) \in [\overline{(a_l/x_l)}]$,
+            \begin{align}
+                a :^1 \tau \in \overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \label{l7-2-4} \\
+                \tau = \forall\hat{\alpha}.t' \label{l7-2-7} \\
+                x :^0 \bracket{t'} \in \overline{x_l :^0 \bracket{t_l}} \label{l7-2-5}
+            \end{align}
+            By (\ref{l7-2-3}) and (\ref{l7-2-7}),
+            \begin{align}
+                t = inst(\tau) = inst(\forall\hat{\alpha}.t') = t' \\
+                \bracket{t} = \bracket{t'} = inst(\bracket{t'}) \label{l7-2-6}
+            \end{align}
+            By \textsc{T-Var} with (\ref{l7-2-5}) and (\ref{l7-2-6}),
+            \begin{align}
+                \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^0 x : \bracket{t} \label{l7-2-8}
+            \end{align}
+            By \textsc{T-Splice} with (\ref{l7-2-8}),
+            \begin{align}
+                \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 \escape{x} : t \label{l7-2-9}
+            \end{align}
+             By (\ref{l7-2-1}) and (\ref{l7-2-9}), $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+             \item Case $(a/x) \not \in \rho$: we can derive 
+            \begin{align}
+                 v^1 \downarrow \rho = a  \label{l7-3-1}
+            \end{align}
+             By \textsc{T-Var}: 
+            \begin{align}
+            a :^1 \tau \in \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \label{l7-3-2} \\
+            t = inst(\tau) \label{l7-3-3}
+            \end{align}
+            By $(a/x) \not \in [\overline{(a_l/x_l)}]$,
+            \begin{align}
+                  a :^1 \tau \in \Gamma \label{l7-3-4}
+            \end{align}
+            By \ref{l7-3-4}, 
+            \begin{align}
+                a :^1 \tau \in \Gamma, \overline{x_l :^0 \bracket{t_l}} \label{l7-3-5}%we extend the environment to be the same as the env of conclusion part of this lemma.
+            \end{align}
+            By \textsc{T-Var} with (\ref{l7-3-5}) and (\ref{l7-3-3}),
+            \begin{align}
+                \Gamma, \overline{x_l :^0 \bracket{t_l}} \vdash^1 a : t \label{l7-3-6}
+            \end{align}
+            By \ref{l7-3-1} and \ref{l7-3-6}:
+             $\Gamma, \overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t $.
+        \end{itemize}
+        \item Case $v^1 = \fun{a}{v^1_1} $: we can derive 
+        \begin{align}
+              v^1 \downarrow \rho = \fun{a}{(v^1_1 \downarrow \rho)} \label{l7-4-1} \\
+              (a/x) \not \in \rho \label{l7-4-2}\\
+              \Gamma, \overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \fun{a}{v^1_1}: t\label{l7-4-3}
+        \end{align}
+        By \textsc{T-Fun}: 
+        \begin{align}
+               t = t_1 \to t_2 \label{l7-4-4}\\
+               \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l}, a:^1 t_1 \vdash^1 v^1_1 : t_2 \label{l7-4-5}
+        \end{align}
+        Permutation gives us:
+        \begin{align}
+             \Gamma, a:^1 t_1,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_2 \label{l7-4-6}
+        \end{align}
+        By induction hypothesis with (\ref{l7-4-6}), we can derive: 
+        \begin{align}
+            \Gamma, a :^1 t_1, \overline{x_l:^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_2 \label{l7-4-7}
+        \end{align}
+        Permutation gives us:
+        \begin{align}
+             \Gamma, \overline{x_l:^0 \bracket{t_l}}, a :^1 t_1 \vdash^1 v^1_1 \downarrow \rho : t_2 \label{l7-4-9}
+        \end{align}
+        By \textsc{T-Fun}: 
+        \begin{align}
+             \Gamma, \overline{x_l:^0 \bracket{t_l}} \vdash ^1 \fun{a}{(v^1_1 \downarrow \rho)} : t_1 \to t_2\label{l7-4-10}
+        \end{align}
+        By (\ref{l7-4-1}) and (\ref{l7-4-4}): 
+        $\Gamma, \overline{x_l:^0 \bracket{t_l}} \vdash ^1 v^1 \downarrow \rho : t $.
+         \item Case $v^1 = \app{v^1_1}{v^1_2} $: we can derive: 
+        \begin{align}
+              v^1 \downarrow \rho = \app{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} \label{l7-5-1}\\
+              \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \app{v^1_1}{v^1_2}:t \label{l7-5-2}
+        \end{align}
+        By \textsc{T-App}:
+        \begin{align}
+            \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_2 \to t \label{l7-5-3}\\
+            \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l}\vdash^1 v^1_2 : t_2 \label{l7-5-4}
+        \end{align}
+        By induction hypothesis with (\ref{l7-5-3}) and (\ref{l7-5-4}), we can derive:
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_2 \to t \label{l7-5-6}\\
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t_2 \label{l7-5-7}
+        \end{align}
+        By \textsc{T-App} with (\ref{l7-5-6})(\ref{l7-5-7}):
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 \app{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} :t \label{l7-5-8}
+        \end{align}
+        By (\ref{l7-5-1}):
+        $  \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+         \item Case $v^1 = \pair{v^1_1}{v^1_2} $: we can derive: 
+        \begin{align}
+              v^1 \downarrow \rho = \pair{v^1_1 \downarrow \rho}{v^1_2 \downarrow \rho} \label{l7-6-1}\\
+              \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \pair{v^1_1}{v^1_2}:t \label{l7-6-2}
+        \end{align}
+        By \textsc{T-Pair}:
+        \begin{align}
+            \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_1 \label{l7-6-3}\\
+            \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_2 : t_2 \label{l7-6-4}\\
+            t = \pair{t_1}{t_2} \label{l7-6-5}
+        \end{align}
+        By induction hypothesis with (\ref{l7-6-3}) and (\ref{l7-6-4}), we can derive:
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_1 \label{l7-6-6}\\
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t_2 \label{l7-6-7}
+        \end{align}
+        By \textsc{T-Pair} with (\ref{l7-6-5})(\ref{l7-6-6})(\ref{l7-6-7}):
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 \pair{v^1_1 \downarrow \rho}{v^1_2 \downarrow \rho} :t \label{l7-6-8}
+        \end{align}
+        By (\ref{l7-6-1}):
+        $  \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+        \item Case $v^1 = \Let{a}{v^1_1}{v^1_2} $: we can derive: 
+        \begin{align}
+              v^1 \downarrow \rho = \Let{a}{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} \label{l7-7-1}\\
+              \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \Let{a}{v^1_1}{v^1_2}:t \label{l7-7-2}\\
+              (a/x) \not \in \rho \label{l7-7-3}
+        \end{align}
+        By \textsc{T-Let}:
+        \begin{align}
+        % replace t' with t and t with t_1 
+        \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_1 \label{l7-7-4}\\
+        \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l}, a :^1 \forall \hat{\alpha}.t_1 \vdash^1 v^1_2 : t \label{l7-7-5}\\
+        \hat{\alpha} = free(t_1) - free(\Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l})  \label{l7-7-6}
+        \end{align}
+        Permutation for (\ref{l7-7-5}) gives us:  
+        \begin{align}
+             \Gamma, a :^1 \forall \hat{\alpha}.t_1,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_2 : t \label{l7-7-7}
+        \end{align}
+        By induction hypothesis with (\ref{l7-7-4}), we can derive: 
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_1 \label{l7-7-8}
+        \end{align}
+        By induction hypothesis with (\ref{l7-7-7}), we can derive: 
+        \begin{align}
+            \Gamma, a :^1 \forall \hat{\alpha}.t_1,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t \label{l7-7-9}
+        \end{align}
+        Permutation for (\ref{l7-7-9}) gives us: 
+         \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}}, a :^1 \forall \hat{\alpha}.t_1 \vdash^1 v^1_2 \downarrow \rho : t \label{l7-7-10}
+        \end{align}
+        By (\ref{l7-7-6}):
+        \begin{align}
+            \hat{\alpha} &= free(t_1) - free(\Gamma) -free(\overline{a_l :^1 \forall\hat{\alpha_l}.t_l})  \label{l7-7-11}\\ %free(\overline{a_l:^1 \tau_l}) = free(\overline{\tau_l})
+            \hat{\alpha} &= free(t_1) - free(\Gamma) - (free(\overline{t_l}) - \{\overline{\hat{\alpha_l}}\})  \label{l7-7-12} \\
+            \hat{\alpha} &= (free(t_1) - free(\Gamma) - free(\overline{t_l})) \cup ((free(t_1) - free(\Gamma)) \cap free(\overline{t_l}) \cap \{\overline{\hat{\alpha_l}}\})
+        \end{align}
+        By (\ref{l7-7-4}), $t_1$ does not contain $\hat{\alpha_l}$ (its every occurrence is instantiated) so
+        \begin{align}
+            (free(t_1) - free(\Gamma)) \cap free(\overline{t_l}) \cap \{\overline{\hat{\alpha_l}}\} = \emptyset
+        \end{align}
+        Therefore,
+        \begin{align}
+            \hat{\alpha} &= free(t_1) - free(\Gamma) - free(\overline{t_l}) \label{l7-7-13} \\
+            \hat{\alpha} &= free(t_1) - free(\Gamma,\overline{x_l :^0 \bracket{t_l}}) \label{l7-7-14}
+        \end{align}
+        By \textsc{T-Let} with (\ref{l7-7-8}), (\ref{l7-7-10}) and (\ref{l7-7-14}):
+        \begin{align}
+            \Gamma, \overline{x_l :^0 \bracket{t_l}} \vdash^1 \Let{a}{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} :t
+        \end{align}
+        By (\ref{l7-7-1}): $ \Gamma, \overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho :t$.
+    \end{itemize}
+\end{proof}
+\end{lem}
+\end{document}
