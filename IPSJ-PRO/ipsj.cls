@@ -1,0 +1,1 @@
+ipsj-style/ipsj.cls
