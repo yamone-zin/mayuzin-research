@@ -377,9 +377,9 @@ follows:
 \newline\newline \newline
 \begin{minipage}{1\textwidth}
 \begin{prooftree}
-\AxiomC{$ \forall j \in [1,n] ( x_j : ^1 \tau_j \in \Gamma \land t_j = \inst{\tau_j})$}
+\AxiomC{$ \forall j \in [1,n] ( x_j : ^i \tau_j \in \Gamma \land t_j = \inst{\tau_j})$}
 \AxiomC{$ \hat{\alpha} = free(\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t}) - free(\Gamma)$}
-\BinaryInfC{$ \Gamma \vdash ^1 \hop{f(x_1,...,x_n)} : t \dashv f:^0 \forall \hat{\alpha}.\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t} $} %conclusion which need one assumption
+\BinaryInfC{$ \Gamma \vdash ^i \hop{f(x_1,...,x_n)} : t \dashv f:^{i-1} \forall \hat{\alpha}.\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t} $} %conclusion which need one assumption
 \end{prooftree}
 \center{\textsc{(T-Pat-Hop)}} %textsc is a small capital 
 \end{minipage}
@@ -1173,99 +1173,104 @@ If
         \newline 
          By (\ref{l7-4-3}), 
         $\Gamma_p = \overline{y_{l_1} : \forall\hat{\alpha_{l_1}}.t_{l_1}}, \overline{{y_{l_2}}' : {\forall\hat{{\alpha_{l_2}}'}.{t_{l_2}}'}}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land \hat{\alpha_{l_1}} = free(t_{l_1}) - free(\Gamma)) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {\hat{\alpha_{l_2}}}' = free({t_{l_2}}') - free(\Gamma))$.
-        \item Case $p = \fun{x}{p_1}$: By the definition of pattern matching, $\match{v^1}{\fun{x}{p_1}}{\rho } = \match{v^1_1}{p_1}{\rho \cup [(a/x)]}$ and $v^1 = \fun{a}{v^1_1}$.
+        \item Case $p = \fun{x_p}{p_1}$: By the definition of pattern matching, $\match{v^i}{\fun{x_p}{p_1}}{\rho } = \match{v^i_1}{p_1}{\rho \cup [(x_v/x_p)]}$ and $v^i = \fun{x_v}{v^i_1}$.
         \newline 
         We assume 
         \begin{align}
-            \match{v^1_1}{p_1}{\rho \cup [(a/x)]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-5-1}
+            \match{v^i_1}{p_1}{\rho \cup [(x_v/x_p)]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-5-1}
         \end{align}
-        Then, $\match{v^1}{\fun{x}{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
+        Then, $\match{v^i}{\fun{x}{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
         \newline
-         By \textsc{T-Pat-Fun},  we derive 
+         By \textsc{T-Pat-Fun} with (\ref{l7-0-3}),  we derive 
          \begin{align}
               t = t_1 \to t_2\label{l7-5-2} \\
-              \Gamma_a \ \rho,x :^1 t_1 \vdash^1 p_1 : t_2 \dashv \Gamma_p \label{l7-5-3}
+              \Gamma_a \ \rho,x_p :^i t_1 \vdash^i p_1 : t_2 \dashv \Gamma_p \label{l7-5-3}
          \end{align}
          Therefore
          \begin{align}
-             (\Gamma_a,a :^1 t_1) \ (\rho\cup[(a/x)]) \vdash^1 p_1 : t_2 \dashv \Gamma_p \label{l7-5-4}
+             (\Gamma_a,x_v :^i t_1) \ (\rho\cup[(x_v/x_p)]) \vdash^i p_1 : t_2 \dashv \Gamma_p \label{l7-5-4}
          \end{align} % separate rho and gamma_a, changed x to a and extend rho with substitute x to all a. 
-         By \textsc{T-Fun},  we derive 
+         By \textsc{T-Fun} with (\ref{l7-0-2}),  we derive 
          \begin{align}
-             \Gamma,\Gamma_a,a :^1 t_1 \vdash^1 v^1_1 : t_2  \label{l7-5-5}
+             \Gamma,\Gamma_a,x_v :^i t_1 \vdash^i v^i_1 : t_2  \label{l7-5-5}
          \end{align}
-         By induction hypothesis on (\ref{l7-5-1}), (\ref{l7-5-4}) and (\ref{l7-5-5}) then we obtain
-          $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$. %within the conclusion part of this case the env gamma needs to extend with a but in the conclusion part of this lemma doesn't contain extended env so to remove this extended env we need to show that variable a is not included in w^0_l
-           \item Case $p = \Let{x}{p^1_1}{p^1_2}$: By the definition of pattern matching, $\match{v^1}{\Let{x}{p_1}{p_2}}{\rho} = \match{v^1_1}{p_1}{\rho} \cup \match{v^1_2}{p_2}{\rho \cup [(a/x)]}$ and $v^1 = \Let{a}{v^1_1}{v^1_2}$.
+         By induction hypothesis on (\ref{l7-5-1}), (\ref{l7-5-5}) and (\ref{l7-5-4}) then we obtain
+          $\Gamma_p = \overline{y_{l_1} : \forall{\hat{\alpha_{l_1}}.t_{l_1}}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land \hat{\alpha_{l_1}} = free(t_{l_1}) - free(\Gamma))$. %within the conclusion part of this case the env gamma needs to extend with a but in the conclusion part of this lemma doesn't contain extended env so to remove this extended env we need to show that variable a is not included in w^0_l
+           \item Case $p = \Let{x_p}{p_1}{p_2}$: By the definition of pattern matching, $\match{v^i}{\Let{x_p}{p_1}{p_2}}{\rho} = \match{v^i_1}{p_1}{\rho} \cup \match{v^i_2}{p_2}{\rho \cup [(x_v/x_p)]}$ and $v^i = \Let{x_v}{v^i_1}{v^i_2}$.
         \newline
         We assume 
          \begin{align}
-            \match{v^1_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-6-1} \\
-            \match{v^1_2}{p_2}{\rho \cup [(a/x)]} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-6-2}
+            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-6-1} \\
+            \match{v^i_2}{p_2}{\rho \cup [(x_v/x_p)]} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-6-2}
         \end{align}
-        Then, $\match{v^1}{\Let{x}{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}},\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$.
+        Then, $\match{v^i}{\Let{x_p}{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}},\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$.
         \newline
-        By \textsc{T-Pat-Let}, we derive
+        By \textsc{T-Pat-Let} with (\ref{l7-0-3}), we derive
         \begin{align}
             \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l7-6-3} \\
-            \Gamma_a \ \rho \vdash^1 p_1 : t_1 \dashv \Gamma_{p1} \label{l7-6-4} \\
-             \Gamma_a \ \rho, x:^1 \forall \hat{\alpha}.t_1 \vdash^1 p_2 : t \dashv \Gamma_{p2} \label{l7-6-5} %t = t'
+            \Gamma_a \ \rho \vdash^i p_1 : t_1 \dashv \Gamma_{p1} \label{l7-6-4} \\
+             \Gamma_a \ \rho, x_p:^i \forall \hat{\alpha}.t_1 \vdash^i p_2 : t \dashv \Gamma_{p2} \label{l7-6-5} %t = t'
         \end{align}
         Therefore 
          \begin{align}
-             (\Gamma_a,a :^1 \forall \hat{\alpha}.t_1) \ (\rho\cup[(a/x)]) \vdash^1 p_2 : t \dashv \Gamma_{p2} \label{l7-6-6}
+             (\Gamma_a,x_v :^i \forall \hat{\alpha}.t_1) \ (\rho\cup[(x_v/x_p)]) \vdash^i p_2 : t \dashv \Gamma_{p2} \label{l7-6-6}
          \end{align}
-        By \textsc{T-Let}, we derive
+        By \textsc{T-Let} with (\ref{l7-0-2}), we derive
         \begin{align}
-            \Gamma,\Gamma_a \vdash^1 v^1_1 : t_1 \label{l7-6-7} \\
-            \Gamma,\Gamma_a, a:^1 \forall \hat{\alpha}.t_1 \vdash^1 v^1_2 : t \label{l7-6-8}
+            \Gamma,\Gamma_a \vdash^i v^i_1 : t_1 \label{l7-6-7} \\
+            \Gamma,\Gamma_a, x_v:^i \forall \hat{\alpha}.t_1 \vdash^i v^i_2 : t \label{l7-6-8}
         \end{align}
-         By induction hypothesis on (\ref{l7-6-1}), (\ref{l7-6-4}) and (\ref{l7-6-7}) then we obtain
+         By induction hypothesis on (\ref{l7-6-1}), (\ref{l7-6-7}) and (\ref{l7-6-4}) then we obtain
         \newline
-        $\Gamma_{p1} = \overline{y_{l_1} : \tau_{l_1}}$ and 
-        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}))$.
+        $\Gamma_{p1} = \overline{y_{l_1} : \forall{\hat{\alpha_{l_1}}.t_{l_1}}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land \hat{\alpha_{l_1}} = free(t_{l_1}) - free(\Gamma))$.
         \newline
-        By induction hypothesis on (\ref{l7-6-2}), (\ref{l7-6-5}) and (\ref{l7-6-8}) then we obtain
+        By induction hypothesis on (\ref{l7-6-2}), (\ref{l7-6-8}) and (\ref{l7-6-5}) then we obtain
         \newline
-        $\Gamma_{p2} = \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and 
-        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+        $\Gamma_{p2} = \overline{{y_{l_2}'} : \forall{\hat{{\alpha_{l_2}}'}.{t_{l_2}}'}}$ and 
+        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land \hat{{\alpha_{l_2}}'} = free({t_{l_2}}') - free(\Gamma))$.
         \newline 
         By (\ref{l7-6-3}), 
-        $\Gamma_p = \overline{y_{l_1} : \tau_{l_1}}, \overline{{y_{l_2}}' : {\tau_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land t_{l_1} = inst(\tau_{l_1}) ) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {t_{l_2}}' = inst({\tau_{l_2}}'))$.
+         $\Gamma_p = \overline{y_{l_1} : \forall\hat{\alpha_{l_1}}.t_{l_1}}, \overline{{y_{l_2}}' : {\forall\hat{{\alpha_{l_2}}'}.{t_{l_2}}'}}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1} \land \hat{\alpha_{l_1}} = free(t_{l_1}) - free(\Gamma)) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}' \land {\hat{\alpha_{l_2}}}' = free({t_{l_2}}') - free(\Gamma))$.
          \item Case $p = \hop{f}(x_1,\cdots,x_n)$: By the definition of pattern matching, $\match{v^1}{\hop{f}(x_1,\cdots,x_n)}{\rho} = \subst{f}{\fun{x_1}{\cdots\fun{x_n}
       {\bracket{\renamelift{\rho}{v^1}}}}}$ and $\mathrm{if}~FV(\renameapp{\rho}{v^1}) \subset \{x_1,\cdots,x_n\} \land \{x_1,\cdots,x_n\} \subset \Range{\rho}$.
       \newline
-      By \textsc{T-Pat-Hop}, we derive 
+      By \textsc{T-Pat-Hop} with (\ref{l7-0-3}), we derive 
       \begin{align}
            \Gamma_p = f:^0 \forall \hat{\alpha}.\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t} \label{l7-7-1}\\
-           x_1 : ^1 \tau_1 \in \Gamma_a \ \rho \label{l7-7-2}\\ % correspond to Gamma 
-           t_1 = inst(\tau_1) \label{l7-7-3}\\
-           ... \label{l7-7-4}\\
+           \forall j \in [1,n](x_j :^1 \tau_j \in \Gamma_a \rho \land t_j = inst(\tau_j)) \label{l7-7-2} \\
            \hat{\alpha} = free(\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t}) - free(\Gamma_a \ \rho) \label{l7-7-5}
       \end{align}
-      We assume
+      By (\ref{l7-7-2}), we assume
       \begin{align}
-          \Gamma_a = a_1 :^1 \forall \hat{\alpha_1}. t_1, \ldots, a_n :^1 \forall \hat{\alpha_n}. t_n \label{l7-7-6}
+          \Gamma_a = y_1 :^1 \forall \hat{\alpha_1}. t_1, \ldots, y_n :^1 \forall \hat{\alpha_n}. t_n \label{l7-7-6} \\ %this y is expr var 
+          \rho = [\overline{(y_l/x_l)}] \label{l7-7-15}
       \end{align}
-      By applying Lemma-8 to the second assumption, we obtain
+      By applying Lemma-8 with (\ref{l7-0-2}) and (\ref{l7-7-15}), we obtain
       \begin{align}
           \Gamma, x_1 :^0 \bracket{t_1}, \ldots, x_n :^0 \bracket{t_n} \vdash^1 v^1 \downarrow \rho: t \label{l7-7-7}
       \end{align}
-      By \textsc{T-Code},
+      By \textsc{T-Code} with (\ref{l7-7-7}),
       \begin{align}
           \Gamma, x_1 :^0 \bracket{t_1}, \ldots, x_n :^0 \bracket{t_n} \vdash^0 \bracket{v^1 \downarrow \rho}: \bracket{t} \label{l7-7-8}
       \end{align}
-      By \textsc{T-Fun},
+      By \textsc{T-Fun} with (\ref{l7-7-8}),
       \begin{align}
           \Gamma, x_1 :^0 \bracket{t_1}, \ldots, x_{n-1} :^0 \bracket{t_{n-1}} \vdash^0 \fun{x_n}{\bracket{v^1 \downarrow \rho}}: \bracket{t_n} \to \bracket{t} \label{l7-7-9}\\
           \Gamma \vdash^0 \fun{x_1}{.. \fun{x_n}{\bracket{v^1 \downarrow \rho}}} : \bracket{t_1} \to \cdots \to \bracket{t_n} \to \bracket{t} \label{l7-7-10}
       \end{align}
+      By (\ref{l7-7-1}), (\ref{l7-7-10}) and (\ref{l7-7-5}), this case is proved.
     \end{itemize}
     \end{proof}
 \end{lem}
 
 \begin{lem}
-If $\Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1 : t$ and $\rho = [\overline{(a_l/x_l)}]$, then $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+If 
+\begin{align}
+    \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1 : t \label{l8-0-1} \\
+    \rho = [\overline{(x_{v_l}/x_{p_l})}] \label{l8-0-2}
+\end{align} then $\Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
 \begin{proof}
     The proof proceeds by induction on the structure of a value $v^1$.
     \begin{itemize}
@@ -1273,27 +1278,27 @@ If $\Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1 : t$ and $\
         \begin{align}
              v^1 \downarrow \rho = n \label{l8-1-1}
         \end{align}
-        By \textsc{T-Int}: 
+        By \textsc{T-Int} with (\ref{l8-0-1}): 
         \begin{align}
             t = int \label{l8-1-2}
         \end{align}
-        By \textsc{T-Int} with (\ref{l8-1-1}) and (\ref{l8-1-2}), $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$
-        \item Case $v^1 = a $: 
+        By \textsc{T-Int} with (\ref{l8-1-1}) and (\ref{l8-1-2}), $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+        \item Case $v^1 = x_v $: 
         \begin{itemize}
-            \item Case $(a/x) \in \rho$: we can derive 
+            \item Case $(x_v/x_p) \in \rho$: we can derive 
             \begin{align}
-                 v^1 \downarrow \rho = \escape{x} \label{l8-2-1}
+                 v^1 \downarrow \rho = \escape{x_p} \label{l8-2-1}
             \end{align}
-             By \textsc{T-Var}: 
+             By \textsc{T-Var} with (\ref{l8-0-1}): 
             \begin{align}
-            a :^1 \tau \in \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \label{l8-2-2} \\
+            x_v :^1 \tau \in \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \label{l8-2-2} \\
             t = inst(\tau) \label{l8-2-3}
             \end{align}
-            By $(a/x) \in [\overline{(a_l/x_l)}]$,
+            By $(x_v/x_p) \in [\overline{(x_{v_l}/x_{p_l})}]$,
             \begin{align}
-                a :^1 \tau \in \overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \label{l8-2-4} \\
+                x_v :^1 \tau \in \overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \label{l8-2-4} \\
                 \tau = \forall\hat{\alpha}.t' \label{l8-2-7} \\
-                x :^0 \bracket{t'} \in \overline{x_l :^0 \bracket{t_l}} \label{l8-2-5}
+                x_p :^0 \bracket{t'} \in \overline{x_{p_l} :^0 \bracket{t_l}} \label{l8-2-5}
             \end{align}
             By (\ref{l8-2-3}) and (\ref{l8-2-7}),
             \begin{align}
@@ -1302,141 +1307,141 @@ If $\Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1 : t$ and $\
             \end{align}
             By \textsc{T-Var} with (\ref{l8-2-5}) and (\ref{l8-2-6}),
             \begin{align}
-                \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^0 x : \bracket{t} \label{l8-2-8}
+                \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^0 x_p : \bracket{t} \label{l8-2-8}
             \end{align}
             By \textsc{T-Splice} with (\ref{l8-2-8}),
             \begin{align}
-                \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 \escape{x} : t \label{l8-2-9}
+                \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 \escape{x_p} : t \label{l8-2-9}
             \end{align}
-             By (\ref{l8-2-1}) and (\ref{l8-2-9}), $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
-             \item Case $(a/x) \not \in \rho$: we can derive 
+             By (\ref{l8-2-1}) and (\ref{l8-2-9}), $\Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+             \item Case $(x_v/x_p) \not \in \rho$: we can derive 
             \begin{align}
-                 v^1 \downarrow \rho = a  \label{l8-3-1}
+                 v^1 \downarrow \rho = x_v  \label{l8-3-1}
             \end{align}
-             By \textsc{T-Var}: 
+             By \textsc{T-Var} with (\ref{l8-0-1}): 
             \begin{align}
-            a :^1 \tau \in \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \label{l8-3-2} \\
+            x_v :^1 \tau \in \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \label{l8-3-2} \\
             t = inst(\tau) \label{l8-3-3}
             \end{align}
-            By $(a/x) \not \in [\overline{(a_l/x_l)}]$,
+            By $(x_v/x_p) \not \in [\overline{(x_{v_l}/x_{p_l})}]$,
             \begin{align}
-                  a :^1 \tau \in \Gamma \label{l8-3-4}
+                  x_v :^1 \tau \in \Gamma \label{l8-3-4}
             \end{align}
-            By \ref{l8-3-4}, 
+            By (\ref{l8-3-4}), 
             \begin{align}
-                a :^1 \tau \in \Gamma, \overline{x_l :^0 \bracket{t_l}} \label{l8-3-5}%we extend the environment to be the same as the env of conclusion part of this lemma.
+                x_v :^1 \tau \in \Gamma, \overline{x_{p_l} :^0 \bracket{t_l}} \label{l8-3-5}%we extend the environment to be the same as the env of conclusion part of this lemma.
             \end{align}
             By \textsc{T-Var} with (\ref{l8-3-5}) and (\ref{l8-3-3}),
             \begin{align}
-                \Gamma, \overline{x_l :^0 \bracket{t_l}} \vdash^1 a : t \label{l8-3-6}
+                \Gamma, \overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 x_v : t \label{l8-3-6}
             \end{align}
-            By \ref{l8-3-1} and \ref{l8-3-6}:
-             $\Gamma, \overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t $.
+            By (\ref{l8-3-1}) and (\ref{l8-3-6}):
+             $\Gamma, \overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t $.
         \end{itemize}
-        \item Case $v^1 = \fun{a}{v^1_1} $: we can derive 
+        \item Case $v^1 = \fun{x_v}{v^1_1} $: we can derive 
         \begin{align}
-              v^1 \downarrow \rho = \fun{a}{(v^1_1 \downarrow \rho)} \label{l8-4-1} \\
-              (a/x) \not \in \rho \label{l8-4-2}\\
-              \Gamma, \overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \fun{a}{v^1_1}: t\label{l8-4-3}
+              v^1 \downarrow \rho = \fun{x_v}{(v^1_1 \downarrow \rho)} \label{l8-4-1} \\
+              (x_v/x_p) \not \in \rho \label{l8-4-2}\\
+              \Gamma, \overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \fun{x_v}{v^1_1}: t\label{l8-4-3}
         \end{align}
         By \textsc{T-Fun}: 
         \begin{align}
                t = t_1 \to t_2 \label{l8-4-4}\\
-               \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l}, a:^1 t_1 \vdash^1 v^1_1 : t_2 \label{l8-4-5}
+               \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l}, x_v:^1 t_1 \vdash^1 v^1_1 : t_2 \label{l8-4-5}
         \end{align}
         Permutation gives us:
         \begin{align}
-             \Gamma, a:^1 t_1,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_2 \label{l8-4-6}
+             \Gamma, x_v:^1 t_1,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_2 \label{l8-4-6}
         \end{align}
         By induction hypothesis with (\ref{l8-4-6}), we can derive: 
         \begin{align}
-            \Gamma, a :^1 t_1, \overline{x_l:^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_2 \label{l8-4-7}
+            \Gamma, x_v :^1 t_1, \overline{x_{p_l}:^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_2 \label{l8-4-7}
         \end{align}
         Permutation gives us:
         \begin{align}
-             \Gamma, \overline{x_l:^0 \bracket{t_l}}, a :^1 t_1 \vdash^1 v^1_1 \downarrow \rho : t_2 \label{l8-4-9}
+             \Gamma, \overline{x_{p_l}:^0 \bracket{t_l}}, x_v :^1 t_1 \vdash^1 v^1_1 \downarrow \rho : t_2 \label{l8-4-9}
         \end{align}
         By \textsc{T-Fun}: 
         \begin{align}
-             \Gamma, \overline{x_l:^0 \bracket{t_l}} \vdash ^1 \fun{a}{(v^1_1 \downarrow \rho)} : t_1 \to t_2\label{l8-4-10}
+             \Gamma, \overline{x_{p_l}:^0 \bracket{t_l}} \vdash ^1 \fun{x_v}{(v^1_1 \downarrow \rho)} : t_1 \to t_2\label{l8-4-10}
         \end{align}
         By (\ref{l8-4-1}) and (\ref{l8-4-4}): 
-        $\Gamma, \overline{x_l:^0 \bracket{t_l}} \vdash ^1 v^1 \downarrow \rho : t $.
+        $\Gamma, \overline{x_{p_l}:^0 \bracket{t_l}} \vdash ^1 v^1 \downarrow \rho : t $.
          \item Case $v^1 = \app{v^1_1}{v^1_2} $: we can derive: 
         \begin{align}
               v^1 \downarrow \rho = \app{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} \label{l8-5-1}\\
-              \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \app{v^1_1}{v^1_2}:t \label{l8-5-2}
+              \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \app{v^1_1}{v^1_2}:t \label{l8-5-2}
         \end{align}
         By \textsc{T-App}:
         \begin{align}
-            \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_2 \to t \label{l8-5-3}\\
-            \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l}\vdash^1 v^1_2 : t_2 \label{l8-5-4}
+            \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_2 \to t \label{l8-5-3}\\
+            \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l}\vdash^1 v^1_2 : t_2 \label{l8-5-4}
         \end{align}
         By induction hypothesis with (\ref{l8-5-3}) and (\ref{l8-5-4}), we can derive:
         \begin{align}
-            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_2 \to t \label{l8-5-6}\\
-            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t_2 \label{l8-5-7}
+            \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_2 \to t \label{l8-5-6}\\
+            \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t_2 \label{l8-5-7}
         \end{align}
-        By \textsc{T-App} with (\ref{l8-5-6})(\ref{l8-5-7}):
+        By \textsc{T-App} with (\ref{l8-5-6}) and (\ref{l8-5-7}):
         \begin{align}
-            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 \app{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} :t \label{l8-5-8}
+            \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 \app{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} :t \label{l8-5-8}
         \end{align}
         By (\ref{l8-5-1}):
-        $  \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+        $  \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
          \item Case $v^1 = \pair{v^1_1}{v^1_2} $: we can derive: 
         \begin{align}
               v^1 \downarrow \rho = \pair{v^1_1 \downarrow \rho}{v^1_2 \downarrow \rho} \label{l8-6-1}\\
-              \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \pair{v^1_1}{v^1_2}:t \label{l8-6-2}
+              \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \pair{v^1_1}{v^1_2}:t \label{l8-6-2}
         \end{align}
         By \textsc{T-Pair}:
         \begin{align}
-            \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_1 \label{l8-6-3}\\
-            \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_2 : t_2 \label{l8-6-4}\\
+            \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_1 \label{l8-6-3}\\
+            \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_2 : t_2 \label{l8-6-4}\\
             t = \pair{t_1}{t_2} \label{l8-6-5}
         \end{align}
         By induction hypothesis with (\ref{l8-6-3}) and (\ref{l8-6-4}), we can derive:
         \begin{align}
-            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_1 \label{l8-6-6}\\
-            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t_2 \label{l8-6-7}
+            \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_1 \label{l8-6-6}\\
+            \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t_2 \label{l8-6-7}
         \end{align}
-        By \textsc{T-Pair} with (\ref{l8-6-5})(\ref{l8-6-6})(\ref{l8-6-7}):
+        By \textsc{T-Pair} with (\ref{l8-6-5}), (\ref{l8-6-6}) and (\ref{l8-6-7}):
         \begin{align}
-            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 \pair{v^1_1 \downarrow \rho}{v^1_2 \downarrow \rho} :t \label{l8-6-8}
+            \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 \pair{v^1_1 \downarrow \rho}{v^1_2 \downarrow \rho} :t \label{l8-6-8}
         \end{align}
         By (\ref{l8-6-1}):
-        $  \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
-        \item Case $v^1 = \Let{a}{v^1_1}{v^1_2} $: we can derive: 
+        $  \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho : t$.
+        \item Case $v^1 = \Let{x_v}{v^1_1}{v^1_2} $: we can derive: 
         \begin{align}
-              v^1 \downarrow \rho = \Let{a}{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} \label{l8-7-1}\\
-              \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \Let{a}{v^1_1}{v^1_2}:t \label{l8-7-2}\\
-              (a/x) \not \in \rho \label{l8-7-3}
+              v^1 \downarrow \rho = \Let{x_v}{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} \label{l8-7-1}\\
+              \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 \Let{x_v}{v^1_1}{v^1_2}:t \label{l8-7-2}\\
+              (x_v/x_p) \not \in \rho \label{l8-7-3}
         \end{align}
         By \textsc{T-Let}:
         \begin{align}
         % replace t' with t and t with t_1 
-        \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_1 \label{l8-7-4}\\
-        \Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l}, a :^1 \forall \hat{\alpha}.t_1 \vdash^1 v^1_2 : t \label{l8-7-5}\\
-        \hat{\alpha} = free(t_1) - free(\Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l})  \label{l8-7-6}
+        \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_1 : t_1 \label{l8-7-4}\\
+        \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l}, x_v :^1 \forall \hat{\alpha}.t_1 \vdash^1 v^1_2 : t \label{l8-7-5}\\
+        \hat{\alpha} = free(t_1) - free(\Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l})  \label{l8-7-6}
         \end{align}
         Permutation for (\ref{l8-7-5}) gives us:  
         \begin{align}
-             \Gamma, a :^1 \forall \hat{\alpha}.t_1,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_2 : t \label{l8-7-7}
+             \Gamma, x_v :^1 \forall \hat{\alpha}.t_1,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1_2 : t \label{l8-7-7}
         \end{align}
         By induction hypothesis with (\ref{l8-7-4}), we can derive: 
         \begin{align}
-            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_1 \label{l8-7-8}
+            \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1_1 \downarrow \rho : t_1 \label{l8-7-8}
         \end{align}
         By induction hypothesis with (\ref{l8-7-7}), we can derive: 
         \begin{align}
-            \Gamma, a :^1 \forall \hat{\alpha}.t_1,\overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t \label{l8-7-9}
+            \Gamma, x_v :^1 \forall \hat{\alpha}.t_1,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1_2 \downarrow \rho : t \label{l8-7-9}
         \end{align}
         Permutation for (\ref{l8-7-9}) gives us: 
          \begin{align}
-            \Gamma,\overline{x_l :^0 \bracket{t_l}}, a :^1 \forall \hat{\alpha}.t_1 \vdash^1 v^1_2 \downarrow \rho : t \label{l8-7-10}
+            \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}}, x_v :^1 \forall \hat{\alpha}.t_1 \vdash^1 v^1_2 \downarrow \rho : t \label{l8-7-10}
         \end{align}
         By (\ref{l8-7-6}):
         \begin{align}
-            \hat{\alpha} &= free(t_1) - free(\Gamma) -free(\overline{a_l :^1 \forall\hat{\alpha_l}.t_l})  \label{l8-7-11}\\ %free(\overline{a_l:^1 \tau_l}) = free(\overline{\tau_l})
+            \hat{\alpha} &= free(t_1) - free(\Gamma) -free(\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l})  \label{l8-7-11}\\ %free(\overline{a_l:^1 \tau_l}) = free(\overline{\tau_l})
             \hat{\alpha} &= free(t_1) - free(\Gamma) - (free(\overline{t_l}) - \{\overline{\hat{\alpha_l}}\})  \label{l8-7-12} \\
             \hat{\alpha} &= (free(t_1) - free(\Gamma) - free(\overline{t_l})) \cup ((free(t_1) - free(\Gamma)) \cap free(\overline{t_l}) \cap \{\overline{\hat{\alpha_l}}\})
         \end{align}
@@ -1447,13 +1452,13 @@ If $\Gamma,\overline{a_l :^1 \forall\hat{\alpha_l}.t_l} \vdash^1 v^1 : t$ and $\
         Therefore,
         \begin{align}
             \hat{\alpha} &= free(t_1) - free(\Gamma) - free(\overline{t_l}) \label{l8-7-13} \\
-            \hat{\alpha} &= free(t_1) - free(\Gamma,\overline{x_l :^0 \bracket{t_l}}) \label{l8-7-14}
+            \hat{\alpha} &= free(t_1) - free(\Gamma,\overline{x_{p_l} :^0 \bracket{t_l}}) \label{l8-7-14}
         \end{align}
         By \textsc{T-Let} with (\ref{l8-7-8}), (\ref{l8-7-10}) and (\ref{l8-7-14}):
         \begin{align}
-            \Gamma, \overline{x_l :^0 \bracket{t_l}} \vdash^1 \Let{a}{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} :t
+            \Gamma, \overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 \Let{x_v}{(v^1_1 \downarrow \rho)}{(v^1_2 \downarrow \rho)} :t
         \end{align}
-        By (\ref{l8-7-1}): $ \Gamma, \overline{x_l :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho :t$.
+        By (\ref{l8-7-1}): $ \Gamma, \overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 v^1 \downarrow \rho :t$.
     \end{itemize}
 \end{proof}
 \end{lem}
