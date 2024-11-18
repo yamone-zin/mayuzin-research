@@ -217,31 +217,51 @@ x_v    & ~~\mathrm{otherwise} \\
 
 The range of the renaming $\Range{\rho}$ is defined as
 follows:
-
 \begin{eqnarray*}
 \Range{[~]} & \defeq & \{\} \\
 \Range{[\rename{x_v}{x_p}] \cup \rho} & \defeq &
     \{x_p\} \cup \Range{\rho}
 \end{eqnarray*}
 \newline 
+$free(\tau)$ is defined as follow: 
+\begin{eqnarray*}
+        free(int)        & \defeq & \emptyset \\
+    free(t_1 \to t_2) & \defeq & free(t_1) \cup free(t_2) \\
+    free(t_1,t_2)     & \defeq & free(t_1) \cup free(t_2) \\
+    free(\bracket{t}) & \defeq & free(t) \\
+    free(\alpha)      & \defeq & \{ \alpha \} \\
+    free(\forall \alpha.\tau) & \defeq & free(\tau) - \{ \alpha \}
+\end{eqnarray*}
+\newline
+$free(\Gamma)$ is defined as follow:
+\begin{eqnarray*}
+    free(\emptyset)  & \defeq &  \emptyset \\
+    free(\Gamma, x :^i t)  & \defeq & free(\Gamma) \cup free(t) 
+\end{eqnarray*}
+$inst(\tau)$ is defined as follow: 
+\begin{eqnarray*} %inst is to replace the bound type var with specific mono type. inst(t) t doesn't contain bound var. So we don't need to replace anything. variables with forall will be bound in inst. 
+    inst(t)  & \defeq &  t \\
+    inst(\forall \alpha.\tau)  & \defeq &  [\alpha \mapsto t]inst(\tau) 
+\end{eqnarray*}
 \text{Typing Rules} \qquad
 \newline 
-\begin{minipage}{0.33\textwidth}
+\begin{minipage}{0.22\textwidth}
 \begin{prooftree}
 \AxiomC{$\Gamma \ \vdash ^i   n : \Int$} % Int is the type of constant \vdash is for |-
 \end{prooftree}
 \center{\textsc{(T-Int)}} %textsc is a small capital 
 \end{minipage}
-\begin{minipage}{0.22\textwidth}
+\begin{minipage}{0.44\textwidth}
 \begin{prooftree} % for typing rules
 \AxiomC{$ x : ^i \tau \in \Gamma $}
 \AxiomC{$ t = \inst{\tau} $}
+\AxiomC{$ free(t) \subset free(\Gamma)$}
  % While we don't need the assumption
-\BinaryInfC{$ \Gamma \vdash ^i x : t $} 
+\TrinaryInfC{$ \Gamma \vdash ^i x : t $} 
 \end{prooftree}
 \center{\textsc{(T-Var)}}
 \end{minipage}
-\begin{minipage}{0.55\textwidth}
+\begin{minipage}{0.34\textwidth}
 \begin{prooftree} % for typing rules
 \AxiomC{$ \Gamma, x : ^i t_1 \vdash ^i e : t_2 $} % \vdash is for |-
 \UnaryInfC{$\Gamma \vdash ^i \fun{x}{e} : t_1 \to t_2  $}
@@ -631,23 +651,41 @@ follows:
     \end{proof}
 \end{thm}
 \begin{lem}
-If $\Gamma \vdash^i e : t$ then $free(t) \subset free(\Gamma)$.
+If 
+\begin{align}
+    \Gamma \vdash^i e : t \label{l3-0-1}
+\end{align} then $free(t) \subset free(\Gamma)$.
+\begin{proof}
+    Proof by induction on the typing derivation of (\ref{l3-0-1}).
+    \begin{itemize}
+        \item Case \textsc{T-Int}: $\Gamma \vdash^i n : Int$: then $free(int) = \emptyset $
+        and $ \emptyset \subset free(\Gamma)$.
+        \item Case \textsc{T-Var}:
+        \begin{align}
+            \Gamma \vdash^i x : t \label{l3-2-1}
+        \end{align}
+        By \textsc{T-Var} with (\ref{l3-2-1}), we derive 
+        \begin{align}
+            x :^i \tau \in \Gamma \label{l3-2-2} \\
+            t = inst(\tau) \label{l3-2-3}
+        \end{align}
+    \end{itemize}
+\end{proof}
 \end{lem}
 \begin{lem}
-    If $\Gamma \vdash^j e_1 : t_1$ and $\Gamma,\Gamma_1, x :^j \forall\hat{\alpha}.t_1 \vdash^i e_2 : t_2$ and $ \hat{\alpha} = free(t_1) - free(\Gamma)$ then $ \Gamma,\Gamma_1 \vdash^i [ x \mapsto  e_1] e_2 : t_2$.
-    \newline
+    If 
     \begin{align}
         \Gamma \vdash^j e_1 : t_1 \label{l4-1-1}\\
         \Gamma,\Gamma_1, x :^j \forall\hat{\alpha}.t_1 \vdash^i e_2 : t_2 \label{l4-1-2} \\
         \hat{\alpha} = free(t_1) - free(\Gamma) \label{l4-1-3} 
-    \end{align}
+    \end{align} then $ \Gamma,\Gamma_1 \vdash^i [ x \mapsto  e_1] e_2 : t_2$.
     \begin{proof}
         Proof by induction on the typing derivation of (\ref{l4-1-2}).
         \begin{itemize}
             \item Case \textsc{T-Int}: $\Gamma,\Gamma_1, x :^j \forall\hat{\alpha}.t_1 \vdash^i n : Int $: The substitution yields n which is trivially typeable with T-Int as $\Gamma,\Gamma_1 \vdash^i n : Int $.
              \item Case \textsc{T-Var}: $\Gamma,\Gamma_1, x :^j \forall\hat{\alpha}.t_1 \vdash^i y : t_2  $: 
              \begin{itemize}
-                 \item Case $i = j$. If $ x \neq y $, substitution will return $y$. We can derive $y :^i \tau \in \Gamma,\Gamma_1$ and $t_2 = \inst{\tau}$. By T-Var, $\Gamma,\Gamma_1 \vdash^i y  : t_2 $.
+                 \item Case $i = j$. If $ x \neq y $, substitution will return $y$. We can derive $y :^i \tau \in \Gamma,\Gamma_1$, $t_2 = \inst{\tau}$ and $free(t_2) \subset free(\Gamma,\Gamma_1)$. By T-Var, $\Gamma,\Gamma_1 \vdash^i y  : t_2 $.
                  \newline
                  If $ x = y$, substitution will return $e_1$, and we can derive $t_2 = \inst{\forall\hat{\alpha}.t_1}$ by $\Gamma,\Gamma_1, x :^j \forall\hat{\alpha}.t_1 \vdash^i x : t_2$ in \textsc{T-Var}. \newline
                  %We replaced $y$ with $x$ in this case.
@@ -1292,7 +1330,8 @@ If
              By \textsc{T-Var} with (\ref{l8-0-1}): 
             \begin{align}
             x_v :^1 \tau \in \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \label{l8-2-2} \\
-            t = inst(\tau) \label{l8-2-3}
+            t = inst(\tau) \label{l8-2-3} \\
+            free(t) \subset free(\Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l}) \label{l8-2-10}
             \end{align}
             By $(x_v/x_p) \in [\overline{(x_{v_l}/x_{p_l})}]$,
             \begin{align}
@@ -1305,7 +1344,11 @@ If
                 t = inst(\tau) = inst(\forall\hat{\alpha}.t') = t' \\
                 \bracket{t} = \bracket{t'} = inst(\bracket{t'}) \label{l8-2-6}
             \end{align}
-            By \textsc{T-Var} with (\ref{l8-2-5}) and (\ref{l8-2-6}),
+            By (\ref{l8-2-10}),
+            \begin{align}
+                free(\bracket{t}) \subset free(\Gamma,\overline{x_{p_l} :^0 \bracket{t_l}}) \label{l8-2-11}
+            \end{align}
+            By \textsc{T-Var} with (\ref{l8-2-5}), (\ref{l8-2-6}) and (\ref{l8-2-11}),
             \begin{align}
                 \Gamma,\overline{x_{p_l} :^0 \bracket{t_l}} \vdash^0 x_p : \bracket{t} \label{l8-2-8}
             \end{align}
@@ -1321,7 +1364,8 @@ If
              By \textsc{T-Var} with (\ref{l8-0-1}): 
             \begin{align}
             x_v :^1 \tau \in \Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l} \label{l8-3-2} \\
-            t = inst(\tau) \label{l8-3-3}
+            t = inst(\tau) \label{l8-3-3} \\
+            free(t) \subset free(\Gamma,\overline{x_{v_l} :^1 \forall\hat{\alpha_l}.t_l}) \label{l8-3-7}
             \end{align}
             By $(x_v/x_p) \not \in [\overline{(x_{v_l}/x_{p_l})}]$,
             \begin{align}
@@ -1331,7 +1375,11 @@ If
             \begin{align}
                 x_v :^1 \tau \in \Gamma, \overline{x_{p_l} :^0 \bracket{t_l}} \label{l8-3-5}%we extend the environment to be the same as the env of conclusion part of this lemma.
             \end{align}
-            By \textsc{T-Var} with (\ref{l8-3-5}) and (\ref{l8-3-3}),
+            By (\ref{l8-3-7}),
+            \begin{align}
+                free(t) \subset free(\Gamma,\overline{x_{p_l} :^0 \bracket{t_l}}) \label{l8-3-8}
+            \end{align}
+            By \textsc{T-Var} with (\ref{l8-3-5}), (\ref{l8-3-3}) and (\ref{l8-3-8}),
             \begin{align}
                 \Gamma, \overline{x_{p_l} :^0 \bracket{t_l}} \vdash^1 x_v : t \label{l8-3-6}
             \end{align}
