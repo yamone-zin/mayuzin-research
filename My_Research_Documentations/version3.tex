@@ -1474,6 +1474,43 @@ If
             \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i \escape{(v^{i-1}_1 \downarrow \rho )}: t \label{l8-9-7}
         \end{align}
         By (\ref{l8-9-1}) with (\ref{l8-9-7}): $ \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i \downarrow \rho : t$.
+        \item Case $v^i = {\ematch{v^i_0}{(\mid \case{p_1}{v^i_1} \mid ... \mid  \case{p_n}{v^i_n} \mid \case{\_}{v^i_{n+1}} )}}$ then we can derive:
+        \begin{align}
+             v^i \downarrow \rho = {\ematch{(v^i_0\downarrow \rho)}{(\mid \case{p_1}{(v^i_1\downarrow \rho)} \mid ... \mid  \case{p_n}{(v^i_n\downarrow \rho))} \mid \case{\_}{(v^i_{n+1}}\downarrow \rho )}} \label{l8-10-1} \\
+             \Gamma,\overline{a_l :^1 t_l} \vdash^i {\ematch{v^i_0}{(\mid \case{p_1}{v^i_1} \mid ... \mid  \case{p_n}{v^i_n} \mid \case{\_}{v^i_{n+1}} )}} : t \label{l8-10-2}
+        \end{align}
+        By \textsc{T-Match} with (\ref{l8-10-2}):
+        \begin{align}
+            \Gamma,\overline{a_l :^1 t_l} \vdash^i v^i_0 : t_1 \label{l8-10-3} \\
+            \forall j \in [1, n] \  (\emptyset \vdash ^i p_j: t_1 \dashv \Gamma_{pj})  \label{l8-10-4}\\
+            \forall j \in [1, n] \ (\Gamma,\overline{a_l :^1 t_l},\Gamma_{pj} \vdash ^i  v^i_j : t \ ) \label{l8-10-5} \\
+             \Gamma,\overline{a_l :^1 t_l} \vdash^i v^i_{n+1} : t \label{l8-10-6} 
+        \end{align}
+        By induction hypothesis with (\ref{l8-0-3}), (\ref{l8-10-3}) and (\ref{l8-0-2}), we can derive: 
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i_0 \downarrow \rho : t_1 \label{l8-10-7}
+        \end{align}
+         By (\ref{l8-10-5}), permutation gives us: 
+         \begin{align}
+              \forall j \in [1, n] \ (\Gamma,\Gamma_{pj},\overline{a_l :^1 t_l} \vdash ^i  v^i_j : t \ ) \label{l8-10-8}
+         \end{align}
+         By induction hypothesis with (\ref{l8-0-3}), (\ref{l8-10-8}) and (\ref{l8-0-2}), we can derive: 
+        \begin{align}
+          \forall j \in [1, n] \  (\Gamma,\Gamma_{pj},\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i_j \downarrow \rho : t) \label{l8-10-9}
+        \end{align}
+        By (\ref{l8-10-9}) permutation gives us:
+        \begin{align}
+          \forall j \in [1, n] \  (\Gamma,\overline{x_l :^0 \bracket{t_l}},\Gamma_{pj} \vdash^i v^i_j \downarrow \rho : t) \label{l8-10-10}
+        \end{align}
+        By induction hypothesis with (\ref{l8-0-3}), (\ref{l8-10-6}) and (\ref{l8-0-2}), we can derive: 
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i_{n+1} \downarrow \rho : t \label{l8-10-11}
+        \end{align}
+        By \textsc{T-Match} with (\ref{l8-10-7}), (\ref{l8-10-4}), (\ref{l8-10-10}) and (\ref{l8-10-11}): 
+        \begin{align}
+             \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i {\ematch{(v^i_0\downarrow \rho)}{(\mid \case{p_1}{(v^i_1\downarrow \rho)} \mid ... \mid  \case{p_n}{(v^i_n\downarrow \rho)} \mid \case{\_}{(v^i_{n+1}}\downarrow \rho ))}} : t \label{l8-10-12} 
+        \end{align}
+        By (\ref{l8-10-1}) with (\ref{l8-10-12}):  $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i \downarrow \rho : t $.
     \end{itemize}
 \end{proof}
 \end{lem}
