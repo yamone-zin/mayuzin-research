@@ -241,8 +241,7 @@ $inst(\tau)$ is defined as follow:
 \begin{minipage}{0.34\textwidth}
 \begin{prooftree} % for typing rules
 \AxiomC{$ \Gamma, a : ^i t_1 \vdash ^i e : t_2 $} % \vdash is for |-
-\AxiomC{$ free(t_1) \subset free(\Gamma)$}
-\BinaryInfC{$\Gamma \vdash ^i \fun{a}{e} : t_1 \to t_2  $}
+\UnaryInfC{$\Gamma \vdash ^i \fun{a}{e} : t_1 \to t_2  $}
 \end{prooftree}
 \center{\textsc{(T-Fun)}}
 \end{minipage}
@@ -644,8 +643,7 @@ $inst(\tau)$ is defined as follow:
              \end{itemize}
              \item Case \textsc{T-Fun}: $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i \fun{b}{e} : t_3 \to t_4$ then we obtain
              \begin{align}
-                 \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1, b :^i t_3 \vdash^i e : t_4 \label{l4-3-1} \\
-                 free(t_3) \subset free(\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1) \label{l4-3-3} 
+                 \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1, b :^i t_3 \vdash^i e : t_4 \label{l4-3-1} 
              \end{align}
              \newline
              Since $a \neq b$, permutation for (\ref{l4-3-1}) gives us 
@@ -656,20 +654,7 @@ $inst(\tau)$ is defined as follow:
              \begin{align}
                  \Gamma,\Gamma_1, b :^i t_3 \vdash^i [ a \mapsto  e_1] e : t_4 \label{l4-3-4}
              \end{align} 
-             By (\ref{l4-3-3}),
-             \begin{align}
-                  free(t_3) \subset free(\Gamma,\Gamma_1) \cup free(\forall\hat{\alpha}.t_1) \\
-                  free(t_3) \subset free(\Gamma,\Gamma_1) \cup (free(t_1) - \hat{\alpha})
-             \end{align}
-             By (\ref{l4-1-3}), 
-             \begin{align}
-                 free(t_3) \subset free(\Gamma,\Gamma_1) \cup (free(t_1) - (free(t_1) - free(\Gamma)))\\
-                  free(t_3) \subset free(\Gamma,\Gamma_1) \cup (free(t_1) \cap free(\Gamma)) \\
-                  free(t_3) \subset free(\Gamma) \cup free(\Gamma_1) \cup (free(t_1) \cap free(\Gamma))\\
-                  free(t_3) \subset free(\Gamma) \cup free(\Gamma_1) \\
-                  free(t_3) \subset free(\Gamma,\Gamma_1) \label{l4-3-5}
-             \end{align}
-             Finally, we apply \textsc{T-Fun} with (\ref{l4-3-4}) and (\ref{l4-3-5}) as $\Gamma,\Gamma_1 \vdash^i \fun{b}{[ a \mapsto  e_1]e} : t_3 \to t_4$.
+             Finally, we apply \textsc{T-Fun} with (\ref{l4-3-4}) as $\Gamma,\Gamma_1 \vdash^i \fun{b}{[ a \mapsto  e_1]e} : t_3 \to t_4$.
              \item Case \textsc{T-App}: $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i \app{e_3}{e_4} : t_2$. We obtain 
              \begin{align}
                  \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i e_3: t_4 \to t_2 \label{l4-4-1} \\
@@ -780,8 +765,7 @@ $inst(\tau)$ is defined as follow:
             \item Case \textsc{T-Var}: $\Gamma \vdash^i a : t $, in this case $a$ cannot be evaluated.
             \item Case \textsc{T-Fun}: $\Gamma \vdash^i \fun{a}{e_1} : t_1 \to t_2 $, then we obtain
             \begin{align}
-                \Gamma, a :^i t_1 \vdash^i e_1 : t_2 \label{t2-3-1}\\
-                free(t_1) \subset free(\Gamma) \label{t2-3-4}
+                \Gamma, a :^i t_1 \vdash^i e_1 : t_2 \label{t2-3-1}
             \end{align}
             We assume that we can apply \textsc{E-Fun} as % i = 1 
             $\fun{a}{e_1} \longrightarrow^i \fun{a}{{e_1}'}$  then we derive 
@@ -793,7 +777,7 @@ $inst(\tau)$ is defined as follow:
                 \Gamma, a :^i t_1 \vdash^i {e_1}' : t_2 \label{t2-3-3}
             \end{align}
             \newline 
-            We apply \textsc{T-Fun} with (\ref{t2-3-3}) and (\ref{t2-3-4}) to get  $\Gamma \vdash^i \fun{a}{{e_1}'} : t_1 \to t_2$.
+            We apply \textsc{T-Fun} with (\ref{t2-3-3}) to get  $\Gamma \vdash^i \fun{a}{{e_1}'} : t_1 \to t_2$.
             \item Case \textsc{T-App}: $\Gamma \vdash^i \app{e_1}{e_2} : t $, then we obtain 
              \begin{align}
                 \Gamma \vdash^i e_1 : t_2 \to t \label{t2-4-1}\\
@@ -831,8 +815,7 @@ $inst(\tau)$ is defined as follow:
                 \end{align}
                 By \textsc{T-Fun} with (\ref{t2-4-8}), we can derive
                 \begin{align}
-                    \Gamma, a :^0 t_2 \vdash^0 e_0 : t \label{t2-4-5} \\
-                    free(t_2) \subset free(\Gamma) \label{t2-4-6}
+                    \Gamma, a :^0 t_2 \vdash^0 e_0 : t \label{t2-4-5}
                 \end{align}
                 So obviously, 
                 \begin{align}
