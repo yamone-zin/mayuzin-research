@@ -15,6 +15,9 @@
 \newcommand{\case}[2]{{#1} \to {#2}}
 \newcommand{\fun}[2]{\lambda {#1}.{#2}}
 \newcommand{\app}[2]{{#1}@{#2}}
+\newcommand{\add}[2]{{#1}+{#2}}
+\newcommand{\fix}[1]{fix \ {#1}}
+\newcommand{\mul}[2]{{#1}*{#2}}
 \newcommand{\pair}[2]{({#1},{#2})}
 \newcommand{\ematch}[2]{match \ {#1} \ with \ {#2}}
 \newcommand{\bracket}[1]{\langle {#1} \rangle}
@@ -50,11 +53,11 @@ monotypes ($t$),
 polytypes ($\tau$).
 
 \begin{eqnarray*}
-e & ::= & a \mid n \mid \fun{a}{e} \mid \app{e}{e} \mid \pair{e}{e} \mid \ematch{e}{(\mid \case{p}{e} \mid ... \mid  \case{p}{e} \mid \case{\_}{e} )} \mid \bracket{e} \mid \escape{e} \mid \Let{a}{e}{e}\\
-v^0 & ::= & \phantom{a} \mid n \mid \fun{a}{e} \mid \pair{v^0}{v^0} \mid \bracket{v^1} \\
-v^1 & ::= & a \mid n \mid \fun{a}{v^1} \mid \app{v^1}{v^1} \mid \pair{v^1}{v^1} \mid \ematch{v^1}{(\mid \case{p}{v^1} \mid ... \mid  \case{p}{v^1} \mid \case{\_}{v^1})}\mid \bracket{v^2} \mid \Let{a}{v^1}{v^1} \\
-v^i & ::= & a \mid n \mid \fun{a}{v^i} \mid \app{v^i}{v^i} \mid \pair{v^i}{v^i} \mid \ematch{v^i}{(\mid \case{p}{v^i} \mid ... \mid  \case{p}{v^i} \mid \case{\_}{v^i} )} \mid \bracket{v^{i+1}} \mid \escape{v^{i-1}} \mid \Let{a}{v^i}{v^i}\\
-p & ::= & x \mid n \mid \fun{x}{p} \mid \app{p}{p} \mid \pair{p}{p} \mid \bracket{p} \mid \escape{p} \mid \hop{f}(x,\cdots,x)\\
+e & ::= & a \mid n \mid \fun{a}{e} \mid \app{e}{e} \mid  \add{e}{e} \mid \mul{e}{e} \mid \fix{e} \mid \pair{e}{e} \mid \ematch{e}{(\mid \case{p}{e} \mid ... \mid  \case{p}{e} \mid \case{\_}{e} )} \mid \bracket{e} \mid \escape{e} \mid \Let{a}{e}{e}\\
+v^0 & ::= & \phantom{a} \mid n \mid \fun{a}{e} \mid \pair{v^0}{v^0} \mid \bracket{v^1}\\
+v^1 & ::= & a \mid n \mid \fun{a}{v^1} \mid \app{v^1}{v^1} \mid  \add{v^1}{v^1} \mid \mul{v^1}{v^1} \mid \fix{v^1} \mid \pair{v^1}{v^1} \mid \ematch{v^1}{(\mid \case{p}{v^1} \mid ... \mid  \case{p}{v^1} \mid \case{\_}{v^1})}\mid \bracket{v^2} \mid \Let{a}{v^1}{v^1} \\
+v^i & ::= & a \mid n \mid \fun{a}{v^i} \mid \app{v^i}{v^i} \mid  \add{v^i}{v^i} \mid \mul{v^i}{v^i} \mid \fix{v^i} \mid \pair{v^i}{v^i} \mid \ematch{v^i}{(\mid \case{p}{v^i} \mid ... \mid  \case{p}{v^i} \mid \case{\_}{v^i} )} \mid \bracket{v^{i+1}} \mid \escape{v^{i-1}} \mid \Let{a}{v^i}{v^i}\\
+p & ::= & x \mid n \mid \fun{x}{p} \mid \app{p}{p} \mid  \add{p}{p} \mid \mul{p}{p} \mid \fix{p}  \mid \pair{p}{p} \mid \bracket{p} \mid \escape{p} \mid \hop{f}(x,\cdots,x)\\
 t &::= & \Int \mid  t \to t  \mid \pair{t}{t} \mid \bracket{t} \mid \alpha\\ %alpha is the type var
 \tau & ::= & t \mid \forall\alpha. \tau % alpha is type var and tau is the return type
 \end{eqnarray*}
@@ -112,6 +115,24 @@ fail & ~~\mathrm{otherwise} \\
 \end{array}
 \right. \\
 %
+\match{v^i}{\add{p_1}{p_2}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p_1}{\rho}\cup
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ v^i=\add{v^i_1}{v^i_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\mul{p_1}{p_2}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p_1}{\rho}\cup
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ v^i=\mul{v^i_1}{v^i_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
 \match{v^i}{\pair{p_1}{p_2}}{\rho} & \defeq &
 \left\{
 \begin{array}{ll}
@@ -126,6 +147,15 @@ fail & ~~\mathrm{otherwise} \\
 \begin{array}{ll}
 \match{v^i_1}{p}{\rho\cup [\rename{a}{x}]} 
 & ~~\mathrm{if}~ i > 0 \land v^i=\fun{a}{v^i_1} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\fix{p}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p}{\rho} 
+& ~~\mathrm{if}~ v^i=\fix{v^i_1} \\
 fail & ~~\mathrm{otherwise} \\
 \end{array}
 \right. \\
@@ -182,12 +212,25 @@ a    & ~~\mathrm{otherwise} \\
     {(\renamelift{\rho}{v^i_2})}
 \\
 %
+\renamelift{\rho}{\add{v^i_1}{v^i_2}} & \defeq &
+\add{(\renamelift{\rho}{v^i_1})}
+    {(\renamelift{\rho}{v^i_2})}
+\\
+%
+\renamelift{\rho}{\mul{v^i_1}{v^i_2}} & \defeq &
+\mul{(\renamelift{\rho}{v^i_1})}
+    {(\renamelift{\rho}{v^i_2})}
+\\
+%
 \renamelift{\rho}{\pair{v^i_1}{v^i_2}} & \defeq &
 \pair{\renamelift{\rho}{v^i_1}}
      {~\renamelift{\rho}{v^i_2}}
 \\
 \renamelift{\rho}{\bracket{v^{i+1}_1}} & \defeq &
 \bracket{\renamelift{\rho}{v^{i+1}_1}}
+\\
+\renamelift{\rho}{\fix{v^i_1}} & \defeq &
+\fix{(\renamelift{\rho}{v^i_1})}
 \\
 \renamelift{\rho}{\escape{v^{i-1}_1}} & \defeq &
 \escape{(\renamelift{\rho}{v^{i-1}_1})}
@@ -245,7 +288,7 @@ $inst(\tau)$ is defined as follow:
 \end{minipage}
 \newline
 \newline
-\begin{minipage}{0.5\textwidth}
+\begin{minipage}{0.3\textwidth}
 \begin{prooftree}
 \AxiomC{$\Gamma \vdash ^i  e_1 : t_2 \to t $} % \vdash is for |-
 \AxiomC{$\Gamma \vdash ^i  e_2 : t_2$}
@@ -253,7 +296,31 @@ $inst(\tau)$ is defined as follow:
 \end{prooftree}
 \center{\textsc{(T-App)}} %textsc is a small capital 
 \end{minipage}
-\begin{minipage}{0.5\textwidth}
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  e_1 : \Int $} % \vdash is for |-
+\AxiomC{$\Gamma \vdash ^i  e_2 : \Int $}
+\BinaryInfC{$ \Gamma \vdash ^i \add{e_1}{e_2} : \Int$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Add)}} %textsc is a small capital 
+\end{minipage}
+\newline \newline
+\begin{minipage}{0.4\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  e_1 : \Int $} % \vdash is for |-
+\AxiomC{$\Gamma \vdash ^i  e_2 : \Int $}
+\BinaryInfC{$ \Gamma \vdash ^i \mul{e_1}{e_2} : \Int$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Mul)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  e : t \to t $} % \vdash is for |-
+\UnaryInfC{$ \Gamma \vdash ^i \fix{e} : t$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Fix)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
 \begin{prooftree} % for typing rules
 \AxiomC{$ \Gamma \vdash ^i  e_1 : t_1 $}
 \AxiomC{$ \Gamma \vdash ^i  e_2 : t_2 $}
@@ -352,6 +419,33 @@ $inst(\tau)$ is defined as follow:
 \end{minipage}
 \newline
 \newline \newline
+\begin{minipage}{0.4\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  p_1 : \Int \dashv \Gamma_{p1}$}
+\AxiomC{$ \Gamma \vdash ^i  p_2 : \Int \dashv \Gamma_{p2}$}
+ % While we don't need the assumption
+\BinaryInfC{$ \Gamma \vdash ^i \add{p_1}{p_2} : \Int \dashv \Gamma_{p1},\Gamma_{p2}$} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Add)}}
+\end{minipage}
+\begin{minipage}{0.4\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  p_1 : \Int \dashv \Gamma_{p1}$}
+\AxiomC{$ \Gamma \vdash ^i  p_2 : \Int \dashv \Gamma_{p2}$}
+ % While we don't need the assumption
+\BinaryInfC{$ \Gamma \vdash ^i \mul{p_1}{p_2} : \Int \dashv \Gamma_{p1},\Gamma_{p2}$} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Mul)}}
+\end{minipage}
+\begin{minipage}{0.2\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  p : t \to t \dashv \Gamma_{p}$}
+ % While we don't need the assumption
+\UnaryInfC{$ \Gamma \vdash ^i \fix{p} :t \dashv \Gamma_{p}$} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-fix)}}
+\end{minipage}
+\newline \newline \newline
 \begin{minipage}{0.5\textwidth}
 \begin{prooftree}
 \AxiomC{$\Gamma \ \vdash ^{i+1}  p : t \dashv \Gamma_p$} % \vdash is for |-
@@ -444,6 +538,64 @@ $inst(\tau)$ is defined as follow:
 \center{\textsc{(E-Pair-2)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
 \end{minipage}
 \newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\add{e_1}{e_2} \longrightarrow^i \add{{e_1}'}{e_2}$}
+\end{prooftree}
+\center{\textsc{(E-Add-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\add{v^i_1}{e_2} \longrightarrow^i \add{v^i_1}{{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Add-2)}}  
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$\add{n_1}{n_2} \longrightarrow^0 add(n_1,n_2) $ \footnotemark}
+\end{prooftree}
+\center{\textsc{(E-Add-Sum)}}  
+\end{minipage}
+\newline \newline \newline 
+\footnotetext{add is a function for addition of integers.}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\mul{e_1}{e_2} \longrightarrow^i \mul{{e_1}'}{e_2}$}
+\end{prooftree}
+\center{\textsc{(E-Mul-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\mul{v^i_1}{e_2} \longrightarrow^i \mul{v^i_1}{{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Mul-2)}}  
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$\mul{n_1}{n_2} \longrightarrow^0 mul(n_1,n_2) $\footnotemark}
+\end{prooftree}
+\center{\textsc{(E-Mul-Prod)}}  
+\end{minipage}
+\newline \newline \newline 
+\footnote{mul is a function for multiplication of integers.}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
+\UnaryInfC{$\fix{e} \longrightarrow^i  \ \fix{{e}'} $}
+\end{prooftree}
+\center{\textsc{(E-Fix)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ \fix{\fun{a}{e}} \longrightarrow^0 [ a \mapsto \fix{\fun{a}{e}}] \ {e} $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-fix-Red)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
 \begin{minipage}{0.5\textwidth}
 \begin{prooftree}
 \AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
@@ -523,12 +675,14 @@ $inst(\tau)$ is defined as follow:
         \begin{itemize}
             \item Case \textsc{T-Int}: we assume \ $ e = n $ and $ t = int $. 
             $ e$ is a value.
+            \newline
             \item Case \textsc{T-Var}: we assume \ $ e = a $. 
             \begin{itemize}
             \item Case $ i = 0 $. As $a : ^0 \tau \not \in \Gamma^{\geq 1} $ by definition of $\Gamma^{\geq 1}$, the precondition $\Gamma^{\geq 1} \vdash^0 a :^0 t$ cannot hold.
             \item Case $ i \geq 1$. Trivial, $e$ is a value. 
             \end{itemize}
-            \item Case {T-Fun}: we assume \ $ e = \fun{a}{e_1} $ and $ t = t_1 \to t_2 $. 
+            \newline
+            \item Case \textsc{T-Fun}: we assume \ $ e = \fun{a}{e_1} $ and $ t = t_1 \to t_2 $. 
             \begin{itemize}
                 \item Case $ i = 0 $, $ e$ is a value.
                 \item Case $ i \geq 1 $ then $\Gamma^{\geq 1}, a :^i t_1 \vdash^i e_1 : t_2$ holds. By induction hypothesis, $e_1$ is a value or there exists ${e_1}'$ such $e_1 \longrightarrow^i {e_1}'$. % the postcondition of the lemma is held by induction hypothesis because the precondition of the lemma is satisfied by the condition of case i =1. 
@@ -536,7 +690,8 @@ $inst(\tau)$ is defined as follow:
                 If $ e_1$ is a value, then $ e$ is a value. \newline 
                 If $ e_1 \longrightarrow^i {e_1}'$ then $\fun{a}{e_1} \longrightarrow^i \fun{a}{{e_1}'}$ is satisfied by \textsc{E-Fun}.
             \end{itemize}
-            \item Case {T-App}: we assume $e = \app{e_1}{e_2}$, $\Gamma^{\geq 1} \vdash^i e_1 : t_2 \to t $ and $\Gamma^{\geq 1} \vdash^i e_2 : t_2 $. \newline
+            \newline
+            \item Case \textsc{T-App}: we assume $e = \app{e_1}{e_2}$, $\Gamma^{\geq 1} \vdash^i e_1 : t_2 \to t $ and $\Gamma^{\geq 1} \vdash^i e_2 : t_2 $. \newline
             By induction hypothesis, $e_1 $is a value or there exists ${e_1}'$ such $e_1 \longrightarrow^i {e_1}'$ and $e_2 $is a value or there exists ${e_2}'$ such $e_2 \longrightarrow^i {e_2}'$. 
             \newline
             If $e_1 \longrightarrow^i {e_1}'$ then $\app{e_1}{e_2} \longrightarrow^i  \app{{e_1}'} {e_2} $ is satisfied by \textsc{E-App-1}. \newline
@@ -545,7 +700,8 @@ $inst(\tau)$ is defined as follow:
             by Lemma \ref{canonical_forms}, $e_1 = \fun{a}{e_3}$, therefore we can use \textsc{E-Beta} to get a ${e}' = [a \mapsto e_2] \ e_3 $ such that $e \longrightarrow^0 {e}'$. 
             \newline
             If $e_1, e_2$ are values and $i \geq 1$ then $\app{e_1}{e_2}$ is a value.
-            \item Case {T-Pair}: we assume $e = \pair{e_1}{e_2}$, $\Gamma^{\geq 1} \vdash^i e_1 : t_1 $ and $\Gamma^{\geq 1} \vdash^i e_2 : t_2 $. 
+            \newline
+            \item Case \textsc{T-Pair}: we assume $e = \pair{e_1}{e_2}$, $\Gamma^{\geq 1} \vdash^i e_1 : t_1 $ and $\Gamma^{\geq 1} \vdash^i e_2 : t_2 $. 
             \newline
             By induction hypothesis, $e_1 $is a value or there exists ${e_1}'$ such $e_1 \longrightarrow^i {e_1}'$ and $e_2 $is a value or there exists ${e_2}'$ such $e_2 \longrightarrow^i {e_2}'$. 
             \newline
@@ -553,7 +709,31 @@ $inst(\tau)$ is defined as follow:
             If $e_1$ is a value and $e_2 \longrightarrow^i {e_2}'$ then $\pair{e_1}{e_2} \longrightarrow^i  \pair{e_1} {{e_2}'} $ is satisfied by \textsc{E-Pair-2}.\newline
             If $e_1, e_2$ are values then $\pair{e_1}{e_2}$ is a value.
             \newline
-             \item Case {T-Code}: we assume $e = \bracket{e_1}$ and $\Gamma^{\geq 1} \vdash^{i+1} e_1 : t_1 $. 
+            \item Case \textsc{T-Add}: we assume $e = \add{e_1}{e_2}$, $\Gamma^{\geq 1} \vdash^i e_1 : \Int $ and $\Gamma^{\geq 1} \vdash^i e_2 : \Int $. 
+            \newline
+            By induction hypothesis, $e_1 $is a value or there exists ${e_1}'$ such $e_1 \longrightarrow^i {e_1}'$ and $e_2 $is a value or there exists ${e_2}'$ such $e_2 \longrightarrow^i {e_2}'$. 
+            \newline
+            If $e_1 \longrightarrow^i {e_1}'$ then $\add{e_1}{e_2} \longrightarrow^i  \add{{e_1}'} {e_2} $ is satisfied by \textsc{E-Add-1}. \newline
+            If $e_1$ is a value and $e_2 \longrightarrow^i {e_2}'$ then $\add{e_1}{e_2} \longrightarrow^i  \add{e_1} {{e_2}'} $ is satisfied by \textsc{E-Add-2}.\newline
+            If $e_1, e_2$ are values and i = 0 then they are integers. Therefore, $\add{e_1}{e_2} \longrightarrow^0 add(e_1,e_2)$ is satisfied by \textsc{E-Add-Sum}.
+            \newline 
+            Then, the result of $add(e_1,e_2)$ is a value. 
+            \newline
+            If $e_1,e_2$ are values and $i \geq 1$ then $\add{e_1}{e_2}$ is a value.
+            \newline
+            \item Case \textsc{T-Mul}: this case is almost the same as the Case \textsc{T-Add}.
+            \newline
+            \item Case \textsc{T-Fix}: we assume $e = \fix{e_1}$ and $\Gamma^{\geq 1} \vdash^i e_1 : t \to t $. 
+             \newline
+             By induction hypothesis, $e_1 $is a value or there exists ${e_1}'$ such $e_1 \longrightarrow^i {e_1}'$.
+            \newline
+            If $e_1 \longrightarrow^i {e_1}'$ then $\fix{e_1} \longrightarrow^i \fix{{e_1}'}$ is satisfied by \textsc{E-Fix}.
+            \newline
+            If $e_1$ is a value and $i = 0$ then by Lemma \ref{canonical_forms}, $e_1 = \fun{a}{e_2}$, therefore, we can use \textsc{E-Fix-Red} to get a $e' = [a \mapsto \fix{e_1}]e_2$ such that $ e \longrightarrow^0 e'$.
+            \newline
+            If $e_1$ is a value and $i \geq 1$ then $\fix{e_1}$ is also a value.
+            \newline
+             \item Case \textsc{T-Code}: we assume $e = \bracket{e_1}$ and $\Gamma^{\geq 1} \vdash^{i+1} e_1 : t_1 $. 
              \newline
              By induction hypothesis, $e_1 $is a value or there exists ${e_1}'$ such $e_1 \longrightarrow^{i+1} {e_1}'$.
             \newline
@@ -561,7 +741,7 @@ $inst(\tau)$ is defined as follow:
             \newline
             If $e_1 \longrightarrow^{i+1} {e_1}'$ then $\bracket{e_1} \longrightarrow^i \bracket{{e_1}'}$ is satisfied by \textsc{E-Code}.
             \newline
-             \item Case {T-Splice}: we assume $e = \escape{e_1}$, $\Gamma^{\geq 1} \vdash^{i-1} e_1 : \bracket{t_1} $ and $i > 0$. 
+             \item Case \textsc{T-Splice}: we assume $e = \escape{e_1}$, $\Gamma^{\geq 1} \vdash^{i-1} e_1 : \bracket{t_1} $ and $i > 0$. 
              \newline
              By induction hypothesis, $e_1 $is a value or there exists ${e_1}'$ such $e_1 \longrightarrow^{i-1} {e_1}'$.
             \newline
@@ -569,7 +749,8 @@ $inst(\tau)$ is defined as follow:
             \newline
             If $e_1 \longrightarrow^{i-1} {e_1}'$ then $\escape{e_1} \longrightarrow^i \escape{{e_1}'}$ is satisfied by \textsc{E-Splice}.
             If $e_1$ is a value and $i > 1$ then $e_1 = \bracket{v^i}$ by Lemma \ref{canonical_forms} and $\escape{e_1}$ is a value at $i$ then $e$ is a value.
-            \item Case {T-Let}: we assume $e = \Let{a}{e_1}{e_2}$ and $\Gamma^{\geq 1} \vdash^i e_1 : t $.
+            \newline
+            \item Case \textsc{T-Let}: we assume $e = \Let{a}{e_1}{e_2}$ and $\Gamma^{\geq 1} \vdash^i e_1 : t $.
             \newline
              By induction hypothesis, $e_1 $is a value or there exists ${e_1}'$ such $e_1 \longrightarrow^i {e_1}'$ and $e_2 $is a value or there exists ${e_2}'$ such $e_2 \longrightarrow^i {e_2}'$
               \newline
@@ -582,7 +763,8 @@ $inst(\tau)$ is defined as follow:
                 \item $e_2$ is a value, then $e$ is a value. 
                 \item $e_2 \longrightarrow^i {e_2}'$ then $\Let{a}{e_1}{e_2} \longrightarrow^i \Let{a}{e_1}{e_2'}$ is satisfied by \textsc{E-Let-2}.
             \end{itemize}
-             \item Case {T-Match}: we assume $e = \ematch{e_m}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} $, $\Gamma^{\geq 1} \vdash^i e_m : t_1 $, $\forall j \in [1,n](\Gamma^{\geq 1}, \Gamma^{\geq 1}_{pj} \vdash^i e_j : t)$ and $\Gamma^{\geq 1} \vdash^i e_{n+1} : t$.
+            \newline
+             \item Case \textsc{T-Match}: we assume $e = \ematch{e_m}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} $, $\Gamma^{\geq 1} \vdash^i e_m : t_1 $, $\forall j \in [1,n](\Gamma^{\geq 1}, \Gamma^{\geq 1}_{pj} \vdash^i e_j : t)$ and $\Gamma^{\geq 1} \vdash^i e_{n+1} : t$.
              \newline
             By induction hypothesis, $e_m $is a value or there exists ${e_m}'$ such $e_m \longrightarrow^i {e_m}'$ and $e_j $is a value or there exists ${e_j}'$ such $e_j \longrightarrow^i {e_j}'$ for all  $j \in [1,n+1]$.
             \newline
