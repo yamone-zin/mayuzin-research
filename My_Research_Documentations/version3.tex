@@ -296,7 +296,7 @@ $inst(\tau)$ is defined as follow:
 \end{prooftree}
 \center{\textsc{(T-App)}} %textsc is a small capital 
 \end{minipage}
-\begin{minipage}{0.3\textwidth}
+\begin{minipage}{0.4\textwidth}
 \begin{prooftree}
 \AxiomC{$\Gamma \vdash ^i  e_1 : \Int $} % \vdash is for |-
 \AxiomC{$\Gamma \vdash ^i  e_2 : \Int $}
@@ -304,8 +304,7 @@ $inst(\tau)$ is defined as follow:
 \end{prooftree}
 \center{\textsc{(T-Add)}} %textsc is a small capital 
 \end{minipage}
-\newline \newline
-\begin{minipage}{0.4\textwidth}
+\begin{minipage}{0.3\textwidth}
 \begin{prooftree}
 \AxiomC{$\Gamma \vdash ^i  e_1 : \Int $} % \vdash is for |-
 \AxiomC{$\Gamma \vdash ^i  e_2 : \Int $}
@@ -313,6 +312,7 @@ $inst(\tau)$ is defined as follow:
 \end{prooftree}
 \center{\textsc{(T-Mul)}} %textsc is a small capital 
 \end{minipage}
+\newline \newline
 \begin{minipage}{0.3\textwidth}
 \begin{prooftree}
 \AxiomC{$\Gamma \vdash ^i  e : t \to t $} % \vdash is for |-
@@ -320,7 +320,7 @@ $inst(\tau)$ is defined as follow:
 \end{prooftree}
 \center{\textsc{(T-Fix)}} %textsc is a small capital 
 \end{minipage}
-\begin{minipage}{0.3\textwidth}
+\begin{minipage}{0.4\textwidth}
 \begin{prooftree} % for typing rules
 \AxiomC{$ \Gamma \vdash ^i  e_1 : t_1 $}
 \AxiomC{$ \Gamma \vdash ^i  e_2 : t_2 $}
@@ -329,16 +329,16 @@ $inst(\tau)$ is defined as follow:
 \end{prooftree}
 \center{\textsc{(T-Pair)}}
 \end{minipage}
-\newline
-\newline
-\begin{minipage}{0.2\textwidth}
+\begin{minipage}{0.3\textwidth}
 \begin{prooftree}
 \AxiomC{$\Gamma \ \vdash ^{i+1}  e : t$} % \vdash is for |-
 \UnaryInfC{$ \Gamma \vdash ^i \bracket{e} : \bracket{t}$} %conclusion which need one assumption
 \end{prooftree}
 \center{\textsc{(T-Code)}} %textsc is a small capital 
 \end{minipage}
-\begin{minipage}{0.2\textwidth}
+\newline
+\newline
+\begin{minipage}{0.4\textwidth}
 \begin{prooftree} % for typing rules
 \AxiomC{$ \Gamma \vdash ^{i-1}  e : \bracket{t} $} % while we don't need assumption
 \AxiomC{$ i > 0 $}
@@ -554,12 +554,12 @@ $inst(\tau)$ is defined as follow:
 \end{minipage}
 \begin{minipage}{0.33\textwidth}
 \begin{prooftree}
-\AxiomC{$\add{n_1}{n_2} \longrightarrow^0 add(n_1,n_2) $ \footnotemark}
+\AxiomC{$n$ is sum of $n_1$ and $n_2$}
+\UnaryInfC{$\add{n_1}{n_2} \longrightarrow^0 n $}
 \end{prooftree}
 \center{\textsc{(E-Add-Sum)}}  
 \end{minipage}
 \newline \newline \newline 
-\footnotetext{add is a function for addition of integers.}
 \begin{minipage}{0.33\textwidth}
 \begin{prooftree}
 \AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
@@ -576,12 +576,12 @@ $inst(\tau)$ is defined as follow:
 \end{minipage}
 \begin{minipage}{0.33\textwidth}
 \begin{prooftree}
-\AxiomC{$\mul{n_1}{n_2} \longrightarrow^0 mul(n_1,n_2) $\footnotemark}
+\AxiomC{$n$ is product of $n_1$ and $n_2$}
+\UnaryInfC{$\mul{n_1}{n_2} \longrightarrow^0 n $}
 \end{prooftree}
 \center{\textsc{(E-Mul-Prod)}}  
 \end{minipage}
 \newline \newline \newline 
-\footnote{mul is a function for multiplication of integers.}
 \begin{minipage}{0.5\textwidth}
 \begin{prooftree}
 \AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
@@ -681,7 +681,6 @@ $inst(\tau)$ is defined as follow:
             \item Case $ i = 0 $. As $a : ^0 \tau \not \in \Gamma^{\geq 1} $ by definition of $\Gamma^{\geq 1}$, the precondition $\Gamma^{\geq 1} \vdash^0 a :^0 t$ cannot hold.
             \item Case $ i \geq 1$. Trivial, $e$ is a value. 
             \end{itemize}
-            \newline
             \item Case \textsc{T-Fun}: we assume \ $ e = \fun{a}{e_1} $ and $ t = t_1 \to t_2 $. 
             \begin{itemize}
                 \item Case $ i = 0 $, $ e$ is a value.
@@ -715,13 +714,13 @@ $inst(\tau)$ is defined as follow:
             \newline
             If $e_1 \longrightarrow^i {e_1}'$ then $\add{e_1}{e_2} \longrightarrow^i  \add{{e_1}'} {e_2} $ is satisfied by \textsc{E-Add-1}. \newline
             If $e_1$ is a value and $e_2 \longrightarrow^i {e_2}'$ then $\add{e_1}{e_2} \longrightarrow^i  \add{e_1} {{e_2}'} $ is satisfied by \textsc{E-Add-2}.\newline
-            If $e_1, e_2$ are values and i = 0 then they are integers. Therefore, $\add{e_1}{e_2} \longrightarrow^0 add(e_1,e_2)$ is satisfied by \textsc{E-Add-Sum}.
+            If $e_1, e_2$ are values and i = 0 then they are integers. Therefore, $\add{e_1}{e_2} \longrightarrow^0 n $ is satisfied by \textsc{E-Add-Sum}.
             \newline 
-            Then, the result of $add(e_1,e_2)$ is a value. 
+            Then, the result $n$ is a value. 
             \newline
             If $e_1,e_2$ are values and $i \geq 1$ then $\add{e_1}{e_2}$ is a value.
             \newline
-            \item Case \textsc{T-Mul}: this case is almost the same as the Case \textsc{T-Add}.
+            \item Case \textsc{T-Mul}: This case follows exactly the same reasoning as Case \textsc{T-Add}, with multiplication in place of addition. The proof structure and arguments are identical, so we omit the details.
             \newline
             \item Case \textsc{T-Fix}: we assume $e = \fix{e_1}$ and $\Gamma^{\geq 1} \vdash^i e_1 : t \to t $. 
              \newline
@@ -856,6 +855,25 @@ $inst(\tau)$ is defined as follow:
             By induction hypothesis on (\ref{l4-1-1}),(\ref{l4-5-2}) and (\ref{l4-1-3}), we get $\Gamma,\Gamma_1 \vdash^i [ a \mapsto  e_1] e_4 : t_4$.
             \newline
             We apply \textsc{T-Pair} as $\Gamma,\Gamma_1, \vdash^i \pair{[ a \mapsto  e_1]e_3}{[ a \mapsto  e_1]e_4} : \pair{t_3}{t_4}$.
+            \item Case \textsc{T-Add}: $\Gamma,\Gamma_1 a :^j \forall\hat{\alpha}.t_1 \vdash^i \add{e_3}{e_4} : \Int$.
+            We obtain 
+             \begin{align}
+                 \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i e_3: \Int \label{l4-10-1} \\
+                \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i e_4: \Int \label{l4-10-2}
+             \end{align}
+             By induction hypothesis on (\ref{l4-1-1}),(\ref{l4-10-1}) and (\ref{l4-1-3}), we get $\Gamma,\Gamma_1 \vdash^i [ a \mapsto  e_1] e_3 : \Int$.
+             \newline 
+            By induction hypothesis on (\ref{l4-1-1}),(\ref{l4-10-2}) and (\ref{l4-1-3}), we get $\Gamma,\Gamma_1 \vdash^i [ a \mapsto  e_1] e_4 : \Int$.
+            \newline
+            We apply \textsc{T-Add} as $\Gamma,\Gamma_1, \vdash^i \add{[ a \mapsto  e_1]e_3}{[ a \mapsto  e_1]e_4} : \Int$.
+            \item Case \textsc{T-Mul}: This case follows exactly the same reasoning as Case \textsc{T-Add}, with multiplication in place of addition. The proof structure and arguments are identical, so we omit the details.
+            \item Case \textsc{T-Fix}: $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i \fix{e_3} : t_2 $ then we obtain 
+             \begin{align}
+                 \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i e_3: t_2 \to t_2 \label{l4-11-1}
+             \end{align}
+             By induction hypothesis on (\ref{l4-1-1}), (\ref{l4-11-1}) and (\ref{l4-1-3}), we get $\Gamma,\Gamma_1 \vdash^i [ a \mapsto  e_1] e_3 : t_2 \to t_2$.
+             \newline
+              We apply \textsc{T-Fix} as $\Gamma,\Gamma_1 \vdash^i \fix{[ a \mapsto  e_1]e_3} : t_2$.
             \item Case \textsc{T-Code}: $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i \bracket{e_3} : \bracket{t_3}$ then we obtain 
              \begin{align}
                  \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^{i+1} e_3: t_3 \label{l4-6-1}
@@ -1004,6 +1022,71 @@ $inst(\tau)$ is defined as follow:
                 By Lemma \ref{substitution} with (\ref{t2-4-2}), (\ref{t2-4-5}) and (\ref{t2-4-7}), $\Gamma \vdash^0 [a \mapsto e_2]e_0 : t$. 
                 
                 % We got the type of evaluated result and it is the same as before the evaluation so it's ok we don't need to use T-App.
+            \end{itemize}
+             \item Case \textsc{T-Add}: $\Gamma \vdash^i \add{e_1}{e_2} : \Int $, then we obtain 
+             \begin{align}
+                \Gamma \vdash^i e_1 : \Int \label{t2-10-1}\\
+                \Gamma \vdash^i  e_2 : \Int \label{t2-10-2}
+            \end{align} 
+            \begin{itemize} 
+                \item Case \textsc{E-Add-1}: $\add{e_1}{e_2} \longrightarrow^i \add{{e_1}'}{e_2}$ then we derive 
+                \begin{align}
+                    e_1 \longrightarrow^i {e_1}' 
+                    \label{t2-10-3}
+                \end{align}
+                By induction hypothesis with (\ref{t2-10-1}) and (\ref{t2-10-3}), 
+                \begin{align}
+                    \Gamma \vdash^i {e_1}' : \Int \label{t2-10-4}
+                \end{align}
+                \newline
+                We apply \textsc{T-Add} with (\ref{t2-10-2}) and (\ref{t2-10-4}) to get $\Gamma \vdash^i \add{{e_1}'}{e_2} : \Int$.
+                \item Case \textsc{E-Add-2}: $\add{e_1}{e_2} \longrightarrow^i \add{e_1}{{e_2}'}$ then we derive 
+                \begin{align}
+                    e_2 \longrightarrow^i {e_2}' \label{t2-10-5}
+                \end{align}
+                By induction hypothesis with (\ref{t2-10-2}) and (\ref{t2-10-5}), 
+                \begin{align}
+                    \Gamma \vdash^i {e_2}' : \Int \label{t2-10-6}
+                \end{align}
+                \newline
+                We apply \textsc{T-Add} with (\ref{t2-10-1}) and (\ref{t2-10-6}) to get $\Gamma \vdash^i \add{e_1}{{e_2}'} : \Int$.
+                \item Case \textsc{E-Add-Sum}: $\add{e_1}{e_2} \longrightarrow^0 n$.
+                By \textsc{T-Int}, $\Gamma \vdash^i n : \Int$.
+            \end{itemize}
+            \item Case \textsc{T-Mul}: This case follows exactly the same reasoning as Case \textsc{T-Add}, with multiplication in place of addition. The proof structure and arguments are identical, so we omit the details.
+            \item Case \textsc{T-Fix}: $\Gamma \vdash^i \fix{e_1} : t_1 $, then we obtain 
+             \begin{align}
+                \Gamma \vdash^i e_1 : t_1 \to t_1 \label{t2-12-1}
+            \end{align} 
+            \begin{itemize}
+            \item Case \textsc{E-Fix}: as $\fix{e_1} \longrightarrow^i \fix{{e_1}'}$, then we derive 
+            \begin{align}
+                e_1 \longrightarrow^i {e_1}' \label{t2-12-2}
+            \end{align}
+            By induction hypothesis with (\ref{t2-12-1}) and (\ref{t2-12-2}), 
+            \begin{align}
+                \Gamma \vdash^i {e_1}' : t_1 \to t_1 \label{t2-12-3}
+            \end{align}
+            We apply \textsc{T-Fix} with (\ref{t2-12-3})to get $\Gamma \vdash^i \fix{{e_1}'} : t_1 $.
+            \item Case \textsc{E-Fix-Red}: as $\fix{\fun{a}{e_2}} \longrightarrow^0 [a \mapsto \fix{\fun{a}{e_2}}]e_2$.
+            \newline
+            By (\ref{t2-12-1}), 
+            \begin{align}
+                \Gamma \vdash^0 \fun{a}{e_2} : t_1 \to t_1 \label{t2-12-4}
+            \end{align}
+            By \textsc{T-Fix} with (\ref{t2-12-4}), we can derive 
+            \begin{align}
+                \Gamma \vdash^0 \fix{\fun{a}{e_2}} : t_1 \label{t2-12-7}
+            \end{align}
+            By \textsc{T-Fun} with (\ref{t2-12-4}), we can derive
+            \begin{align}
+                \Gamma,a :^0 t_1 \vdash^0 e_2 : t_1 \label{t2-12-5}
+            \end{align}
+            \\
+            \begin{align}
+                [\ ] = free(t_2) - free(\Gamma) \label{t2-12-6}
+            \end{align}
+            By Lemma \ref{substitution} with (\ref{t2-12-7}), (\ref{t2-12-5}) and (\ref{t2-12-6}), $\Gamma \vdash^0 [a \mapsto \fix{\fun{a}{e_2}}]e_2 : t_1$.
             \end{itemize}
             \item Case \textsc{T-Pair}: $\Gamma \vdash^i \pair{e_1}{e_2} : \pair{t_1}{t_2} $, then we obtain 
              \begin{align}
@@ -1323,6 +1406,60 @@ If
         \newline 
          By (\ref{l7-4-3}), 
         $\Gamma_p = \overline{y_{l_1} : t_{l_1}}, \overline{{y_{l_2}}' : {t_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1}) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
+        \item Case $p = \add{p_1}{p_2}$: By the definition of pattern matching, $\match{v^i}{\add{p_1}{p_2}}{\rho} = \match{v^i_1}{p_1}{\rho} \cup \match{v^i_2}{p_2}{\rho}$ and $v^i = \add{v^i_1}{v^i_2}$.
+        \newline
+        We assume
+        \begin{align}
+            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-10-1} \\
+            \match{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-10-2}
+        \end{align}
+        Then, $\match{v^i}{\add{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        By \textsc{T-Pat-Add} with (\ref{l7-0-3}), we derive
+        \begin{align}
+          \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l7-10-3} \\
+          \Gamma_a \ \rho \vdash^i p_1 : \Int \dashv \Gamma_{p1} \label{l7-10-4} \\
+          \Gamma_a \ \rho \vdash^i p_2 : \Int \dashv \Gamma_{p2} \label{l7-10-5} 
+        \end{align}
+        By \textsc{T-Add} with (\ref{l7-0-2}),  we derive 
+        \begin{align}
+        \Gamma,\Gamma_a \vdash^i v^i_1 : \Int \label{l7-10-7} \\
+        \Gamma,\Gamma_a \vdash^i v^i_2 : \Int \label{l7-10-8}
+        \end{align}
+        By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-10-1}), (\ref{l7-10-7}) and (\ref{l7-10-4}) then we obtain
+        \newline
+            $\Gamma_{p1} = \overline{y_{l_1} : t_{l_1}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
+        \newline
+         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-10-2}), (\ref{l7-10-8}) and (\ref{l7-10-5}) then we obtain
+        \newline
+        $\Gamma_{p2} = \overline{{y_{l_2}'} : {t_{l_2}}'}$ and 
+        $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
+        \newline 
+         By (\ref{l7-10-3}), 
+        $\Gamma_p = \overline{y_{l_1} : t_{l_1}}, \overline{{y_{l_2}}' : {t_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1}) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
+        \\
+        \item Case $p = \mul{p_1}{p_2}$: This case follows exactly the same reasoning as Case $p = \add{p_1}{p_2}$, with multiplication in place of addition. The proof structure and arguments are identical, so we omit the details.
+        
+        \item Case $p = \fix{p_1}$: By the definition of pattern matching, $\match{v^i}{\fix{p_1}}{\rho } = \match{v^i_1}{p_1}{\rho}$ and $v^i = \fix{v^i_1}$.
+        \newline
+        We assume
+        \begin{align}
+            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-12-1}
+        \end{align}
+        Then, $\match{v^i}{\fix{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
+        \newline
+        By \textsc{T-Pat-Fix} with (\ref{l7-0-3}),  we derive 
+        \begin{align}
+             \Gamma_a \ \rho \vdash^i p_1 : t \to t \dashv \Gamma_p \label{l7-12-2}
+        \end{align}
+         By \textsc{T-Fix} with (\ref{l7-0-2}),  we derive 
+         \begin{align}
+             \Gamma,\Gamma_a \vdash^i v^i_1 : t \to t \label{l7-12-3}
+         \end{align}
+          By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-12-1}), (\ref{l7-12-3}) and (\ref{l7-12-2}) then we obtain 
+           $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
+        $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
+        
         \item Case $p = \fun{x}{p_1}$: By the definition of pattern matching, $\match{v^i}{\fun{x}{p_1}}{\rho } = \match{v^i_1}{p_1}{\rho \cup [(a/x)]}$ and $v^i = \fun{a}{v^i_1}$.
         \newline 
         We assume 
@@ -1521,6 +1658,7 @@ If
         \end{align}
         By (\ref{l8-4-1}) and (\ref{l8-4-4}) with (\ref{l8-4-10}): 
         $\Gamma, \overline{x_l:^0 \bracket{t_l}} \vdash ^i v^i \downarrow \rho : t $.
+        
          \item Case $v^i = \app{v^i_1}{v^i_2} $: we can derive: 
         \begin{align}
               v^i \downarrow \rho = \app{(v^i_1 \downarrow \rho)}{(v^i_2 \downarrow \rho)} \label{l8-5-1}\\
@@ -1545,6 +1683,54 @@ If
         \end{align}
         By (\ref{l8-5-1}) with (\ref{l8-5-8}):
         $  \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i \downarrow \rho : t$.
+
+         \item Case $v^i = \add{v^i_1}{v^i_2} $: we can derive: 
+        \begin{align}
+              v^i \downarrow \rho = \add{(v^i_1 \downarrow \rho)}{(v^i_2 \downarrow \rho)} \label{l8-11-1}\\
+              \Gamma,\overline{a_l :^1 t_l} \vdash^i \add{v^i_1}{v^i_2}: t \label{l8-11-2}
+        \end{align}
+        By \textsc{T-Add} with (\ref{l8-11-2}): we can derive
+        \begin{align}
+             t = \Int \label{l8-11-9} \\
+            \Gamma,\overline{a_l :^1 t_l} \vdash^i v^i_1 : \Int \label{l8-11-3}\\
+            \Gamma,\overline{a_l :^1 t_l}\vdash^i v^i_2 : \Int \label{l8-11-4} 
+        \end{align}
+        By induction hypothesis with (\ref{l8-0-3}), (\ref{l8-11-3}) and (\ref{l8-0-2}), we can derive:
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i_1 \downarrow \rho : \Int \label{l8-11-6}
+        \end{align}
+        By induction hypothesis with (\ref{l8-0-3}), (\ref{l8-11-4}) and (\ref{l8-0-2}), we can derive:
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i_2 \downarrow \rho : \Int \label{l8-11-7}
+        \end{align}
+        By \textsc{T-Add} with (\ref{l8-11-6}) and (\ref{l8-11-7}):
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i \add{(v^i_1 \downarrow \rho)}{(v^i_2 \downarrow \rho)} :\Int \label{l8-11-8}
+        \end{align}
+        By (\ref{l8-11-1}) with (\ref{l8-11-8}) and (\ref{l8-11-9}):
+        $  \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i \downarrow \rho : t$.
+
+         \item Case $v^i = \mul{v^i_1}{v^i_2} $: This case follows exactly the same reasoning as Case $v^i = \add{v^i_1}{v^i_2} $, with multiplication in place of addition. The proof structure and arguments are identical, so we omit the details.
+
+         \item Case $v^i = \fix{v^i_1}$: we can derive: 
+        \begin{align}
+              v^i \downarrow \rho = \fix{(v^i_1 \downarrow \rho)}\label{l8-13-1}\\
+              \Gamma,\overline{a_l :^1 t_l} \vdash^i \fix{v^i_1}:t \label{l8-13-2}
+        \end{align}
+          By \textsc{T-Fix} with (\ref{l8-13-2}):
+        \begin{align}
+            \Gamma,\overline{a_l :^1 t_l} \vdash^i v^i_1 : t \to t \label{l8-13-3}
+        \end{align}
+         By induction hypothesis with (\ref{l8-0-3}), (\ref{l8-13-3}) and (\ref{l8-0-2}), we can derive:
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i_1 \downarrow \rho : t \to t \label{l8-13-4}
+        \end{align}
+         By \textsc{T-Fix} with (\ref{l8-13-4}):
+        \begin{align}
+            \Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i \fix{(v^i_1 \downarrow \rho)} :t \label{l8-13-5}
+        \end{align}
+        By (\ref{l8-13-1}): $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i \downarrow \rho : t$.
+        
          \item Case $v^i = \pair{v^i_1}{v^i_2} $: we can derive: 
         \begin{align}
               v^i \downarrow \rho = \pair{v^i_1 \downarrow \rho}{v^i_2 \downarrow \rho} \label{l8-6-1}\\
