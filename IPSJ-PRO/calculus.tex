@@ -1,30 +1,31 @@
 % calculus.tex
 \section{Calculus}\label{sec:calculus}
 
-We define the syntax of {\mayu}A, a 
+We define the syntax of {\mayu}, a 
 calculus for run-time code generation
 and code analysis.
 
 expressions ($e$),
 level-0 values ($v^0$),
 level-1 values ($v^1$),
-level-i values ($v^i$): {$i \geq 2 $},
 monotypes ($t$),
 polytypes ($\tau$).
 
 \begin{align*}
 a & \in Var \\
+c & \in Const \\
 e & ::= a \mid c \mid \fun{a}{e} \mid \app{e}{e} \mid
-\mid \pair{e}{e} \mid
-\ematch{e}{(\mid \case{p}{e} \mid ... \mid  \case{p}{e} \mid \case{\_}{e} )}
+\pair{e}{e} \\
+& \mid
+\ematch{e}{\mid \case{p}{e} \mid ... \mid  \case{p}{e} \mid \case{\_}{e} } \\
+& 
 \mid \bracket{e} \mid \escape{e} \mid \run{e} \mid \Let{a}{e}{e}\\
 %
 v^0 & ::= c \mid \fun{a}{e} \mid \pair{v^0}{v^0} \mid \bracket{v^1}\\
-v^1 & ::= a \mid c \mid \fun{a}{v^1} \mid \app{v^1}{v^1} \mid  \add{v^1}{v^1} \mid \mul{v^1}{v^1} \mid \fix{v^1} \mid \pair{v^1}{v^1} \mid \ematch{v^1}{(\mid \case{p}{v^1} \mid ... \mid  \case{p}{v^1} \mid \case{\_}{v^1})}\mid \bracket{v^2} \mid \Let{a}{v^1}{v^1} \\
-v^i & ::= a \mid c \mid \fun{a}{v^i} \mid \app{v^i}{v^i} \mid \pair{v^i}{v^i} \mid \ematch{v^i}{(\mid \case{p}{v^i} \mid ... \mid  \case{p}{v^i} \mid \case{\_}{v^i} )} \mid \bracket{v^{i+1}} \mid \escape{v^{i-1}} \mid \Let{a}{v^i}{v^i}\\
+v^1 & ::= a \mid c \mid \fun{a}{v^1} \mid \app{v^1}{v^1} \mid \pair{v^1}{v^1} \mid \ematch{v^1}{(\mid \case{p}{v^1} \mid ... \mid  \case{p}{v^1} \mid \case{\_}{v^1})}\mid \Let{a}{v^1}{v^1} \\
 %
 x & \in PatVar \\
-p & ::= x \mid n \mid \fun{x}{p} \mid \app{p}{p} \mid \pair{p}{p} \mid \bracket{p} \mid \escape{p} \mid \hop{f}(x,\cdots,x)\\
+p & ::= x \mid c \mid \fun{x}{p} \mid \app{p}{p} \mid \pair{p}{p} \mid \bracket{p} \mid \escape{p} \mid \hop{f}(x,\cdots,x)\\
 \end{align*}
 where $a$ is a value variable, $x$ is a pattern variable and $f$ is a higher-order pattern variable.
 
@@ -56,26 +57,17 @@ Note that the directions of $\theta$ and $\rho$ are opposite.
 \match{i}{v}{x}{\rho} & \defeq 
 \left\{
 \begin{array}{ll}
-\subst{x}{v} & ~~\mathrm{if} ~ i = 0 \\
-\left[~\right] & ~~\mathrm{if} ~ i > 0 \land \rename{v}{x} \in \rho  \\
-fail & ~~\mathrm{otherwise} \\
+\subst{x}{v} & \mathrm{if} ~ i = 0 \\
+\left[~\right] & \mathrm{if} ~ i > 0 \land \rename{v}{x} \in \rho  \\
+fail & \mathrm{otherwise} \\
 \end{array}
 \right. \\
 %
 \match{i}{v}{c}{\rho} & \defeq 
 \left\{
 \begin{array}{ll}
-[\ ] & ~~\mathrm{if}~v=c \\
-fail & ~~\mathrm{otherwise} \\
-\end{array}
-\right. \\
-%
-\match{i}{v}{\app{p_1}{p_2}}{\rho} & \defeq 
-\left\{
-\begin{array}{ll}
-\match{i}{v_1}{p_1}{\rho}\cup
-\match{i}{v_2}{p_2}{\rho} & ~~\mathrm{if}~ v=\app{v_1}{v_2} \\
-fail & ~~\mathrm{otherwise} \\
+[\ ] & \mathrm{if}~v=c \\
+fail & \mathrm{otherwise} \\
 \end{array}
 \right. \\
 %
@@ -83,43 +75,53 @@ fail & ~~\mathrm{otherwise} \\
 \left\{
 \begin{array}{ll}
 \match{i}{v_1}{p_1}{\rho}\cup
-\match{i}{v_2}{p_2}{\rho} & ~~\mathrm{if}~v=\pair{v_1}{v_2} \\
-fail & ~~\mathrm{otherwise} \\
+\match{i}{v_2}{p_2}{\rho} & \mathrm{if}~v=\pair{v_1}{v_2} \\
+fail & \mathrm{otherwise} \\
 \end{array}
 \right. \\
 %
-\match{i}{v}{\fun{x}{p}}{\rho} & \defeq 
+\match{0}{v}{\bracket{p}}{\rho} & \defeq
 \left\{
 \begin{array}{ll}
-\match{i}{v_1}{p}{\rho\cup [\rename{a}{x}]} 
-& ~~\mathrm{if}~ i > 0 \land v=\fun{a}{v_1} \\
-fail & ~~\mathrm{otherwise} \\
+\match{1}{v_1}{p}{\rho} 
+& \mathrm{if}~v=\bracket{v_1} \\
+fail & \mathrm{otherwise} \\
 \end{array}
 \right. \\
 %
-\match{i}{v}{\bracket{p}}{\rho} & \defeq
+\match{1}{v}{\app{p_1}{p_2}}{\rho} & \defeq 
 \left\{
 \begin{array}{ll}
-\match{i+1}{v_1}{p}{\rho} 
-& ~~\mathrm{if}~v=\bracket{v_1} \\
-fail & ~~\mathrm{otherwise} \\
+\match{1}{v_1}{p_1}{\rho}\cup
+\match{1}{v_2}{p_2}{\rho} & \mathrm{if}~ v=\app{v_1}{v_2} \\
+fail & \mathrm{otherwise} \\
 \end{array}
 \right. \\
 %
-\match{i}{v}{\escape{p}}{\rho} & \defeq 
+\match{1}{v}{\fun{x}{p}}{\rho} & \defeq 
 \left\{
 \begin{array}{ll}
-\match{i-1}{v_1}{p}{\rho} 
-& ~~\mathrm{if}~v= \escape{v_1} \\
-fail & ~~\mathrm{otherwise} \\
+\match{1}{v_1}{p}{\rho\cup [\rename{a}{x}]} 
+& \mathrm{if}~ v=\fun{a}{v_1} \\
+fail & \mathrm{otherwise} \\
 \end{array}
 \right. \\
 %
-\match{i}{v}{\hop{f}(\vec{x})}{\rho} & \defeq 
+\match{1}{v}{\escape{p}}{\rho} & \defeq 
+\left\{
+\begin{array}{ll}
+\match{0}{v_1}{p}{\rho} 
+& \mathrm{if}~v= \escape{v_1} \\
+fail & \mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{1}{v}{\hop{f}(\vec{x})}{\rho} & \defeq 
 \left\{
 \begin{array}{ll}
   \subst{f}{\fun{\vec{x}}{\bracket{\renamelift{\rho}{v}}}}
-& \mathrm{if}~ i = 1  \\
+  & \mathrm{if}~ \FV{\rho^{-1}(v)} \cap \Domain{\rho}
+    \subset \{\vec{x}\} \\
 fail & \mathrm{otherwise}
 \end{array}
 \right. \\

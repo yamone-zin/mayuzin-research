@@ -1,4 +1,10 @@
 \section{Examples}
+
+Fig.~\ref{fig:example} shows an example.
+
+\begin{figure*}[t]
+%\setbox0\vbox{\large
+%\centerline{\fbox{\hbox to.9\textwidth{\hss\box0\hss}}}
 \begin{prooftree}
 \AxiomC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : t_1 \dashv \Gamma_p \land \emptyset, f :^0 t_1 \to t_1, e :^0 t_1,\Gamma_p \vdash^0 \bracket{0}:t_1$}
 \noLine
@@ -42,3 +48,7 @@
 \UnaryInfC{$\emptyset \vdash^0 \fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}} : (t_1 \to t_1) \to (t_1 \to t_1)$}
 \UnaryInfC{$\emptyset \vdash^0 \fix{(\fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}})} : t_1 \to t_1$}
 \end{prooftree}
+%}
+\caption{Example}
+\label{fig:example}
+\end{figure*}

@@ -1,11 +1,11 @@
 % conclusion.tex
 \section{Conclusion}\label{sec:conclusion}
 
-This paper has presented MAYUZIN, a new multi-stage programming language that successfully integrates both generative and analytical metaprogramming capabilities while maintaining type safety. Our work makes several contributions:
+This paper has presented {\mayu}, a new multi-stage programming language that successfully integrates both generative and analytical metaprogramming capabilities while maintaining type safety. Our work makes several contributions:
 First, we have shown the feasibility of combining code generation and code analysis in a unified framework while preserving type safety and hygiene. The runtime analysis framework, based on pattern matching, enables code inspection and transformation with static guarantees. This addresses a gap in multi-stage programming theory, where foundations for code analysis have received limited attention.
 
 Second, the integration of let polymorphism within the multi-stage setting, built on the Hindley-Milner type system, provides a type system that accommodates generative  metaprogramming. The support for manipulation of open codes maintains type safety in this extended setting, showing the compatibility of code manipulation with static type checking.
 
-Third, we have shown through practical examples that MAYUZIN's unified approach to metaprogramming facilitates efficient domain-specific optimizations. The ability to eliminate redundant computations in generated numerical code illustrates how combining generative and analytical capabilities can lead to more effective program transformations.
+Third, we have shown through practical examples that {\mayu}'s unified approach to metaprogramming facilitates efficient domain-specific optimizations. The ability to eliminate redundant computations in generated numerical code illustrates how combining generative and analytical capabilities can lead to more effective program transformations.
 
 The type safety proof for our system establishes the theoretical soundness of these mechanisms. Our formal treatment serves as a basis for further research, and our implementation demonstrates the feasibility of these concepts in a practical programming language.
