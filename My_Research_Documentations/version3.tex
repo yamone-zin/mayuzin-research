@@ -1,11 +1,12 @@
 \documentclass{article}
 % 
 \usepackage{bussproofs}
-\usepackage[left = 0.5cm]{geometry}
+\usepackage[left = 0.5cm, top=2cm, bottom=2cm]{geometry}
 \usepackage{amsmath,mathtools}
 \usepackage{amsthm}
 \usepackage{amssymb}
 \usepackage{wasysym}
+\usepackage{MnSymbol,bbding,pifont}
 
 \begin{document}
 \newtheorem{thm}{Theorem}
@@ -1884,27 +1885,113 @@ If
     \end{itemize}
 \end{proof}
 \end{lem}
-\section{Examples}
+\section{Example}
+{\tiny
 \begin{prooftree}
-\AxiomC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : t_1 \dashv \Gamma_p \land \emptyset, f :^0 t_1 \to t_1, e :^0 t_1,\Gamma_p \vdash^0 \bracket{0}:t_1$}
+\AxiomC{$\emptyset \vdash^1 \hop{x}: \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\emptyset \vdash^1 0: \Int \dashv \emptyset$}
+\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{0} : \Int \dashv x :^0 \bracket{\Int}$}
+\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}$} % t_1 = <t> here inside
+\AxiomC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^1 0 : \Int $}
+\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \bracket{0}:\bracket{\Int}$}% t_1 = <t> here inside
+\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : \bracket{\Int} \dashv x :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \bracket{0}:\bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\diamondsuit$}
 \end{prooftree}
 \begin{prooftree}
-\AxiomC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{1}} : t_1 \dashv \Gamma_p \land \emptyset, f :^0 t_1 \to t_1, e :^0 t_1,\Gamma_p \vdash^0 \app{f}{x}:t_1$}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$x :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}$}
+\AxiomC{$\bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 x : \bracket{\Int}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \app{f}{x}:\bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\triangle$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\emptyset \vdash^1 \hop{x} : \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\emptyset \vdash^1 1 : \Int \dashv \emptyset$}
+\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{1} : \Int \dashv x :^0 \bracket{\Int}$}
+\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{1}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\triangle$}
+\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{1}} : \bracket{\Int} \dashv x :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \app{f}{x}:\bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\square$}
 \end{prooftree}
 \begin{prooftree}
-\AxiomC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : t_1 \dashv \Gamma_p \land \emptyset, f :^0 t_1 \to t_1, e :^0 t_1,\Gamma_p \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:t_1$}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$ x :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 x : \bracket{\Int} $}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \app{f}{x} : \bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\bigstar$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\bigstar$}
+\AxiomC{$ 1 > 0 $}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \escape{(\app{f}{x})} : \Int$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\blacksquare$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$ y :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 y : \bracket{\Int} $}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \app{f}{y} : \bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\blacklozenge$}    
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\blacklozenge$}
+\AxiomC{$ 1 > 0 $}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \escape{(\app{f}{y})} : \Int$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\blacktriangle$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\emptyset \vdash^1 \hop{x} : \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\emptyset \vdash^1 \hop{y} : \Int \dashv y :^0 \bracket{\Int}$}
+\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{\hop{y}} : \Int \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$\blacksquare$}
+\AxiomC{$\blacktriangle$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}} : \Int$}
+\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:\bracket{\Int}$}
+\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:\bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\fullmoon$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ e :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 e : \bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\bigotimes$}
 \end{prooftree}
 \begin{prooftree}
  % $\fix{(\fun{f}{\fun{x}{\mul{x}{\app{f}{(\add{x}{(-1)})}}}})}$   %factorial example   
@@ -1914,18 +2001,18 @@ If
  % | <$x * 1> -> opt1 x
  % | <$x * $y> -> <~(opt1 x) * ~(opt1 y)>
  % | _ -> expr1 
-\AxiomC{$ e :^0 t_1 \in \emptyset, f :^0 t_1 \to t_1, e :^0 t_1$} % e has type t_1 in gamma and \tau can be monotype so. e : t_1 
-\AxiomC{$ t_1 = \inst{t_1}$}
-\BinaryInfC{$\emptyset, f :^0 t_1 \to t_1, e :^0 t_1 \vdash^0 e : t_1$}
+ 
+\AxiomC{$ e :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int}$} % e has type t_1 in gamma and \tau can be monotype so. e : t_1 
+\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 e : \bracket{\Int}$}
 \AxiomC{$\diamondsuit$}
 \AxiomC{$\square$}
 \AxiomC{$\fullmoon$}
-\AxiomC{$ e :^0 t_1 \in \emptyset, f :^0 t_1 \to t_1, e :^0 t_1$}
-\AxiomC{$ t_1 = \inst{t_1}$}
-\BinaryInfC{$\emptyset, f :^0 t_1 \to t_1, e :^0 t_1 \vdash^0 e : t_1$}
-\QuinaryInfC{$\emptyset, f :^0 t_1 \to t_1, e :^0 t_1 \vdash^0 \ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)} : t_1$}
-\UnaryInfC{$\emptyset, f :^0 t_1 \to t_1 \vdash^0 \fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}} : t_1 \to t_1$}
-\UnaryInfC{$\emptyset \vdash^0 \fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}} : (t_1 \to t_1) \to (t_1 \to t_1)$}
-\UnaryInfC{$\emptyset \vdash^0 \fix{(\fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}})} : t_1 \to t_1$}
+\AxiomC{$\bigotimes$}
+\QuinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 \ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)} : \bracket{\Int}$}
+\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int} \vdash^0 \fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}} : \bracket{\Int} \to \bracket{\Int}$}
+\UnaryInfC{$\emptyset \vdash^0 \fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}} : (\bracket{\Int} \to \bracket{\Int}) \to (\bracket{\Int} \to \bracket{\Int})$}
+\UnaryInfC{$\emptyset \vdash^0 \fix{(\fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}})} : \bracket{\Int} \to \bracket{\Int}$}
 \end{prooftree}
+}
 \end{document}
