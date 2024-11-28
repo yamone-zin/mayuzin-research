@@ -1,0 +1,44 @@
+\section{Examples}
+\begin{prooftree}
+\AxiomC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : t_1 \dashv \Gamma_p \land \emptyset, f :^0 t_1 \to t_1, e :^0 t_1,\Gamma_p \vdash^0 \bracket{0}:t_1$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\diamondsuit$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{1}} : t_1 \dashv \Gamma_p \land \emptyset, f :^0 t_1 \to t_1, e :^0 t_1,\Gamma_p \vdash^0 \app{f}{x}:t_1$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\square$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : t_1 \dashv \Gamma_p \land \emptyset, f :^0 t_1 \to t_1, e :^0 t_1,\Gamma_p \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:t_1$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\fullmoon$}
+\end{prooftree}
+\begin{prooftree}
+ % $\fix{(\fun{f}{\fun{x}{\mul{x}{\app{f}{(\add{x}{(-1)})}}}})}$   %factorial example   
+   %let opt1 = fix (fun opt1 expr1 ->
+ % match expr1 with
+ %| <$x * 0>  -> <0>
+ % | <$x * 1> -> opt1 x
+ % | <$x * $y> -> <~(opt1 x) * ~(opt1 y)>
+ % | _ -> expr1 
+\AxiomC{$ e :^0 t_1 \in \emptyset, f :^0 t_1 \to t_1, e :^0 t_1$} % e has type t_1 in gamma and \tau can be monotype so. e : t_1 
+\AxiomC{$ t_1 = \inst{t_1}$}
+\BinaryInfC{$\emptyset, f :^0 t_1 \to t_1, e :^0 t_1 \vdash^0 e : t_1$}
+\AxiomC{$\diamondsuit$}
+\AxiomC{$\square$}
+\AxiomC{$\fullmoon$}
+\AxiomC{$ e :^0 t_1 \in \emptyset, f :^0 t_1 \to t_1, e :^0 t_1$}
+\AxiomC{$ t_1 = \inst{t_1}$}
+\BinaryInfC{$\emptyset, f :^0 t_1 \to t_1, e :^0 t_1 \vdash^0 e : t_1$}
+\QuinaryInfC{$\emptyset, f :^0 t_1 \to t_1, e :^0 t_1 \vdash^0 \ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)} : t_1$}
+\UnaryInfC{$\emptyset, f :^0 t_1 \to t_1 \vdash^0 \fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}} : t_1 \to t_1$}
+\UnaryInfC{$\emptyset \vdash^0 \fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}} : (t_1 \to t_1) \to (t_1 \to t_1)$}
+\UnaryInfC{$\emptyset \vdash^0 \fix{(\fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}})} : t_1 \to t_1$}
+\end{prooftree}

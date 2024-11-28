@@ -1,0 +1,392 @@
+% calculus.tex
+\section{Calculus}\label{sec:calculus}
+
+We define the syntax of {\mayu}A, a 
+calculus for run-time code generation
+and code analysis.
+
+expressions ($e$),
+level-0 values ($v^0$),
+level-1 values ($v^1$),
+level-i values ($v^i$): {$i \geq 2 $},
+monotypes ($t$),
+polytypes ($\tau$).
+
+\begin{eqnarray*}
+e & ::= & a \mid n \mid \fun{a}{e} \mid \app{e}{e} \mid  \add{e}{e} \mid \mul{e}{e} \mid \fix{e} \mid \pair{e}{e} \mid \ematch{e}{(\mid \case{p}{e} \mid ... \mid  \case{p}{e} \mid \case{\_}{e} )} \mid \bracket{e} \mid \escape{e} \mid \Let{a}{e}{e}\\
+v^0 & ::= & \phantom{a} \mid n \mid \fun{a}{e} \mid \pair{v^0}{v^0} \mid \bracket{v^1}\\
+v^1 & ::= & a \mid n \mid \fun{a}{v^1} \mid \app{v^1}{v^1} \mid  \add{v^1}{v^1} \mid \mul{v^1}{v^1} \mid \fix{v^1} \mid \pair{v^1}{v^1} \mid \ematch{v^1}{(\mid \case{p}{v^1} \mid ... \mid  \case{p}{v^1} \mid \case{\_}{v^1})}\mid \bracket{v^2} \mid \Let{a}{v^1}{v^1} \\
+v^i & ::= & a \mid n \mid \fun{a}{v^i} \mid \app{v^i}{v^i} \mid  \add{v^i}{v^i} \mid \mul{v^i}{v^i} \mid \fix{v^i} \mid \pair{v^i}{v^i} \mid \ematch{v^i}{(\mid \case{p}{v^i} \mid ... \mid  \case{p}{v^i} \mid \case{\_}{v^i} )} \mid \bracket{v^{i+1}} \mid \escape{v^{i-1}} \mid \Let{a}{v^i}{v^i}\\
+p & ::= & x \mid n \mid \fun{x}{p} \mid \app{p}{p} \mid  \add{p}{p} \mid \mul{p}{p} \mid \fix{p}  \mid \pair{p}{p} \mid \bracket{p} \mid \escape{p} \mid \hop{f}(x,\cdots,x)\\
+t &::= & \Int \mid  t \to t  \mid \pair{t}{t} \mid \bracket{t} \mid \alpha\\ %alpha is the type var
+\tau & ::= & t \mid \forall\alpha. \tau % alpha is type var and tau is the return type
+\end{eqnarray*}
+where $a$ is a value variable, $x$ is a pattern variable and $f$ is a higher-order pattern variable.
+
+We sometimes write $\$ f$ for $\hop{f}()$
+(a higher-order
+pattern with no arguments).
+
+\section{Pattern Matching}
+
+Pattern matching for values against patterns results in either
+(1) success with a substitution $\theta$,
+or (2) failure.
+
+The substitution $\theta$ maps
+pattern-variables to values.
+
+The expression $X \cup Y$ (in the third clause
+returns the union of $X$ and $Y$
+if both computations succeed, and the resulting
+substitutions are compatible (no variables are
+in the domain of $X$ and the domain of $Y$),
+and fails otherwise.
+In addition to $\theta$,
+we use a renaming $\rho$ internally,
+which maps (locally bound) value-variables
+to (locally bound) pattern-variables.
+Note that the directions of $\theta$ and $\rho$ are opposite.
+
+\begin{eqnarray*}
+\match{v^i}{x}{\rho} & \defeq & 
+\left\{
+\begin{array}{ll}
+\subst{x}{v^i} & ~~\mathrm{if} ~ i = 0 \\
+\left[~\right] & ~~\mathrm{if} ~ i > 0 \land \rename{v^i}{x} \in \rho  \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{n}{\rho} & \defeq & 
+\left\{
+\begin{array}{ll}
+[\ ] & ~~\mathrm{if}~v^i=n \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\app{p_1}{p_2}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p_1}{\rho}\cup
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ v^i=\app{v^i_1}{v^i_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\add{p_1}{p_2}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p_1}{\rho}\cup
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ v^i=\add{v^i_1}{v^i_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\mul{p_1}{p_2}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p_1}{\rho}\cup
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ v^i=\mul{v^i_1}{v^i_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\pair{p_1}{p_2}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p_1}{\rho}\cup
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~v^i=\pair{v^i_1}{v^i_2} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\fun{x}{p}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p}{\rho\cup [\rename{a}{x}]} 
+& ~~\mathrm{if}~ i > 0 \land v^i=\fun{a}{v^i_1} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\fix{p}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^i_1}{p}{\rho} 
+& ~~\mathrm{if}~ v^i=\fix{v^i_1} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\bracket{p}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^{i+1}}{p}{\rho} 
+& ~~\mathrm{if}~v^i=\bracket{v^{i+1}} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\escape{p}}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+\match{v^{i-1}}{p}{\rho} 
+& ~~\mathrm{if}~v^i= \escape{v^{i-1}} \\
+fail & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\match{v^i}{\hop{f}(x_1,\cdots,x_n)}{\rho} & \defeq &
+\left\{
+\begin{array}{ll}
+  \subst{f}{\fun{x_1}{\cdots\fun{x_n}
+      {\bracket{\renamelift{\rho}{v^i}}}}}
+& \mathrm{if}~ i = 1  \\
+fail & \mathrm{otherwise}
+\end{array}
+\right. \\
+\end{eqnarray*}
+
+$\renamelift{\rho}{v^i}$ is defined below.
+
+\begin{eqnarray*}
+\renamelift{\rho}{a} & \defeq & 
+\left\{
+\begin{array}{ll}
+\escape{x} & ~~\mathrm{if}~\rename{a}{x} \in \rho \\
+a    & ~~\mathrm{otherwise} \\
+\end{array}
+\right. \\
+%
+\renamelift{\rho}{n} & \defeq & n \\
+%
+\renamelift{\rho}{(\fun{a}{v^i_1})} & \defeq &
+\fun{a}{(\renamelift{\rho}{v^i_1})}
+~~\mathrm{if}~\rename{a}{x} \not\in \rho
+\\
+%
+\renamelift{\rho}{\app{v^i_1}{v^i_2}} & \defeq &
+\app{(\renamelift{\rho}{v^i_1})}
+    {(\renamelift{\rho}{v^i_2})}
+\\
+%
+\renamelift{\rho}{\add{v^i_1}{v^i_2}} & \defeq &
+\add{(\renamelift{\rho}{v^i_1})}
+    {(\renamelift{\rho}{v^i_2})}
+\\
+%
+\renamelift{\rho}{\mul{v^i_1}{v^i_2}} & \defeq &
+\mul{(\renamelift{\rho}{v^i_1})}
+    {(\renamelift{\rho}{v^i_2})}
+\\
+%
+\renamelift{\rho}{\pair{v^i_1}{v^i_2}} & \defeq &
+\pair{\renamelift{\rho}{v^i_1}}
+     {~\renamelift{\rho}{v^i_2}}
+\\
+\renamelift{\rho}{\bracket{v^{i+1}_1}} & \defeq &
+\bracket{\renamelift{\rho}{v^{i+1}_1}}
+\\
+\renamelift{\rho}{\fix{v^i_1}} & \defeq &
+\fix{(\renamelift{\rho}{v^i_1})}
+\\
+\renamelift{\rho}{\escape{v^{i-1}_1}} & \defeq &
+\escape{(\renamelift{\rho}{v^{i-1}_1})}
+\\
+\renamelift{\rho}{(\Let{a}{v^i_1}{v^i_2})} & \defeq &
+\Let{a}{(\renamelift{\rho}{v^i_1})}{(\renamelift{\rho}{v^i_2})}~~\mathrm{if}~\rename{a}{x} \not\in \rho
+\\
+\renamelift{\rho}{\ematch{v^i_0}{(\mid \case{p_1}{v^i_1} \mid ... \mid  \case{p_n}{v^i_n} \mid \case{\_}{v^i_{n+1}} )}} & \defeq & 
+{\ematch{(v^i_0\downarrow \rho)}{(\mid \case{p_1}{(v^i_1\downarrow \rho)} \mid ... \mid  \case{p_n}{(v^i_n\downarrow \rho)} \mid \case{\_}{(v^i_{n+1}}\downarrow \rho )}}
+\end{eqnarray*}
+ 
+\section{Operational Semantics}
+
+\texttt{Evaluation Rules}
+\newline \newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\app{e_1}{e_2} \longrightarrow^i  \app{{e_1}'} {e_2} $}
+\end{prooftree}
+\center{\textsc{(E-App-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\app{v^i_1}{e_2} \longrightarrow^i \app{v^i_1} {{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-App-2)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ \app{(\fun{a}{e_1})}{v^0_2} \longrightarrow^0 [a \mapsto v^0_2] \ e_1  $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Beta)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
+\AxiomC{$ i > 0$}
+\BinaryInfC{$\fun{a}{e} \longrightarrow^i \fun{a}{{e}'}$}
+\end{prooftree}
+\center{\textsc{(E-Fun)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^{i+1} {e}' $} % we should use long arrow for eval
+\UnaryInfC{$\bracket{e} \longrightarrow^{i} \bracket{{e}'} $}
+\end{prooftree}
+\center{\textsc{(E-Code)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^{i-1} {e}' $} % we should use long arrow for eval
+\AxiomC{$ i > 0$}
+\BinaryInfC{$\escape{e} \longrightarrow^i  \ \escape{{e}'} $}
+\end{prooftree}
+\center{\textsc{(E-Splice)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ \escape{\bracket{v^1}} \longrightarrow^1  v^1 $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Splice-Red)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\pair{e_1}{e_2} \longrightarrow^i \pair{{e_1}'}{e_2}$}
+\end{prooftree}
+\center{\textsc{(E-Pair-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\pair{v^i_1}{e_2} \longrightarrow^i \pair{v^i_1}{{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Pair-2)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\add{e_1}{e_2} \longrightarrow^i \add{{e_1}'}{e_2}$}
+\end{prooftree}
+\center{\textsc{(E-Add-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\add{v^i_1}{e_2} \longrightarrow^i \add{v^i_1}{{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Add-2)}}  
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$n$ is sum of $n_1$ and $n_2$}
+\UnaryInfC{$\add{n_1}{n_2} \longrightarrow^0 n $}
+\end{prooftree}
+\center{\textsc{(E-Add-Sum)}}  
+\end{minipage}
+\newline \newline \newline 
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\mul{e_1}{e_2} \longrightarrow^i \mul{{e_1}'}{e_2}$}
+\end{prooftree}
+\center{\textsc{(E-Mul-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\mul{v^i_1}{e_2} \longrightarrow^i \mul{v^i_1}{{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Mul-2)}}  
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$n$ is product of $n_1$ and $n_2$}
+\UnaryInfC{$\mul{n_1}{n_2} \longrightarrow^0 n $}
+\end{prooftree}
+\center{\textsc{(E-Mul-Prod)}}  
+\end{minipage}
+\newline \newline \newline 
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
+\UnaryInfC{$\fix{e} \longrightarrow^i  \ \fix{{e}'} $}
+\end{prooftree}
+\center{\textsc{(E-Fix)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ \fix{\fun{a}{e}} \longrightarrow^0 [ a \mapsto \fix{\fun{a}{e}}] \ {e} $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-fix-Red)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\Let{a}{e_1}{e_2} \longrightarrow^i \Let{a}{{e_1}'}{e_2} $}
+\end{prooftree}
+\center{\textsc{(E-Let-1)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ \Let{a}{v^0_1}{e_2} \longrightarrow^0 [ a \mapsto v^0_1] \ {e_2} $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Let-Red)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i e_2'$}
+\AxiomC{$ i > 0$}
+\BinaryInfC{$ \Let{a}{v^i_1}{e_2} \longrightarrow^i \Let{a}{v^i_1}{e_2'}$}
+\end{prooftree}
+\center{\textsc{(E-Let-2)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
+\UnaryInfC{$\ematch{e}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^i \ematch{{e}'}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} $}
+\end{prooftree}
+\center{\textsc{(E-Match-Scrut)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$ k \leq n $}
+\AxiomC{$\forall j \in [1,k-1]. \ \match{v^0}{p_j}{[\ ]} = fail $}
+\AxiomC{$ \theta = \match{v^0}{p_k}{[\ ]} $} % we should use long arrow for eval
+\AxiomC{$ \theta \neq fail $}
+\QuaternaryInfC{$\ematch{v^0}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^0 \theta \ e_k $} %we assume that p^0_k match the target expression so the result is e^0_k but from p^0_1 to p^0_(k-1) must fail to match. the result applies substitute theta to e^0_k
+\end{prooftree}
+\center{\textsc{(E-Match-Succ)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$\forall j \in [1,n]. \ \match{v^0}{p_j}{[\ ]} = fail $}
+\UnaryInfC{$\ematch{v^0}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^0 e_{n+1} $} %we assume that p^0_k match the target expression so the result is e^0_k but from p^0_1 to p^0_(k-1) must fail to match. the result applies substitute theta to e^0_k
+\end{prooftree}
+\center{\textsc{(E-Match-Fail)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_j \longrightarrow^i e_j'$}
+\AxiomC{$ i > 0 $}
+\BinaryInfC{$\ematch{v^i}{(\mid \case{p_1}{v^i_1} \mid ... \mid \case{p_{j-1}}{v^i_{j-1}} \mid \case{p_j}{e_j} \mid ... \mid \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^i $}
+\noLine
+\UnaryInfC{$\ematch{v^i}{(\mid \case{p_1}{v^i_1} \mid ... \mid \case{p_{j-1}}{v^i_{j-1}} \mid \case{p_j}{e_j'} \mid ... \mid \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})}$} %we assume that p^0_k match the target expression so the result is e^0_k but from p^0_1 to p^0_(k-1) must fail to match. the result applies substitute theta to e^0_k
+\end{prooftree}
+\center{\textsc{(E-Match-Plus)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
