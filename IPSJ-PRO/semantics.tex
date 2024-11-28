@@ -1,0 +1,189 @@
+% semantics.tex
+\section{Operational Semantics}\label{sec:semantics}
+
+\texttt{Evaluation Rules}
+\newline \newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\app{e_1}{e_2} \longrightarrow^i  \app{{e_1}'} {e_2} $}
+\end{prooftree}
+\center{\textsc{(E-App-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\app{v^i_1}{e_2} \longrightarrow^i \app{v^i_1} {{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-App-2)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ \app{(\fun{a}{e_1})}{v^0_2} \longrightarrow^0 [a \mapsto v^0_2] \ e_1  $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Beta)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
+\AxiomC{$ i > 0$}
+\BinaryInfC{$\fun{a}{e} \longrightarrow^i \fun{a}{{e}'}$}
+\end{prooftree}
+\center{\textsc{(E-Fun)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^{i+1} {e}' $} % we should use long arrow for eval
+\UnaryInfC{$\bracket{e} \longrightarrow^{i} \bracket{{e}'} $}
+\end{prooftree}
+\center{\textsc{(E-Code)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^{i-1} {e}' $} % we should use long arrow for eval
+\AxiomC{$ i > 0$}
+\BinaryInfC{$\escape{e} \longrightarrow^i  \ \escape{{e}'} $}
+\end{prooftree}
+\center{\textsc{(E-Splice)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ \escape{\bracket{v^1}} \longrightarrow^1  v^1 $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Splice-Red)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\pair{e_1}{e_2} \longrightarrow^i \pair{{e_1}'}{e_2}$}
+\end{prooftree}
+\center{\textsc{(E-Pair-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\pair{v^i_1}{e_2} \longrightarrow^i \pair{v^i_1}{{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Pair-2)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\add{e_1}{e_2} \longrightarrow^i \add{{e_1}'}{e_2}$}
+\end{prooftree}
+\center{\textsc{(E-Add-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\add{v^i_1}{e_2} \longrightarrow^i \add{v^i_1}{{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Add-2)}}  
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$n$ is sum of $n_1$ and $n_2$}
+\UnaryInfC{$\add{n_1}{n_2} \longrightarrow^0 n $}
+\end{prooftree}
+\center{\textsc{(E-Add-Sum)}}  
+\end{minipage}
+\newline \newline \newline 
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\mul{e_1}{e_2} \longrightarrow^i \mul{{e_1}'}{e_2}$}
+\end{prooftree}
+\center{\textsc{(E-Mul-1)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
+\UnaryInfC{$\mul{v^i_1}{e_2} \longrightarrow^i \mul{v^i_1}{{e_2}'} $}
+\end{prooftree}
+\center{\textsc{(E-Mul-2)}}  
+\end{minipage}
+\begin{minipage}{0.33\textwidth}
+\begin{prooftree}
+\AxiomC{$n$ is product of $n_1$ and $n_2$}
+\UnaryInfC{$\mul{n_1}{n_2} \longrightarrow^0 n $}
+\end{prooftree}
+\center{\textsc{(E-Mul-Prod)}}  
+\end{minipage}
+\newline \newline \newline 
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
+\UnaryInfC{$\fix{e} \longrightarrow^i  \ \fix{{e}'} $}
+\end{prooftree}
+\center{\textsc{(E-Fix)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ \fix{\fun{a}{e}} \longrightarrow^0 [ a \mapsto \fix{\fun{a}{e}}] \ {e} $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-fix-Red)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
+\UnaryInfC{$\Let{a}{e_1}{e_2} \longrightarrow^i \Let{a}{{e_1}'}{e_2} $}
+\end{prooftree}
+\center{\textsc{(E-Let-1)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$ \Let{a}{v^0_1}{e_2} \longrightarrow^0 [ a \mapsto v^0_1] \ {e_2} $} % we should use long arrow for eval
+\end{prooftree}
+\center{\textsc{(E-Let-Red)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_2 \longrightarrow^i e_2'$}
+\AxiomC{$ i > 0$}
+\BinaryInfC{$ \Let{a}{v^i_1}{e_2} \longrightarrow^i \Let{a}{v^i_1}{e_2'}$}
+\end{prooftree}
+\center{\textsc{(E-Let-2)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
+\UnaryInfC{$\ematch{e}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^i \ematch{{e}'}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} $}
+\end{prooftree}
+\center{\textsc{(E-Match-Scrut)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$ k \leq n $}
+\AxiomC{$\forall j \in [1,k-1]. \ \match{0}{v^0}{p_j}{[\ ]} = fail $}
+\AxiomC{$ \theta = \match{0}{v^0}{p_k}{[\ ]} $} % we should use long arrow for eval
+\AxiomC{$ \theta \neq fail $}
+\QuaternaryInfC{$\ematch{v^0}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^0 \theta \ e_k $} %we assume that p^0_k match the target expression so the result is e^0_k but from p^0_1 to p^0_(k-1) must fail to match. the result applies substitute theta to e^0_k
+\end{prooftree}
+\center{\textsc{(E-Match-Succ)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$\forall j \in [1,n]. \ \match{0}{v^0}{p_j}{[\ ]} = fail $}
+\UnaryInfC{$\ematch{v^0}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^0 e_{n+1} $} %we assume that p^0_k match the target expression so the result is e^0_k but from p^0_1 to p^0_(k-1) must fail to match. the result applies substitute theta to e^0_k
+\end{prooftree}
+\center{\textsc{(E-Match-Fail)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree}
+\AxiomC{$ e_j \longrightarrow^i e_j'$}
+\AxiomC{$ i > 0 $}
+\BinaryInfC{$\ematch{v^i}{(\mid \case{p_1}{v^i_1} \mid ... \mid \case{p_{j-1}}{v^i_{j-1}} \mid \case{p_j}{e_j} \mid ... \mid \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^i $}
+\noLine
+\UnaryInfC{$\ematch{v^i}{(\mid \case{p_1}{v^i_1} \mid ... \mid \case{p_{j-1}}{v^i_{j-1}} \mid \case{p_j}{e_j'} \mid ... \mid \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})}$} %we assume that p^0_k match the target expression so the result is e^0_k but from p^0_1 to p^0_(k-1) must fail to match. the result applies substitute theta to e^0_k
+\end{prooftree}
+\center{\textsc{(E-Match-Plus)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
+\end{minipage}

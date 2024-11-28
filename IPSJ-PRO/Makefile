@@ -18,7 +18,7 @@ backup:
 	/bin/cp $(SOURCE) Makefile $(BACKDIR)
 
 clean:
-	/bin/rm -f *.dvi *.out *.nav *.snm *.vrb *.toc *.aux *.log *.snm 
+	/bin/rm -f *.dvi *.out *.nav *.snm *.vrb *.toc *.aux *.log *.snm *.blg
 
 main.pdf:	$(SOURCE)
 	$(LATEX) main 

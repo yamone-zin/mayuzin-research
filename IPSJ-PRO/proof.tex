@@ -112,12 +112,12 @@
              \newline
             By induction hypothesis, $e_m $is a value or there exists ${e_m}'$ such $e_m \longrightarrow^i {e_m}'$ and $e_j $is a value or there exists ${e_j}'$ such $e_j \longrightarrow^i {e_j}'$ for all  $j \in [1,n+1]$.
             \newline
-            If $ e_m $ is a value, $i = 0$ and $\forall j \in [1,n]. \ \match{e_m}{p_j}{[\ ]} = fail $ then 
+            If $ e_m $ is a value, $i = 0$ and $\forall j \in [1,n]. \ \match{i}{e_m}{p_j}{[\ ]} = fail $ then 
             \newline 
             $\ematch{e_m}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^0 e_{n+1} $ by \textsc{E-Match-Fail}.
             \newline
-            If $ e_m $ is a value,\ $i=0$ and $\exists k \in [1,n]. (\match{e_m}{p_k}{[\ ]} \neq fail \land \forall j \in [1,k-1]. \match{e_m}{p_j}{[\ ]} = fail)$ then \\
-            $\ematch{e_m}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^0 \theta \ e_k $ where $\theta = \match{e_m}{p_k}{[\ ]}$ by \textsc{E-Match-Succ}.
+            If $ e_m $ is a value,\ $i=0$ and $\exists k \in [1,n]. (\match{i}{e_m}{p_k}{[\ ]} \neq fail \land \forall j \in [1,k-1]. \match{i}{e_m}{p_j}{[\ ]} = fail)$ then \\
+            $\ematch{e_m}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^0 \theta \ e_k $ where $\theta = \match{i}{i}{e_m}{p_k}{[\ ]}$ by \textsc{E-Match-Succ}.
             \newline
             If $ e_m $ is a value,\ $i>0$ and $e_j$ is a value for all $j \in [1,n+1]$ then $e$ is a value by the definition of value at $i >0$.
             \newline
@@ -551,13 +551,13 @@
              $\ematch{e_0}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} \longrightarrow^0 \theta e_k$ then we obtain 
             \begin{align}
                 k \leq n \label{t2-9-5}\\ 
-                \forall j \in [1,k-1].\match{e_0}{p_j}{[\ ]}=fail \label{t2-9-6}\\
-                \theta = \match{e_0}{p_k}{[\ ]} \label{t2-9-7}\\
+                \forall j \in [1,k-1].\match{0}{e_0}{p_j}{[\ ]}=fail \label{t2-9-6}\\
+                \theta = \match{0}{e_0}{p_k}{[\ ]} \label{t2-9-7}\\
                 \theta \neq fail \label{t2-9-8}% theta is substitution so we need to use an extended substitution lemma
             \end{align}
             We assume
             \begin{align}
-                \theta = \match{e_0}{p_k}{[\ ]} = [\overline{x_l \mapsto v^0_l}] \label{t2-9-9}
+                \theta = \match{0}{e_0}{p_k}{[\ ]} = [\overline{x_l \mapsto v^0_l}] \label{t2-9-9}
             \end{align}
             By (\ref{t2-9-2}),
             \begin{align}
@@ -600,32 +600,32 @@
 \begin{lem} \label{pattern_matching_0} %6
 If 
 \begin{align}
-    \match{v^0}{p}{[\ ]} = [\overline{x_l \mapsto v^0_l}] \label{l6-0-1}\\
+    \match{0}{v^0}{p}{[\ ]} = [\overline{x_l \mapsto v^0_l}] \label{l6-0-1}\\
     \Gamma \vdash^0 v^0 : t \label{l6-0-2}\\
     \emptyset \vdash^0 p : t \dashv \Gamma_p \label{l6-0-3}
 \end{align}  then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l)$.%Gamma x is about bound pattern vars and their type. And Gamma p is about unbound pattern vars and their type. Pattern may contain lambda. So pattern vars may be bound and a pattern may contain unbound vars. So we need two different environments.
 \begin{proof}
     The proof proceeds by induction on the structure of the pattern $p$.
     \begin{itemize}
-        \item Case $p = x$: By the definition of pattern matching, $\match{v^0}{x}{[\ ]} = [x \mapsto v^0]$.
+        \item Case $p = x$: By the definition of pattern matching, \match{0}{v^0}{x}{[\ ]} = [x \mapsto v^0]$.
         \newline
         By \textsc{T-Pat-Var-0} with (\ref{l6-0-3}), we derive
         \begin{align}
             \Gamma_p = x :^0 t \label{l6-1-1}
         \end{align}
         By (\ref{l6-1-1}) and (\ref{l6-0-2}), they are the conclusions of this case.
-        \item Case $p = n$: By the definition of pattern matching, $\match{v^0}{n}{[\ ]} = []$.
+        \item Case $p = n$: By the definition of pattern matching, $\match{0}{v^0}{n}{[\ ]} = []$.
         \newline
         By \textsc{T-Pat-Int}, we derive
         $ \Gamma_p = \emptyset $. % We don't need to prove the second conclusion because x_l,v^0_l, and tau_l do not exist because the result of the pattern match is empty-set.
-        \item Case $p = \pair{p_1}{p_2}$: By the definition of pattern matching, $\match{v^0}{\pair{p_1}{p_2}}{[\ ]} = \match{v^0_1}{p_1}{[\ ]} \cup \match{v^0_2}{p_2}{[\ ]}$ and $v^0 = \pair{v^0_1}{v^0_2}$.
+        \item Case $p = \pair{p_1}{p_2}$: By the definition of pattern matching, $\match{0}{v^0}{\pair{p_1}{p_2}}{[\ ]} = \match{0}{v^0_1}{p_1}{[\ ]} \cup \match{0}{v^0_2}{p_2}{[\ ]}$ and $v^0 = \pair{v^0_1}{v^0_2}$.
         \newline
         We assume
         \begin{align}
-            \match{v^0_1}{p_1}{[]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l6-3-1}\\
-            \match{v^0_2}{p_2}{[]} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l6-3-2}
+            \match{0}{v^0_1}{p_1}{[]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l6-3-1}\\
+            \match{0}{v^0_2}{p_2}{[]} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l6-3-2}
         \end{align}
-        Then, $\match{v^0}{\pair{p_1}{p_2}}{[]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        Then, $\match{0}{v^0}{\pair{p_1}{p_2}}{[]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
         By \textsc{T-Pat-Pair} with (\ref{l6-0-3}), we derive
         \begin{align}
           t = \pair{t_1}{t_2} \label{l6-3-6}\\
@@ -650,10 +650,10 @@ If
         \newline 
         By (\ref{l6-3-3}), 
         $\Gamma_p = \overline{y_{l_1} : t_{l_1}}, \overline{{y_{l_2}}' : t_{l_2}}'$ and \\ $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1}) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
-         \item Case $p = \bracket{p_1}$: By the definition of pattern matching, $\match{v^0}{\bracket{p_1}}{[]} = \match{v^1_1}{p_1}{[\ ]} $ and $v^0 = \bracket{v^1_1}$.
+         \item Case $p = \bracket{p_1}$: By the definition of pattern matching, $\match{0}{v^0}{\bracket{p_1}}{[]} = \match{1}{v^1_1}{p_1}{[\ ]} $ and $v^0 = \bracket{v^1_1}$.
          We assume
          \begin{align}
-            \match{v^1_1}{p_1}{[\ ]} = [\overline{x_l \mapsto v^0_l}] \label{l6-4-1}
+            \match{1}{v^1_1}{p_1}{[\ ]} = [\overline{x_l \mapsto v^0_l}] \label{l6-4-1}
          \end{align}
          By \textsc{T-Pat-Code} with (\ref{l6-0-3}), we derive
          \begin{align}
@@ -673,29 +673,29 @@ If
     If
     \begin{align}
         i > 0 \label{l7-0-4} \\
-        \match{v^i}{p}{\rho} = [\overline{x_l \mapsto v^0_l}] \label{l7-0-1} \\
+        \match{i}{v^i}{p}{\rho} = [\overline{x_l \mapsto v^0_l}] \label{l7-0-1} \\
         \Gamma,\Gamma_a \vdash^i v^i : t \label{l7-0-2} \\
         \Gamma_a \ \rho \vdash^i p : t \dashv \Gamma_p \label{l7-0-3}
     \end{align} then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l)$. %The result of substitution(the return of pattern matching) only appears in stage 0.
     \begin{proof}
         The proof proceeds by induction on the structure of the pattern $p$.
     \begin{itemize}
-    \item Case $p = x$: By the definition of pattern matching, $\match{v^i}{x}{\rho} = [] $.
+    \item Case $p = x$: By the definition of pattern matching, $\match{i}{v^i}{x}{\rho} = [] $.
        \newline
         By \textsc{T-Pat-Var-Plus} with (\ref{l7-0-3}), we derive
           $ \Gamma_p = \emptyset $.
-    \item Case $p = n$: By the definition of pattern matching, $\match{v^i}{n}{\rho} = [] $.
+    \item Case $p = n$: By the definition of pattern matching, $\match{i}{v^i}{n}{\rho} = [] $.
        \newline
         By \textsc{T-Pat-Int} with (\ref{l7-0-3}), we derive
           $ \Gamma_p = \emptyset $.
-    \item Case $p = \pair{p_1}{p_2}$: By the definition of pattern matching, $\match{v^i}{\pair{p_1}{p_2}}{\rho} = \match{v^i_1}{p_1}{\rho} \cup \match{v^i_2}{p_2}{\rho}$ and $v^i = \pair{v^i_1}{v^i_2}$.
+    \item Case $p = \pair{p_1}{p_2}$: By the definition of pattern matching, $\match{i}{v^i}{\pair{p_1}{p_2}}{\rho} = \match{i}{v^i_1}{p_1}{\rho} \cup \match{i}{v^i_2}{p_2}{\rho}$ and $v^i = \pair{v^i_1}{v^i_2}$.
     \newline
      We assume
         \begin{align}
-            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-3-1} \\
-            \match{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-3-2}
+            \match{i}{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-3-1} \\
+            \match{i}{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-3-2}
         \end{align}
-        Then, $\match{v^i}{\pair{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        Then, $\match{i}{v^i}{\pair{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
         By \textsc{T-Pat-Pair} with (\ref{l7-0-3}), we derive
         \begin{align}
           \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l7-3-3} \\
@@ -720,14 +720,14 @@ If
         \newline 
         By (\ref{l7-3-3}), 
         $\Gamma_p = \overline{y_{l_1} : t_{l_1}}, \overline{{y_{l_2}}' : {t_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1}) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
-        \item Case $p = \app{p_1}{p_2}$: By the definition of pattern matching, $\match{v^i}{\app{p_1}{p_2}}{\rho} = \match{v^i_1}{p_1}{\rho} \cup \match{v^i_2}{p_2}{\rho}$ and $v^i = \app{v^i_1}{v^i_2}$.
+        \item Case $p = \app{p_1}{p_2}$: By the definition of pattern matching, $\match{i}{v^i}{\app{p_1}{p_2}}{\rho} = \match{i}{v^i_1}{p_1}{\rho} \cup \match{i}{v^i_2}{p_2}{\rho}$ and $v^i = \app{v^i_1}{v^i_2}$.
         \newline
         We assume
         \begin{align}
-            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-4-1} \\
-            \match{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-4-2}
+            \match{i}{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-4-1} \\
+            \match{i}{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-4-2}
         \end{align}
-        Then, $\match{v^i}{\app{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        Then, $\match{i}{v^i}{\app{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
         By \textsc{T-Pat-App} with (\ref{l7-0-3}), we derive
         \begin{align}
           \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l7-4-3} \\
@@ -751,14 +751,14 @@ If
         \newline 
          By (\ref{l7-4-3}), 
         $\Gamma_p = \overline{y_{l_1} : t_{l_1}}, \overline{{y_{l_2}}' : {t_{l_2}}'}$ and $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1}) \land \forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
-        \item Case $p = \add{p_1}{p_2}$: By the definition of pattern matching, $\match{v^i}{\add{p_1}{p_2}}{\rho} = \match{v^i_1}{p_1}{\rho} \cup \match{v^i_2}{p_2}{\rho}$ and $v^i = \add{v^i_1}{v^i_2}$.
+        \item Case $p = \add{p_1}{p_2}$: By the definition of pattern matching, $\match{i}{v^i}{\add{p_1}{p_2}}{\rho} = \match{i}{v^i_1}{p_1}{\rho} \cup \match{i}{v^i_2}{p_2}{\rho}$ and $v^i = \add{v^i_1}{v^i_2}$.
         \newline
         We assume
         \begin{align}
-            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-10-1} \\
-            \match{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-10-2}
+            \match{i}{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-10-1} \\
+            \match{i}{v^i_2}{p_2}{\rho} = [\overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}] \label{l7-10-2}
         \end{align}
-        Then, $\match{v^i}{\add{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
+        Then, $\match{i}{v^i}{\add{p_1}{p_2}}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}, \overline{{y_{l_2}}' \mapsto {w^0_{l_2}}'}]$. \\
         By \textsc{T-Pat-Add} with (\ref{l7-0-3}), we derive
         \begin{align}
           \Gamma_p = \Gamma_{p1}, \Gamma_{p2} \label{l7-10-3} \\
@@ -785,13 +785,13 @@ If
         \\
         \item Case $p = \mul{p_1}{p_2}$: This case follows exactly the same reasoning as Case $p = \add{p_1}{p_2}$, with multiplication in place of addition. The proof structure and arguments are identical, so we omit the details.
         
-        \item Case $p = \fix{p_1}$: By the definition of pattern matching, $\match{v^i}{\fix{p_1}}{\rho } = \match{v^i_1}{p_1}{\rho}$ and $v^i = \fix{v^i_1}$.
+        \item Case $p = \fix{p_1}$: By the definition of pattern matching, $\match{i}{v^i}{\fix{p_1}}{\rho } = \match{i}{v^i_1}{p_1}{\rho}$ and $v^i = \fix{v^i_1}$.
         \newline
         We assume
         \begin{align}
-            \match{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-12-1}
+            \match{i}{v^i_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-12-1}
         \end{align}
-        Then, $\match{v^i}{\fix{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
+        Then, $\match{i}{v^i}{\fix{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
         \newline
         By \textsc{T-Pat-Fix} with (\ref{l7-0-3}),  we derive 
         \begin{align}
@@ -805,13 +805,13 @@ If
            $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
         
-        \item Case $p = \fun{x}{p_1}$: By the definition of pattern matching, $\match{v^i}{\fun{x}{p_1}}{\rho } = \match{v^i_1}{p_1}{\rho \cup [(a/x)]}$ and $v^i = \fun{a}{v^i_1}$.
+        \item Case $p = \fun{x}{p_1}$: By the definition of pattern matching, $\match{i}{v^i}{\fun{x}{p_1}}{\rho } = \match{i}{v^i_1}{p_1}{\rho \cup [(a/x)]}$ and $v^i = \fun{a}{v^i_1}$.
         \newline 
         We assume 
         \begin{align}
-            \match{v^i_1}{p_1}{\rho \cup [(a/x)]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-5-1}
+            \match{i}{v^i_1}{p_1}{\rho \cup [(a/x)]} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-5-1}
         \end{align}
-        Then, $\match{v^i}{\fun{x}{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
+        Then, $\match{i}{v^i}{\fun{x}{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
         \newline
          By \textsc{T-Pat-Fun} with (\ref{l7-0-3}),  we derive 
          \begin{align}
@@ -829,12 +829,12 @@ If
          By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-5-1}), (\ref{l7-5-5}) and (\ref{l7-5-4}) then we obtain
           $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$. %within the conclusion part of this case the env gamma needs to extend with a but in the conclusion part of this lemma doesn't contain extended env so to remove this extended env we need to show that variable a is not included in w^0_l
-         \item Case $p = \bracket{p_1}$: By the definition of pattern matching, $\match{v^i}{\bracket{p_1}}{\rho } = \match{v^{i+1}_1}{p_1}{\rho}$ and $v^i =\bracket{v^{i+1}_1}$
+         \item Case $p = \bracket{p_1}$: By the definition of pattern matching, $\match{i}{v^i}{\bracket{p_1}}{\rho } = \match{i}{v^{i+1}_1}{p_1}{\rho}$ and $v^i =\bracket{v^{i+1}_1}$
          We assume 
         \begin{align}
-            \match{v^{i+1}_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-7-1}
+            \match{i}{v^{i+1}_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-7-1}
         \end{align}
-        Then, $\match{v^i}{\bracket{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
+        Then, $\match{i}{v^i}{\bracket{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
         By \textsc{T-Pat-Code} with (\ref{l7-0-3}),  we derive 
         \begin{align}
             t = \bracket{t_1} \label{l7-7-2} \\
@@ -850,12 +850,12 @@ If
         \end{align}
         By induction hypothesis with (\ref{l7-7-5}), (\ref{l7-7-1}), (\ref{l7-7-4}) and (\ref{l7-7-3}) then we obtain  $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
-        \item Case $p = \escape{p_1}$: By the definition of pattern matching, $\match{v^i}{\escape{p_1}}{\rho } = \match{v^{i-1}_1}{p_1}{\rho}$, $v^i =\escape{v^{i-1}_1}$ and $i \geq 2$.
+        \item Case $p = \escape{p_1}$: By the definition of pattern matching, $\match{i}{v^i}{\escape{p_1}}{\rho } = \match{i}{v^{i-1}_1}{p_1}{\rho}$, $v^i =\escape{v^{i-1}_1}$ and $i \geq 2$.
          We assume 
         \begin{align}
-            \match{v^{i-1}_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-8-1}
+            \match{i}{v^{i-1}_1}{p_1}{\rho} = [\overline{y_{l_1} \mapsto w^0_{l_1}}] \label{l7-8-1}
         \end{align}
-        Then, $\match{v^i}{\escape{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
+        Then, $\match{i}{v^i}{\escape{p_1}}{\rho } = [\overline{y_{l_1} \mapsto w^0_{l_1}}]$.
         By \textsc{T-Pat-Splice} with (\ref{l7-0-3}),  we derive 
         \begin{align}
             \Gamma_a \rho \vdash^{i-1} p_1 : \bracket{t} \dashv \Gamma_p \label{l7-8-2}
@@ -870,7 +870,7 @@ If
         \end{align}
         By induction hypothesis with (\ref{l7-8-4}), (\ref{l7-8-1}), (\ref{l7-8-3}) and (\ref{l7-8-2}) then we obtain  $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
-         \item Case $p = \hop{f}(x_1,\cdots,x_n)$: By the definition of pattern matching, $\match{v^1}{\hop{f}(x_1,\cdots,x_n)}{\rho} = \subst{f}{\fun{x_1}{\cdots\fun{x_n}
+         \item Case $p = \hop{f}(x_1,\cdots,x_n)$: By the definition of pattern matching, $\match{i}{v^1}{\hop{f}(x_1,\cdots,x_n)}{\rho} = \subst{f}{\fun{x_1}{\cdots\fun{x_n}
       {\bracket{\renamelift{\rho}{v^1}}}}}$.
       \newline
       By \textsc{T-Pat-Hop} with (\ref{l7-0-3}), we derive 

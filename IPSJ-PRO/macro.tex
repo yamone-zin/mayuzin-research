@@ -15,6 +15,7 @@
 \newcommand{\defeq}{\coloneqq}
 \newcommand{\unify}[2]{unify  ({#1},{#2})}
 \newcommand{\inst}[1]{inst ({#1})}
+\newcommand{\instOf}[2]{{#1} \le {#2}}
 \newcommand{\Int}{\texttt{int}}
 \newcommand{\case}[2]{{#1} \to {#2}}
 \newcommand{\fun}[2]{\lambda {#1}.{#2}}
@@ -23,13 +24,16 @@
 \newcommand{\fix}[1]{fix \ {#1}}
 \newcommand{\mul}[2]{{#1}*{#2}}
 \newcommand{\pair}[2]{({#1},{#2})}
+\newcommand{\pairT}[2]{#1*#2}
 \newcommand{\ematch}[2]{match \ {#1} \ with \ {#2}}
 \newcommand{\bracket}[1]{\langle {#1} \rangle}
-\newcommand{\escape}[1]{\sim {#1}}
+\newcommand{\codeT}[2]{\langle {#1} \rangle^{#2}}
+\newcommand{\escape}[1]{\,\sim {#1}}
 \newcommand{\hop}[1]{\${#1}}
-\newcommand{\Let}[3]{let \ {#1} \ = \ {#2} \ in \ {#3}}%1st is variable, 2nd is the result which is bound by 1st var, 3rd is result of the whole expression.
-
-\newcommand{\match}[3]{{\cal M}(#1,#2,#3)}
+\newcommand{\Let}[3]{let \ {#1} = {#2} \ in \ {#3}}%1st is variable, 2nd is the result which is bound by 1st var, 3rd is result of the whole expression.
+\newcommand{\run}[1]{run\ {#1}}
+\newcommand{\match}[4]{{\cal M}^{#1}_{#4}(#2,#3)}
+\newcommand{\typeof}[1]{{\texttt{type}}(#1)}
 
 \newcommand{\subst}[2]{[{#1}\mapsto{#2}]}
 \newcommand{\subapp}[2]{{#2}~{#1}}
@@ -39,4 +43,6 @@
 
 \newcommand{\FV}[1]{\mathrm{FV}{#1}}
 \newcommand{\Range}[1]{\mathrm{Rng}(#1)}
+\newcommand{\FC}[1]{\mathrm{FC}(#1)}
+\newcommand{\free}[1]{\mathrm{free}(#1)}
 
