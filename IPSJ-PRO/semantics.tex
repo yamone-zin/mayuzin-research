@@ -69,64 +69,6 @@
 \center{\textsc{(E-Pair-2)}} %after using e-pair-1 the first expression must be value to use e-p-2    textsc is a small capital 
 \end{minipage}
 \newline\newline\newline
-\begin{minipage}{0.33\textwidth}
-\begin{prooftree}
-\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
-\UnaryInfC{$\add{e_1}{e_2} \longrightarrow^i \add{{e_1}'}{e_2}$}
-\end{prooftree}
-\center{\textsc{(E-Add-1)}} %textsc is a small capital 
-\end{minipage}
-\begin{minipage}{0.33\textwidth}
-\begin{prooftree}
-\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
-\UnaryInfC{$\add{v^i_1}{e_2} \longrightarrow^i \add{v^i_1}{{e_2}'} $}
-\end{prooftree}
-\center{\textsc{(E-Add-2)}}  
-\end{minipage}
-\begin{minipage}{0.33\textwidth}
-\begin{prooftree}
-\AxiomC{$n$ is sum of $n_1$ and $n_2$}
-\UnaryInfC{$\add{n_1}{n_2} \longrightarrow^0 n $}
-\end{prooftree}
-\center{\textsc{(E-Add-Sum)}}  
-\end{minipage}
-\newline \newline \newline 
-\begin{minipage}{0.33\textwidth}
-\begin{prooftree}
-\AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval
-\UnaryInfC{$\mul{e_1}{e_2} \longrightarrow^i \mul{{e_1}'}{e_2}$}
-\end{prooftree}
-\center{\textsc{(E-Mul-1)}} %textsc is a small capital 
-\end{minipage}
-\begin{minipage}{0.33\textwidth}
-\begin{prooftree}
-\AxiomC{$ e_2 \longrightarrow^i {e_2}' $} % we should use long arrow for eval
-\UnaryInfC{$\mul{v^i_1}{e_2} \longrightarrow^i \mul{v^i_1}{{e_2}'} $}
-\end{prooftree}
-\center{\textsc{(E-Mul-2)}}  
-\end{minipage}
-\begin{minipage}{0.33\textwidth}
-\begin{prooftree}
-\AxiomC{$n$ is product of $n_1$ and $n_2$}
-\UnaryInfC{$\mul{n_1}{n_2} \longrightarrow^0 n $}
-\end{prooftree}
-\center{\textsc{(E-Mul-Prod)}}  
-\end{minipage}
-\newline \newline \newline 
-\begin{minipage}{0.5\textwidth}
-\begin{prooftree}
-\AxiomC{$ e \longrightarrow^i {e}' $} % we should use long arrow for eval
-\UnaryInfC{$\fix{e} \longrightarrow^i  \ \fix{{e}'} $}
-\end{prooftree}
-\center{\textsc{(E-Fix)}} %textsc is a small capital 
-\end{minipage}
-\begin{minipage}{0.5\textwidth}
-\begin{prooftree}
-\AxiomC{$ \fix{\fun{a}{e}} \longrightarrow^0 [ a \mapsto \fix{\fun{a}{e}}] \ {e} $} % we should use long arrow for eval
-\end{prooftree}
-\center{\textsc{(E-fix-Red)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
-\end{minipage}
-\newline\newline\newline
 \begin{minipage}{0.5\textwidth}
 \begin{prooftree}
 \AxiomC{$ e_1 \longrightarrow^i {e_1}' $} % we should use long arrow for eval

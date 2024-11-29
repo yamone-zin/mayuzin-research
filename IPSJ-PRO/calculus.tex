@@ -6,10 +6,11 @@ calculus for run-time code generation
 and code analysis.
 
 expressions ($e$),
-level-0 values ($v^0$),
-level-1 values ($v^1$),
-monotypes ($t$),
+level-i values ($v^i$),
+monotypes ($t$), and
 polytypes ($\tau$).
+
+$v$ denotes $v^0$ or $v^1$.
 
 \begin{align*}
 a & \in Var \\
@@ -17,17 +18,28 @@ c & \in Const \\
 e & ::= a \mid c \mid \fun{a}{e} \mid \app{e}{e} \mid
 \pair{e}{e} \\
 & \mid
-\ematch{e}{\mid \case{p}{e} \mid ... \mid  \case{p}{e} \mid \case{\_}{e} } \\
+\ematch{e}{(\case{p}{e} \mid \cdots \mid \case{p}{e} \mid \case{\_}{e})} \\
 & 
 \mid \bracket{e} \mid \escape{e} \mid \run{e} \mid \Let{a}{e}{e}\\
 %
 v^0 & ::= c \mid \fun{a}{e} \mid \pair{v^0}{v^0} \mid \bracket{v^1}\\
-v^1 & ::= a \mid c \mid \fun{a}{v^1} \mid \app{v^1}{v^1} \mid \pair{v^1}{v^1} \mid \ematch{v^1}{(\mid \case{p}{v^1} \mid ... \mid  \case{p}{v^1} \mid \case{\_}{v^1})}\mid \Let{a}{v^1}{v^1} \\
+v^1 & ::= a \mid c \mid \fun{a}{v^1}
+  \mid \app{v^1}{v^1} \mid \pair{v^1}{v^1}
+  \mid \Let{a}{v^1}{v^1} \\
+& \phantom{::=}
+  \mid \ematch{v^1}{(\case{p}{v^1} \mid \cdots
+    \mid \case{p}{v^1} \mid \case{\_}{v^1})}
+  \\
 %
 x & \in PatVar \\
-p & ::= x \mid c \mid \fun{x}{p} \mid \app{p}{p} \mid \pair{p}{p} \mid \bracket{p} \mid \escape{p} \mid \hop{f}(x,\cdots,x)\\
+p & ::= x \mid c \mid \fun{x}{p} \mid \app{p}{p}
+    \mid \pair{p}{p} \mid \Let{a}{v}{v}
+    \mid \bracket{p}
+    \mid \escape{p} \mid \hop{f}(x,\cdots,x)\\
 \end{align*}
-where $a$ is a value variable, $x$ is a pattern variable and $f$ is a higher-order pattern variable.
+where $a$ is an ordinary variable,
+$x$ is a pattern variable and
+$f$ is a higher-order pattern variable.
 
 We sometimes write $\$ f$ for $\hop{f}()$
 (a higher-order pattern with no arguments).
