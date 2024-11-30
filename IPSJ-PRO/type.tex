@@ -98,7 +98,7 @@ t &::= \Int \mid  t \to t  \mid \pairT{t}{t} \mid \bracket{t} \mid \alpha\\ %alp
 \begin{minipage}{0.3\textwidth}
 \center{\textsc{(T-Run)}} % 
 \begin{prooftree}
-\AxiomC{$\Gamma \ \vdash ^present  e : \codeT{t}{\gamma}$} % \
+\AxiomC{$\Gamma \ \vdash ^{\present}  e : \codeT{t}{\gamma}$} % \
 \AxiomC{$\gamma \not\in \FC{\Gamma,t}$}
 \BinaryInfC{$ \Gamma \vdash ^\present \run{e} : t$} %conclusion which need one assumption
 \end{prooftree}
@@ -108,10 +108,10 @@ t &::= \Int \mid  t \to t  \mid \pairT{t}{t} \mid \bracket{t} \mid \alpha\\ %alp
 \begin{minipage}{0.7\textwidth}
 \center{\textsc{(T-Match)}}
 \begin{prooftree} % 
-\AxiomC{$ \Gamma \vdash ^S  e : t_1 $} % while we don't need assumption
-\AxiomC{$\forall j \in [1, n] \  (\emptyset \vdash ^S p_j: t_1 \dashv \Gamma_{j} \ \land \  \Gamma,\Gamma_{j} \vdash ^S  e_j : t_2 \ ) $}
-\AxiomC{$ \Gamma \vdash ^S  e_{n+1} : t_2 $}
-\TrinaryInfC{$ \Gamma \vdash ^S \ematch{e}{\mid \case{p_1}{e_1} \mid \cdots \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}}} : t_2 $} %conclusion which need two assumption
+\AxiomC{$ \Gamma \vdash ^\present  e : t_1 $} % while we don't need assumption
+\AxiomC{$\forall j \in [1, n] \  (\emptyset \vdash ^\present p_j: t_1 \dashv \Gamma_{j} \ \land \  \Gamma,\Gamma_{j} \vdash ^\present  e_j : t_2 \ ) $}
+\AxiomC{$ \Gamma \vdash ^\present  e_{n+1} : t_2 $}
+\TrinaryInfC{$ \Gamma \vdash ^\present \ematch{e}{\mid \case{p_1}{e_1} \mid \cdots \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}}} : t_2 $} %conclusion which need two assumption
 \end{prooftree}
 \end{minipage}
 \\[10pt]

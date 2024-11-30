@@ -35,7 +35,9 @@ x & \in PatVar \\
 p & ::= x \mid c \mid \fun{x}{p} \mid \app{p}{p}
     \mid \pair{p}{p} \mid \Let{a}{v}{v}
     \mid \bracket{p}
-    \mid \escape{p} \mid \hop{f}(x,\cdots,x)\\
+    \mid \escape{p} \\
+  & \phantom{::=}
+    \mid \hop{f}(x,\cdots,x)
 \end{align*}
 where $a$ is an ordinary variable,
 $x$ is a pattern variable and
@@ -171,9 +173,11 @@ a    & ~~\mathrm{otherwise} \\
 \escape{(\renamelift{\rho}{v^{i-1}_1})}
 \\
 \renamelift{\rho}{(\Let{a}{v^i_1}{v^i_2})} & \defeq 
-\Let{a}{(\renamelift{\rho}{v^i_1})}{(\renamelift{\rho}{v^i_2})}~~\mathrm{if}~\rename{a}{x} \not\in \rho
-\\
-\renamelift{\rho}{\ematch{v^i_0}{\vec{\mid \case{p_k}{v^i_k}}}} & \defeq 
-           {\ematch{\renamelift{\rho}{v^i_0}}{\vec{\mid \case{p_k}{\renamelift{\rho}{v^i_k}}}}}
+\Let{a}{(\renamelift{\rho}{v^i_1})}{} \\
+& \phantom{\defeq}~~
+    {(\renamelift{\rho}{v^i_2})}~~\mathrm{if}~\rename{a}{x} \not\in \rho
+%\\
+%\renamelift{\rho}{\ematch{v^i_0}{\vec{\mid \case{p_k}{v^i_k}}}} & \defeq 
+%           {\ematch{\renamelift{\rho}{v^i_0}}{\vec{\mid \case{p_k}{\renamelift{\rho}{v^i_k}}}}}
 \end{align*}
 
