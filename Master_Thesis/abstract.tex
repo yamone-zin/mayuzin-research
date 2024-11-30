@@ -1,0 +1,40 @@
+% Lines headed by "%" are comments for explanation, which are deletable.
+
+% Title
+\title{MAYUZIN: Runtime Generative and Analytical Metaprogramming}
+
+%%% Authors and affiliations 
+\author{Ya Mone Zin}{UTMP}[yamone@logic.cs.tsukuba.ac.jp]
+\author{Yukiyoshi Kameyama}{UTCS}[kameyama@acm.org]
+% Author names are followed by affiliation labels to be defined later.
+% Affiliation labels are listed by separating with "," for authors with multiple affiliations.
+
+% Definitions of affiliation labels
+% Address must contain city, prefecture, zip code, and country, as follows.
+\affiliate{UTMP}{Master's Program in Computer Science, University of Tsukuba, Tsukuba 305--8573, Japan}
+\affiliate{UTCS}{Department of Computer Science, University of Tsukuba, Tsukuba 305--8573, Japan}
+
+% Abstract (about 200 words)
+\begin{abstract}
+This presentation introduces Mayuzin, a new multi-stage programming (MSP) language
+designed to integrate both generative and analytical capabilities for run-time metaprogramming
+while preserving type safety. While code generation and code analysis play complementary roles in
+metaprogramming practice,
+theoretical foundation for code analysis has been largely ignored in the literature,
+with a notable exception by Stucky et al., who studied code analysis in compile-time metaprogramming.
+In this study, we fill this gap and propose a new metaprogramming language,
+which supports run-time metaprogramming and code analysis. 
+
+The key design features of Mayuzin include: (1) a runtime analysis framework that leverages pattern
+matching to enable dynamic code inspection and transformation, (2) integration of let
+polymorphism within Mayuzin's multi-stage setting using the Hindley-Milner type system as a foundation,
+and (3) support for manipulation of open codes, which is crucial for generating efficient code.
+Our design extends traditional MSP by providing robust facilities for runtime code analysis
+while aiming to maintain type guarantees across all stages.
+%
+We will illustrate Mayuzin's capabilities through examples of runtime code optimization in
+domain-specific applications, such as eliminating redundant computations in generated numerical
+code. These examples demonstrate how Mayuzin's unified approach to metaprogramming facilitates
+efficient domain-specific optimizations, with rigorous proof of type safety ensuring
+safe runtime code transformations.
+\end{abstract}
