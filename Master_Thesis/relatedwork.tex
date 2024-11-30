@@ -1,0 +1,22 @@
+\chapter{Related Wok}\label{chap:relatedwork}
+\section{Related Work}
+
+Multi-stage programming (MSP) has been an active area of research for several decades, with numerous approaches aiming to provide expressive power for runtime code generation while maintaining type safety. The foundational work in this field has been largely inspired by the concept of \emph{partial evaluation} \cite{jones1993partial}, where computations are divided into multiple stages, allowing for optimization by precomputing portions of a program at compile-time.
+
+\subsection{MetaML and MetaOCaml}
+MetaML and its successor MetaOCaml are among the most well-known MSP systems, focusing heavily on code generation capabilities \cite{taha2000metaml}. These systems introduced key abstractions such as quotation, anti-quotation, and the run primitive, which allow programmers to write programs that generate other programs while ensuring that the generated code is well-typed. MetaOCaml, in particular, advanced the notion of cross-stage persistence and staged execution, which allows for code to be generated and executed at different times while maintaining static guarantees. However, both MetaML and MetaOCaml primarily emphasize \emph{generative} aspects of MSP and lack direct support for \emph{analytical} capabilities, which limits their utility for code transformation and inspection.
+
+\subsection{BER MetaOCaml}
+BER MetaOCaml \cite{kiselyov2014ber} extended the original MetaOCaml by providing a more user-friendly environment for multi-stage programming. BER MetaOCaml focuses on practical usability improvements and continues to leverage the same core abstractions for code generation. Despite these enhancements, the language still lacks the built-in capacity for runtime code analysis, which hinders its ability to inspect and modify code dynamically.
+
+\subsection{Integrating Code Analysis}
+Recent research has highlighted the need to integrate both \emph{code generation} and \emph{code analysis} to fully leverage the benefits of MSP. Stucki et al. \cite{stucki2018generative} proposed a calculus that combines generative and analytical macros, providing a foundation for merging these complementary capabilities. Their work demonstrated how combining compile-time analysis with code generation could improve code safety and expressiveness. However, their focus remained primarily on compile-time metaprogramming, leaving open the challenge of achieving similar integration in a runtime context.
+
+\subsection{Environment Classifiers and Type Safety}
+The use of \emph{environment classifiers} was first proposed by Taha and Nielsen \cite{taha2003environment} as a method to ensure type safety across multiple stages of code generation. Environment classifiers provide a mechanism to explicitly manage the scope of variables, thereby preventing scope extrusion and ensuring that generated code adheres to the intended type constraints. This approach inspired our use of environment classifiers in MAYUZIN, where they are employed to enable both code generation and analysis while maintaining static guarantees.
+
+\subsection{Hindley-Milner Type System}
+The Hindley-Milner type system \cite{hindley1969principal, milner1978theory} has long been a cornerstone of type safety in functional programming languages. It has been effectively used in staged programming languages to provide \emph{let-polymorphism} and ensure that type inference remains efficient across multiple stages of computation. MAYUZIN builds on this foundation by integrating let-polymorphism into its multi-stage setting, ensuring that generative and analytical capabilities can coexist without compromising type safety.
+
+\subsection{Summary}
+In summary, while existing MSP systems like MetaML, BER MetaOCaml, and the work by Stucki et al. have made significant strides in enabling code generation and analysis, they either focus primarily on compile-time transformations or lack robust runtime analysis capabilities. MAYUZIN addresses these limitations by providing a unified framework that supports both generative and analytical metaprogramming in a runtime context, while ensuring rigorous type safety through the use of environment classifiers and the Hindley-Milner type system.
