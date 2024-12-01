@@ -4,12 +4,12 @@
 
 \begin{lem} \label{canonical_forms} \ %1
     \begin{itemize}
-        \item If $\Gamma \vdash^0 v^0 : int$, then $v^0 = n$.
-        \item If $\Gamma \vdash^0 v^0 : t_1 \to t_2$, then $v^0 = \fun{a}{e}$.
-        \item If $\Gamma \vdash^0 v^0 : (t_1,t_2)$, then $v^0 = \pair{v^0_1}{v^0_2}$.
-        \item If $\Gamma \vdash^0 v^0 : \bracket{t}$, then $v^0 = \bracket{v^1}$.
+        \item If $\Gamma \vdash^\present v^0 : t_1 \to t_2$, then $v^0 = \fun{a}{e}$.
+        \item If $\Gamma \vdash^\present v^0 : (t_1,t_2)$, then $v^0 = \pair{v^0_1}{v^0_2}$.
+        \item If $\Gamma \vdash^\present v^0 : \codeT{t}{\gamma}$, then $v^0 = \bracket{v^1}$.
     \end{itemize}
 \end{lem}
+
 \begin{eqnarray*}
     \Gamma^{\geq 1} ::= \emptyset \mid \Gamma^{\geq 1}, a :^i \tau \ \texttt{for} \ i \geq 1 
 \end{eqnarray*}
@@ -20,43 +20,34 @@
 \begin{thm}[Progress for Terms] \label{progress} %thm1
     If \ $ \emptyset \vdash^i e : t $, then $ e $  is a value or there exists $ {e}' $ such $ e \longrightarrow {e}' $.
 \end{thm}
-\begin{lem} \label{substitution} %4
-    If 
-    \begin{align}
-        \Gamma \vdash^j e_1 : t_1 \label{l4-1-1}\\
-        \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i e_2 : t_2 \label{l4-1-2} \\
-        \hat{\alpha} = free(t_1) - free(\Gamma) \label{l4-1-3} 
-    \end{align} then $ \Gamma,\Gamma_1 \vdash^i [ a \mapsto  e_1] e_2 : t_2$.
-\end{lem}
-\begin{lem}[Extended Substitution] \label{extended_substitution} % We need to extend the current one for multiple variables not only a.
-    If  $\forall l.(\Gamma \vdash^j e_l : t_l \ \land \hat{\alpha_l} = free(t_l) - free(\Gamma))$ and $\Gamma,\Gamma_1, \overline{a_l :^j \forall\hat{\alpha_l}.t_l} \vdash^i e : t$ then $ \Gamma,\Gamma_1 \vdash^i [ \overline{a_l \mapsto  e_l}] e : t$.%\overline{x_l :^j \tau_l} means x_1 :^j \tau_1, x_2 :^j \tau_2, and so on
-\end{lem}
-\begin{thm}[Preservation for Terms] \label{preservation}
-    if $\Gamma \vdash^i e : t$ and $e \longrightarrow^i e'$, then $\Gamma \vdash^i e' : t$.
-\end{thm}
-\begin{lem} \label{pattern_matching_0} %6
-If 
-\begin{align}
-    \match{v^0}{p}{[\ ]} = [\overline{x_l \mapsto v^0_l}] \label{l6-0-1}\\
-    \Gamma \vdash^0 v^0 : t \label{l6-0-2}\\
-    \emptyset \vdash^0 p : t \dashv \Gamma_p \label{l6-0-3}
-\end{align}  then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l)$.%Gamma x is about bound pattern vars and their type. And Gamma p is about unbound pattern vars and their type. Pattern may contain lambda. So pattern vars may be bound and a pattern may contain unbound vars. So we need two different environments.
-\end{lem}
-\begin{lem} \label{pattern_matching}
-    If
-    \begin{align}
-        i > 0 \label{l7-0-4} \\
-        \match{v^i}{p}{\rho} = [\overline{x_l \mapsto v^0_l}] \label{l7-0-1} \\
-        \Gamma,\Gamma_a \vdash^i v^i : t \label{l7-0-2} \\
-        \Gamma_a \ \rho \vdash^i p : t \dashv \Gamma_p \label{l7-0-3}
-    \end{align} then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l)$. %The result of substitution(the return of pattern matching) only appears in stage 0.
+
+\begin{lem} \label{lem:substitution} %4
+    Let $\hat{\alpha} \subset \free{t_1} - \free{\Gamma}$. If
+    \begin{align*}
+      & \Gamma \vdash^\present v : t_1 \\
+      & \Gamma, (a :\forall\hat{\alpha}.t_1)^\present \vdash^\present e : t_2\\
+    \end{align*} are derivable, then $ \Gamma \vdash^\present [ a \mapsto v] e : t_2$ is derivable.
 \end{lem}
 
-\begin{lem} \label{replacement}
-If 
-\begin{align}
-    i > 0 \label{l8-0-3} \\
-    \Gamma,\overline{a_l :^1 t_l} \vdash^i v^i : t \label{l8-0-1} \\
-    \rho = [\overline{(a_l/x_l)}] \label{l8-0-2}
-\end{align} then $\Gamma,\overline{x_l :^0 \bracket{t_l}} \vdash^i v^i \downarrow \rho : t$.
+\begin{lem} \label{lem:run} %4
+    If $\Gamma \vdash^\gamma v : t$ is derivable and $\gamma \not\in \FC(\Gamma,t)$, then
+    $\Gamma[\gamma \mapsto \present] \vdash^\present v : t$ is derivable.
 \end{lem}
+
+\begin{lem} \label{lem:matcing} %4
+    Suppose $\rho=(a_1/x_1,\cdots,a_k/x_k)$, and
+   let $\Gamma_x = (x_1:t_1)^\gamma,\cdots,(x_k:t_k)^\gamma$ and
+       $\Gamma_a = (a_1:t_1)^\gamma,\cdots,(a_k:t_k)^\gamma$.
+   Also let $\theta = \match{|S|}{v}{p}{\rho}$.
+    If
+    \begin{align*}
+      & \Gamma_1,\Gamma_x \vdash^S v : t_1 \\
+      & \Gamma_1,\Gamma_a \vdash^S p : t_1 \dashv \Gamma_2 \\
+      & \Gamma_1,\Gamma_2 \vdash^\present e : t_2 \\
+    \end{align*} are derivable, then $ \Gamma_1 \vdash^\present \theta : t_2$ is derivable.
+\end{lem}
+
+\begin{thm}[Preservation for Terms] \label{preservation}
+    if $\Gamma \vdash^S e : t$ and $e \longrightarrow^{|S|} e'$, then $\Gamma \vdash^S e' : t$.
+\end{thm}
+

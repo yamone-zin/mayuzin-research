@@ -90,8 +90,8 @@ t &::= \Int \mid  t \to t  \mid \pairT{t}{t} \mid \bracket{t} \mid \alpha\\ %alp
 \begin{minipage}{0.2\textwidth}
 \center{\textsc{(T-Splice)}}
 \begin{prooftree} % 
-\AxiomC{$ \Gamma \vdash ^\empty  e : \codeT{t}{\gamma} $} % while we don't need assumption
-\UnaryInfC{$ \Gamma \vdash ^{\gamma} \ \escape{e} : t $} %conclusion which need two assumption
+\AxiomC{$ \Gamma \vdash^{\present}  e : \codeT{t}{\gamma} $} 
+\UnaryInfC{$ \Gamma \vdash ^{\gamma} \ \escape{e} : t $} 
 \end{prooftree}
 \end{minipage}
 %
@@ -109,7 +109,7 @@ t &::= \Int \mid  t \to t  \mid \pairT{t}{t} \mid \bracket{t} \mid \alpha\\ %alp
 \center{\textsc{(T-Match)}}
 \begin{prooftree} % 
 \AxiomC{$ \Gamma \vdash ^\present  e : t_1 $} % while we don't need assumption
-\AxiomC{$\forall j \in [1, n] \  (\emptyset \vdash ^\present p_j: t_1 \dashv \Gamma_{j} \ \land \  \Gamma,\Gamma_{j} \vdash ^\present  e_j : t_2 \ ) $}
+\AxiomC{$\forall j \in [1, n] \  (\Gamma \vdash ^\present p_j: t_1 \dashv \Gamma_{j} \ \land \  \Gamma,\Gamma_{j} \vdash ^\present  e_j : t_2 \ ) $}
 \AxiomC{$ \Gamma \vdash ^\present  e_{n+1} : t_2 $}
 \TrinaryInfC{$ \Gamma \vdash ^\present \ematch{e}{\mid \case{p_1}{e_1} \mid \cdots \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}}} : t_2 $} %conclusion which need two assumption
 \end{prooftree}
@@ -123,7 +123,7 @@ t &::= \Int \mid  t \to t  \mid \pairT{t}{t} \mid \bracket{t} \mid \alpha\\ %alp
 \center{\textsc{(T-Pat-Var-0)}}
 \begin{prooftree} % 
 \AxiomC{\phantom{$\Gamma \vdash ^\present$}}
-\UnaryInfC{$ \Gamma \vdash ^\present x : t \dashv x :^\present t $}
+\UnaryInfC{$ \Gamma \vdash ^\present x : t \dashv (x : t)^\present $}
 %we need to output an environment whose type is specified. so we need to specify polytype tau and its \forall\hat{\alpha}. t. the output doesn't contain gamma and all free var must be bound in hat alpha so def of ^a is only free(t)in assumption.
 \end{prooftree}
 \end{minipage}
@@ -194,7 +194,8 @@ t &::= \Int \mid  t \to t  \mid \pairT{t}{t} \mid \bracket{t} \mid \alpha\\ %alp
 \center{\textsc{(T-Pat-Hop)}} % 
 \begin{prooftree}
 \AxiomC{$ \forall j \in [1,n] \ ( x_j : t_j)^\gamma \in \Gamma $}
-\UnaryInfC{$ \Gamma \vdash ^\gamma \hop{f(x_1,\cdots,x_n)} : t \dashv f:\codeT{t_1}{\gamma} \to ... \to \codeT{t_n}{\gamma} \to \codeT{t}{\gamma} $} %conclusion which need one assumption
+\UnaryInfC{$ \Gamma \vdash ^\gamma \hop{f(x_1,\cdots,x_n)} : t \dashv
+  (f:\codeT{t_1}{\gamma} \to ... \to \codeT{t_n}{\gamma} \to \codeT{t}{\gamma})^\present $} 
 \end{prooftree}
 \end{minipage}
 \\[10pt]

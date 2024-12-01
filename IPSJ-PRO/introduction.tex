@@ -1,30 +1,99 @@
 % introduction.tex
 \section{Introduction}\label{sec:introduction}
 
-Multi-stage programming (MSP) has emerged as a powerful paradigm for program generation and manipulation, enabling programmers to write code that generates, analyzes, and executes code at different stages \cite{taha2000metaml, calcagno2003ml}. Originating from partial evaluation and runtime code generation systems \cite{jones1993partial}, MSP empowers developers with explicit control over the timing of code generation and execution through staging annotations. This explicit control is key to optimizing program performance and reducing runtime overhead, making MSP a significant advancement in modern programming methodologies.
+Multi-stage programming (MSP) has emerged as a powerful paradigm for program generation and manipulation,
+enabling programmers to write code that generates, analyzes, and executes code at different
+stages \cite{taha2000metaml, calcagno2003ml}.
+Originating from partial evaluation and runtime code generation systems \cite{jones1993partial},
+MSP empowers developers with explicit control over the timing of code generation and execution
+through staging annotations.
+This explicit control is key to improving performance and reducing runtime overhead,
+making MSP a significant advancement in modern programming methodologies.
 
-\subsection{Core Abstractions in MSP}
-The core abstractions in MSP include:
+% Limitation of the current MSP research
+Studies on MSP languages have focused on the static guarantee for type safety, 
+as it subsumes that generated codes are well-formed, well-scoped and well-typed regardless of dynamic parameters.
+While fruitful theories and systems such as MetaOCaml have emerged as the results,
+they stayed in the \textbf{purely generative approach} to metaprogramming,
+where only the construction and composition of code fragments are allowed \cite{sheard1999using}.
+When introspection and optimization of generated code are required,
+one needs to design another layer to transform the codes, 
+limiting the applicability of MSP languages.
+
+%The core abstractions in MSP include:
+%\begin{itemize}
+%\item \textbf{Quotation} (written as brackets  or \texttt{'{e}}): Delays the computation of an expression , effectively treating it as code rather than immediately evaluating it.
+%\item \textbf{Anti-quotation/Splicing} (written as \texttt{~e} or ): Enables the composition of code fragments by evaluating  and embedding its result within quoted code.
+%\item \textbf{Run} (written as \texttt{run e}): Allows for the execution of quoted code, transforming it into executable form.
+%\end{itemize}
+
+For example, an MSP-version of the power function can be written as:
+\begin{verbatim}
+let rec power n x =
+  if n = 0 then ⟨1⟩
+  else ⟨~x * ~(power (n-1) x)⟩
+\end{verbatim}
+where we use \textbf{quotation} (written as $\bracket{e}$) which constructs a code),
+\textbf{anti-quotation} (written as $\escape{e}$) which splices a code into another code, and
+\textbf{run} (written as $\run{e}$) which compiles and runs a generated code.
+By executing an expression \verb|<(fun x -> ~(power 5 <x>)>|, we get
+a code \verb|<fun x -> x * x * x * x * x * 1>|.
+This example is illustrative: while it demonstrates how MSP can eliminate the run-time overhead,
+it has a redundancy \verb| ... * 1|, which should be eliminated.%
+While modern compilers can eliminate simple overhead like this,
+we cannot expect those redundancies are eliminated completely, as
+we often need domain-specific knowledge for it.
+
+While code generation enables the creation of optimized, specialized program variants,
+\textbf{code analysis} allows for the inspection and transformation of code structures,
+making programs more adaptable and capable of runtime optimization.
+Combining these capabilities, however, has remained a challenge due to the complexities
+involved in maintaining type safety and hygiene during runtime transformations.
+
+Recently, Stucki and others proposed a statically typed language that have both
+features \cite{stucki2018generative}.
+Their language allows compile-time code generation (macros), and it remains to be seen
+an MSP language with both features that allows run-time code generation.
+
+In this paper, we provide \mayu, a novel MSP language that aims
+to integrate generative and analytical capabilities in a type-safe framework for runtime metaprogramming.
+{\mayu} extends the traditional MSP paradigm by incorporating advanced features such as
+\textbf{let polymorphism}, \textbf{environment classifiers}, and the \textbf{run primitive},
+facilitating sophisticated runtime transformations while maintaining rigorous type safety.
+Our work seeks to address the existing gap in supporting both runtime code generation and analysis,
+thereby enhancing code efficiency and adaptability across diverse computational environments.
+%
+In \mayu, we can implement a simple optimizer for codes as follows:
+\begin{verbatim}
+ let rec opt expr1 = 
+ match expr1 with
+ | <$x * 0> | <0 * $x> -> <0>
+ | <$x * 1> | <1 * $x> -> opt x
+ | <$x * $y> -> <~(opt x) * ~(opt y)>
+ | _ -> expr1 
+\end{verbatim}
+The code is strikingly simple and intuitive.
+We can combine \verb|opt| with \verb|power| to obtain an optimized code.
+For instance, by running the expression
+\verb|<fun x -> ~(opt (power 5 <x>)))>|,
+we get a code \verb|<fun x -> x * x * x * x * x>|,
+showing that \verb|opt| works for an open code (a code with free variables).
+
+Our contribution can be summarized as follows:
 \begin{itemize}
-\item \textbf{Quotation} (written as brackets  or \texttt{'{e}}): Delays the computation of an expression , effectively treating it as code rather than immediately evaluating it.
-\item \textbf{Anti-quotation/Splicing} (written as \texttt{~e} or ): Enables the composition of code fragments by evaluating  and embedding its result within quoted code.
-\item \textbf{Run} (written as \texttt{run e}): Allows for the execution of quoted code, transforming it into executable form.
+\item We present a new MSP language {\mayu} that combines
+generative and analytical metaprogramming,
+open-code manipulation,
+run-time code generation, and
+ML-style let polymorphism.
+\item We design a type system for {\mayu} and prove its type safety.
+\item A proof-of-concept implementation for {\mayu} is given.
 \end{itemize}
 
-These abstractions allow programmers to expressively generate specialized code during various stages of program execution. For example, a power function in MSP can be written as:
-\begin{verbatim}
-let power n x =
-if n = 0 then ⟨1⟩
-else if even n
-then ⟨square ~(power (n/2) x)⟩
-else ⟨~x * ~(power (n-1) x)⟩
-\end{verbatim}
-This example demonstrates how MSP can eliminate the overhead of runtime recursion and conditionals by generating specialized versions of the \texttt{power} function at compile-time \cite{taha2004gentle}.
-
-\subsection{Limitations of Traditional MSP Systems}
-Traditional MSP systems, such as MetaML and BER MetaOCaml, have primarily focused on \textbf{generative capabilities}---the construction and composition of code fragments \cite{sheard1999using}. These systems utilize sophisticated type systems to ensure well-typed code generation, tracking staging levels and preventing issues like \textbf{scope extrusion}. However, they generally lack built-in support for \textbf{code analysis and transformation}, limiting their applicability when introspection and runtime optimization are required.
-
-\subsection{Motivation for MAYUZIN}
-Recent work has increasingly recognized that \textbf{code generation} and \textbf{code analysis} play complementary roles in metaprogramming practice \cite{stucki2018generative}. While code generation enables the creation of optimized, specialized program variants, \textbf{code analysis} allows for the inspection and transformation of code structures, making programs more adaptable and capable of runtime optimization. Combining these capabilities, however, has remained a challenge due to the complexities involved in maintaining type safety and hygiene during runtime transformations.
-
-This foundational work provides the context for our research on MAYUZIN, a novel MSP language that aims to integrate both generative and analytical capabilities in a unified, type-safe framework for runtime metaprogramming. MAYUZIN extends the traditional MSP paradigm by incorporating advanced features such as \textbf{let-polymorphism}, \textbf{environment classifiers}, and the \textbf{run primitive}, facilitating sophisticated runtime transformations while maintaining rigorous type safety. Our work seeks to address the existing gap in supporting both runtime code generation and analysis, thereby enhancing code efficiency and adaptability across diverse computational environments.
+The rest of this paper is organized as follows.
+Section~\ref{sec:calculus} presents the syntax of \mayu, and describes the operational semantics
+of pattern matching for code patterns.
+Section~\ref{sec:type} introduces a type system of \mayu.
+Its key properties and brief sketch of proofs are given in Section~\ref{sec:property}.
+Section~\ref{sec:system} overviews our implementation of \mayu.
+Section~\ref{sec:conclusion} concludes the paper.
