@@ -20,19 +20,18 @@ This paper introduces \mayu, a new multi-stage programming (MSP) language
 designed to integrate both generative and analytical capabilities for run-time metaprogramming
 while preserving type safety. While code generation and code analysis play complementary roles in
 metaprogramming practice,
-theoretical foundation for code analysis has been largely ignored in the literature,
+theoretical foundation for code analysis has been largely overlooked in the literature,
 with a notable exception by Stucky et al., who studied code analysis in compile-time metaprogramming.
-In this study, we fill this gap and propose a new metaprogramming language,
-which supports run-time metaprogramming and code analysis. 
+In this study, we fill this gap this gap by presenting a metaprogramming language that supports both runtime code generation and analysis, ensuring type safety throughout.
 
-The key design features of {\mayu} include:
+{\mayu} introduces three key features:
 (1) a code analysis framework that leverages pattern
 matching to enable dynamic code inspection and transformation,
 (2) integration of ML-style let polymorphism
 within the multi-stage setting using the Hindley-Milner type system as a foundation,
 and (3) support for manipulation of open codes, which is crucial for generating efficient code.
 Our design extends traditional MSP by providing robust facilities for runtime code analysis
-while aiming to maintain type guarantees across all stages.
+while aiming to maintain type guarantees across stages.
 %
 We will illustrate \mayu's capabilities through examples of runtime code optimization in
 domain-specific applications, such as eliminating redundant computations in generated numerical
