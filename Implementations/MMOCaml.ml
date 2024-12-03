@@ -102,7 +102,7 @@ let exp0_to_value0 e0 =
    | ValFun1(x,v11) -> Fun1(x,dualfun v11 xlist (x::list))
    | ValApp1(v11,v12) -> App1(dualfun v11 xlist list, dualfun v12 xlist list) *)
 
-let rec insert_splice value1 env = (*env rho*)
+let rec insert_splice value1 env = (*env is rho*)(*downarrow function*)
     match value1 with 
       | ValVar1(a) -> 
         (try(
