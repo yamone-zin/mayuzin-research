@@ -26,10 +26,6 @@ v^0 & ::= c \mid \fun{a}{e} \mid \pair{v^0}{v^0} \mid \bracket{v^1}\\
 v^1 & ::= a \mid c \mid \fun{a}{v^1}
   \mid \app{v^1}{v^1} \mid \pair{v^1}{v^1}
   \mid \Let{a}{v^1}{v^1} \\
-& \phantom{::=}
-  \mid \ematch{v^1}{(\case{p}{v^1} \mid \cdots
-    \mid \case{p}{v^1} \mid \case{\_}{v^1})}
-  \\
 %
 x & \in PatVar \\
 p & ::= x \mid c \mid \fun{x}{p} \mid \app{p}{p}
@@ -46,7 +42,7 @@ $f$ is a higher-order pattern variable.
 We sometimes write $\$ f$ for $\hop{f}()$
 (a higher-order pattern with no arguments).
 
-\section{Semantics of Pattern Matching}
+\section{Pattern Matching for Codes}
 
 Pattern matching for values against patterns results in either
 (1) success with a substitution $\theta$,
