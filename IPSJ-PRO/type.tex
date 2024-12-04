@@ -1,29 +1,50 @@
 % type.tex
 \section{Type System}\label{sec:type}
 
-We present a type system for our calculus in the
-previous section.  The type system is based on
-the one for
-implicit classifiers \cite{DBLP:conf/esop/CalcagnoMT04},
-and we extend it to support code analysis,
+This section presents a type system for \mayu, which is based on
+the type system for implicit classifiers by Calcagno, Moggi and Taha
+\cite{DBLP:conf/esop/CalcagnoMT04}.
+We extend it to support code analysis,
 namely, code-level pattern matching.
 The calculus for implicit classifiers 
 is a proper subset of
 the one for environment classifiers \cite{Taha2003}.
 Whereas both systems enjoy type soundness,
 the latter is too expressive to enjoy the principal
-type property, that would p
+type property, that would destroy the big merit of ML-like languages.
 
-\subsection{Implicit environment classifiers}
-%monotypes ($t$), and
-%polytypes ($\tau$).
+%\subsection{Implicit environment classifiers}
+
+An environment classifier (a classifier for short)
+is an abstract notion of a typing environment,
+which corresponds to a level or a stage. Namely, a sequence of
+classifiers $\gamma_1 \gamma_2 \gamma_3$ denotes the level-$3$ world,
+whose first successor is classified by $\gamma_1$, and the next
+one by $\gamma_2$, and so on. In other words, each single classifier
+corresponds to advancing one level. In this paper, we consider only
+level-$0$ world, denoted by an empty sequence $\present$, and 
+level-$1$ world, denoted by a single classifier $\gamma$ or $\gamma_i$.
+
+In ML-family languages, we distinguish monotypes (ranged over by $t$), and
+polytypes (ranged over by $\tau$). The former does not invole universal
+quantifiers, while the latter may have a sequence of universal quantifiers
+at the outermost position.  
+
+The syntax of
+a stage (a sequence of classifiers),
+a monotype (a monomorphic type), and a polytype (a polymorphic 
+type) are defined as follows:
 
 \begin{align*}
-\gamma & \in Cl \\
 S & ::= \present \mid \gamma \\
-t &::= \Int \mid  t \to t  \mid \pairT{t}{t} \mid \bracket{t} \mid \alpha\\ %alpha is the type var
+t &::= \Int \mid  t \to t  \mid \pairT{t}{t} \mid \codeT{t}{\gamma} \mid \alpha\\ %alpha is the type var
 \tau & ::= t \mid \forall\alpha. \tau % alpha is type var and tau is the return type
 \end{align*}
+
+Most types are standard except the code type $\codeT{t}{\gamma}$,
+which is the type for code values of type $t$ whose stage is $\Gamma$.
+
+Fig.~\ref{fig:typing_pattern} defines the type sytsem for \mayu.
 
 \begin{figure*}
 \begin{minipage}{0.2\textwidth}
