@@ -1,0 +1,8 @@
+\section{Implementation}\label{sec:implementation}
+
+The main motivation for this work was to provide a type-safe Multi-Stage Programming (MSP) language that supports both runtime generative and analytical approaches. To assess the practical utility of the approach, we implemented {\mayu} from scratch with a new type system that supports let-polymorphism, inspired by the Hindley-Milner type system, while also extending the type system of $\lambda_i$ for environment classifiers.
+
+The implementation of {\mayu} introduces a type-safe framework for staged programming, supporting two distinct levels: level 0 for runtime execution and level 1 for code generation. This extension of environment classifiers provides explicit control over scoping and type-checking across stages, ensuring that scoping issues, such as variable extrusion, are effectively managed. The current implementation offers a solid foundation for multi-stage programming, allowing both the generation and optimization of code at runtime.
+
+We are confident that the planned extension, which will enable more complex multi-stage scenarios, will be completed before the final thesis submission, as it requires modifications primarily to the environment classification system. This upcoming extension aims to facilitate deeper nesting and more sophisticated interactions between stages, thus broadening {\mayu}’s applicability.
+
