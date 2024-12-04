@@ -1,48 +1,79 @@
 % calculus.tex
-\section{Calculus}\label{sec:calculus}
+\section{The Language \mayu}\label{sec:calculus}
 
-We define the syntax of {\mayu}, a 
-calculus for run-time code generation
-and code analysis.
+We introduce {\mayu}, a language for runtime code generation and code analysis.
 
-expressions ($e$),
-level-i values ($v^i$),
-monotypes ($t$), and
-polytypes ($\tau$).
+\subsection{Syntax }\label{subsec:syntax}
 
-$v$ denotes $v^0$ or $v^1$.
+We assume that 
+\textrm{Var} (ranged over by $a$)
+\textrm{PatVar} (ranged over by $x$ and $f$), and
+\textrm{Const} (ranged over by $c$), resp. are mutually disjoint sets of 
+variables, pattern variables, and constants, resp,
+Fig.~\ref{fig:syntax} defines the syntax of \mayu\ where
+$e$ denotes an expression, 
+$v^i$ denotes a level-$i$ value.
+The metavariable $v$ denotes $v^i$ for some $i$.
+%monotypes ($t$), and
+%polytypes ($\tau$).
 
+To avoid clutter, we have chosen a minimal core language for our development:
+we only have two levels (two stages), hence the level $i$ is either $0$ or $1$.
+Also,pattern matching can be applied only for codes, namely, we do not consider ordinary pattern matching
+against non-code values, which is easy to be added.
+We will discuss these restrictions later in this paper.
+
+\begin{figure*}[t]
 \begin{align*}
-a & \in Var \\
-c & \in Const \\
 e & ::= a \mid c \mid \fun{a}{e} \mid \app{e}{e} \mid
-\pair{e}{e} \\
-& \mid
-\ematch{e}{(\case{p}{e} \mid \cdots \mid \case{p}{e} \mid \case{\_}{e})} \\
-& 
-\mid \bracket{e} \mid \escape{e} \mid \run{e} \mid \Let{a}{e}{e}\\
+\pair{e}{e} \mid \Let{a}{e}{e} \mid
+\ematch{e}{(\case{p}{e} \mid \cdots \mid \case{p}{e} \mid \case{\_}{e})} 
+\mid \bracket{e} \mid \escape{e} \mid \run{e}
+\\
 %
 v^0 & ::= c \mid \fun{a}{e} \mid \pair{v^0}{v^0} \mid \bracket{v^1}\\
 v^1 & ::= a \mid c \mid \fun{a}{v^1}
   \mid \app{v^1}{v^1} \mid \pair{v^1}{v^1}
   \mid \Let{a}{v^1}{v^1} \\
 %
-x & \in PatVar \\
-p & ::= x \mid c \mid \fun{x}{p} \mid \app{p}{p}
-    \mid \pair{p}{p} \mid \Let{a}{v}{v}
+  p & ::= x \mid c \mid \pair{p}{p}
     \mid \bracket{p}
-    \mid \escape{p} \\
-  & \phantom{::=}
+  \mid \fun{x}{p} \mid \app{p}{p}
+    \mid \Let{x}{p}{p}
     \mid \hop{f}(x,\cdots,x)
 \end{align*}
-where $a$ is an ordinary variable,
-$x$ is a pattern variable and
-$f$ is a higher-order pattern variable.
+\caption{Syntax of \mayu} \label{fig:syntax}
+\end{figure*}
+
+An expression is a variable $a$, a constant $c$,
+lambda abstraction $\fun{a}{e}$, 
+application $\app{e}{e}$,
+a let expression, 
+a match expression,
+a bracket expression $\bracket{e}$,
+an escape expression $\escape{e}$, or 
+a run expression $\run{e}$.
+%
+In a match expression, $\case{p}{e}$ denotes a case where
+$p$ is a pattern to be matched, and if it succeeds, its body $e$ is executed.
+We assume that all match expressions has the last case $\case{\_}{e}$
+as the last one, which always succeeds in pattern matching.
+
+A level-$0$ value $v^0$ is oridnary values in lambda calculus with a code value $\bracket{v^1}$,
+while a level-$1$ value $v^1$ can be arbitrary expression except the escape $\escape{e}$.
+
+A pattern in our language is either standard ones (a pattern variable $x$,
+a constant $c$, a pair $\pair{p}{p}$) or
+non-standard ones, which include a code pattern $\bracket{p}$.
+Other patterns ($\fun{x}{p}$, $\app{p}{p}$, $\Let{x}{p}{p}$, $\hop{f}(x,\cdots,x)$) are used in a code pattern
+only.
+Of particular interest is the pattern $\hop{f}(x,\cdots,x)$ where
+$f$ is a (higher-order) pattern variable, and $x$ is a (first-order) pattern variable.
+
 
 We sometimes write $\$ f$ for $\hop{f}()$
-(a higher-order pattern with no arguments).
 
-\section{Pattern Matching for Codes}
+\subsection{Pattern Matching for Codes}\label{subsec:match}
 
 Pattern matching for values against patterns results in either
 (1) success with a substitution $\theta$,

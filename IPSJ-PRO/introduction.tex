@@ -27,20 +27,20 @@ limiting the applicability of MSP languages.
 %\item \textbf{Run} (written as \texttt{run e}): Allows for the execution of quoted code, transforming it into executable form.
 %\end{itemize}
 
-For example, an MSP-version of the power function can be written as:
+For example, an MSP-version of the power function \verb|spower| can be written as:
 %\begin{lstlisting}[caption=power,label=code:power]
 \begin{lstlisting}[style=ocaml]
-let rec power n x =
+let rec spower n x =
   if n = 0 then <1>
-  else <~x * ~(power (n-1) x)>
+  else <~x * ~(spower (n-1) x)>
 \end{lstlisting}
 where we use \textbf{quotation} (written as $\bracket{e}$) which constructs a code), and
 \textbf{anti-quotation} (written as $\escape{e}$) which splices a code into another code.
-By executing an expression \lstinline{<fun x -> ~(power 5 <x>)>}, we get
+By executing an expression \lstinline{<fun x -> ~(spower 5 <x>)>}, we get
 a code \lstinline{<fun x -> x * x * x * x * x * 1>}.
 The generated code can be executed within the language
 by \textbf{run} (written as $\run{e}$), for instance,
-\lstinline{run <fun x -> ~(power 5 <x>)>} would yield an ordinary function
+\lstinline{run <fun x -> ~(spower 5 <x>)>} would yield an ordinary function
 \lstinline{fun x -> x * x * x * x * x * 1}.
 While the computation above demonstrates how MSP can eliminate the run-time overhead,
 the result is not fully optimal, since it has a redundancy \verb| ... * 1|.
@@ -63,36 +63,84 @@ facilitating sophisticated runtime transformations while maintaining rigorous ty
 Our work seeks to address the existing gap in supporting both runtime code generation and analysis,
 thereby enhancing code efficiency and adaptability across diverse computational environments.
 
-In \mayu, we can implement a simple optimizer for codes as follows:
+Analytical metaprogramming in \mayu\ is realized by \textbf{pattern matching for codes}.
+To illustrate its usage, we show a simple optimizer\footnote{The function \texttt{opt} is not an ideal
+optimizer, as it cannot fully reduce $\bracket{(0 * 2) * 3}$, but we can improve it easily.}
+in \mayu\ as follows:
 \begin{lstlisting}[style=ocaml]
 let rec opt expr1 = 
   match expr1 with
-  | < !x * 0 > | < 0 * !x > -> < 0 >
-  | < !x * 1 > | < 1 * !x > -> opt x
+  | < !x * 0 >  -> < 0 >
+  | < 0 * !x >  -> < 0 >
+  | < !x * 1 >  -> opt x
+  | < 1 * !x >  -> opt x
   | < !x * !y > -> < ~(opt x) * ~(opt y) >
-  | _         -> expr1 
+  | _           -> expr1 
 \end{lstlisting}
-The code is strikingly simple and intuitive thanks to \textbf{pattern matching for codes}:
+The code is strikingly simple and intuitive:
 it matches the expression \verb|expr1| (which is supposed to be a nested multiplication)
 against code patterns such as \lstinline{<$x * 0>}, and then returns a simplied result if one of
 the arguments of the multiplication is \verb|0| or \verb|1|.
-(We will explain the code in Sect.~\ref{sec:calculus} in detail.)
-We can combine \verb|opt| with \verb|power| to obtain an optimized code.
-For instance, by executing the expression
-\lstinline{<fun x -> ~(opt (power 5 <x>))>},
-we get a code \lstinline{<fun x -> x * x * x * x * x>},
+(Later we will explain the code in detail.)
+For instance,
+\lstinline{opt <2 * ((3 * 1) * (4 * 1))>} evaluates to \lstinline{<2 * (3 * 4)>}, which showws that
+deep occurrences of $1$ may be eliminated.
+We can combine \verb|opt| with \verb|spower| to obtain an optimized code.
+For instance,
+\lstinline{<fun x -> ~(opt (spower 5 <x>))>} evaluates to
+code \lstinline{<fun x -> x * x * x * x * x>},
 showing that \verb|opt| works for an open code (a code with free variables).
 
-Recently, Stucki and others proposed a statically typed language that have
+Pattern matching for codes has a potential risk of the \textbf{Scope Extrusion} problem.
+Suppose we can extract the body of a lambda abstraction in the code as follows:
+\begin{lstlisting}[style=ocaml]
+let match_wrong expr1 = 
+  match expr1 with
+  | <fun z -> !x> -> x
+  | _            -> expr1
+\end{lstlisting}
+Then \lstinline{match_wrong <fun a -> a + 7>} would evaluate to \lstinline{<a + 7>},
+which has a free variable \verb|a| and does not compile safely.
+Obviously, we should not be able to extract a value with free variables.
+Stucki and others \cite{stucki2018generative} proposed to use a higher-order pattern variable
+to extract a code under binders safely.
+The above errorneous code may be rewritten using a higher-oder pattern variable \verb|x| as follows:
+\begin{lstlisting}[style=ocaml]
+let match_ok expr1 = 
+  match expr1 with
+  | <fun z -> !x(z)> -> x <3>
+  | _                -> expr1
+\end{lstlisting}
+Here, \verb|x| is a function which takes a code as an argument and
+returns the function body after substituting its argument for \verb|z|.
+For instance,
+evaluating \lstinline{match_ok <fun a -> a + 7>} yields \lstinline{<3 + 7>},
+which does not have \verb|a| freely.
+
+Based on the idea, Stucki and others proposed a statically typed language that have
 generative and analytical features for compile-time metaprogramming \cite{stucki2018generative},
 from which we have borrowed the surface-language syntax.
 A fundamental difference between their language and ours lies in the type systems.
-Since \mayu\ has the \verb|run| primitive for run-time metaprogramming,
-a more involved type-theoretic tool is needed to ensure static type safety, 
-and we make use of environment classifiers by Taha and Nielsen \cite{Taha2003}.
-%
+Since \mayu\ is a language for run-time metaprogramming which has the \verb|run| primitive,
+a way more involved type-theoretic tool is needed to ensure static type safety for \mayu, 
+and we make essential use of environment classifiers by Taha and Nielsen \cite{Taha2003}.
+
+The other important feature of \mayu\ is let polymorphism, which is commonly used in all ML-family languages.
+Let polymorphism also plays an important role in MSP languages, for instance,
+the function \verb|eta| defined as follows is 
+\begin{lstlisting}[style=ocaml]
+let eta f = < fun x -> ~(f <x>) >
+\end{lstlisting}
+which is a rather general combinator that
+turns a code-to-code function into a code of a function.
+For instance, \lstinline{eta (spower 3)} evaluates to \lstinline{< fun x -> x * x * x * 1 >}.
+Polymorphism of \verb|eta| is essential as a library function, since it should be applied to
+a variety of code-to-code functions of different types.
+
 We have extended the ML-like let-polymorphic variant \cite{Calcagno} of Taha and Nielsen's
-language to analytical metaprogramming, and proved that our language enjoys the type-safety property.
+language to analytical metaprogramming to obtain our language \mayu, and proved its type safety
+rigidly.  That would open up a new paradigm of MSP languages such as MetaOCaml, where we can
+freely manipulate generated codes without losing type safety.
 
 Our contribution can be summarized as follows:
 \begin{itemize}
