@@ -67,9 +67,9 @@ In \mayu, we can implement a simple optimizer for codes as follows:
 \begin{lstlisting}[style=ocaml]
 let rec opt expr1 = 
   match expr1 with
-  | < $x * 0 > | < 0 * $x > -> < 0 >
-  | < $x * 1 > | < 1 * $x > -> opt x
-  | < $x * $y > -> < ~(opt x) * ~(opt y) >
+  | < !x * 0 > | < 0 * !x > -> < 0 >
+  | < !x * 1 > | < 1 * !x > -> opt x
+  | < !x * !y > -> < ~(opt x) * ~(opt y) >
   | _         -> expr1 
 \end{lstlisting}
 The code is strikingly simple and intuitive thanks to \textbf{pattern matching for codes}:
