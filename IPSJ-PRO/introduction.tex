@@ -28,21 +28,26 @@ limiting the applicability of MSP languages.
 %\end{itemize}
 
 For example, an MSP-version of the power function can be written as:
-\begin{verbatim}
+%\begin{lstlisting}[caption=power,label=code:power]
+\begin{lstlisting}[style=ocaml]
 let rec power n x =
-  if n = 0 then ⟨1⟩
-  else ⟨~x * ~(power (n-1) x)⟩
-\end{verbatim}
-where we use \textbf{quotation} (written as $\bracket{e}$) which constructs a code),
-\textbf{anti-quotation} (written as $\escape{e}$) which splices a code into another code, and
-\textbf{run} (written as $\run{e}$) which compiles and runs a generated code.
-By executing an expression \verb|<(fun x -> ~(power 5 <x>)>|, we get
-a code \verb|<fun x -> x * x * x * x * x * 1>|.
-This example is illustrative: while it demonstrates how MSP can eliminate the run-time overhead,
-it has a redundancy \verb| ... * 1|, which should be eliminated.%
-While modern compilers can eliminate simple overhead like this,
-we cannot expect those redundancies are eliminated completely, as
-we often need domain-specific knowledge for it.
+  if n = 0 then <1>
+  else <~x * ~(power (n-1) x)>
+\end{lstlisting}
+where we use \textbf{quotation} (written as $\bracket{e}$) which constructs a code), and
+\textbf{anti-quotation} (written as $\escape{e}$) which splices a code into another code.
+By executing an expression \lstinline{<fun x -> ~(power 5 <x>)>}, we get
+a code \lstinline{<fun x -> x * x * x * x * x * 1>}.
+The generated code can be executed within the language
+by \textbf{run} (written as $\run{e}$), for instance,
+\lstinline{run <fun x -> ~(power 5 <x>)>} would yield an ordinary function
+\lstinline{fun x -> x * x * x * x * x * 1}.
+While the computation above demonstrates how MSP can eliminate the run-time overhead,
+the result is not fully optimal, since it has a redundancy \verb| ... * 1|.
+Although modern compilers can eliminate simple redundancies like this,
+we cannot expect that all these redundancies can be eliminated completely, as
+we often need domain-specific knowledge to do it, which is the very reason why we use
+MSP languages.
 
 While code generation enables the creation of optimized, specialized program variants,
 \textbf{code analysis} allows for the inspection and transformation of code structures,
@@ -50,38 +55,48 @@ making programs more adaptable and capable of runtime optimization.
 Combining these capabilities, however, has remained a challenge due to the complexities
 involved in maintaining type safety and hygiene during runtime transformations.
 
-Recently, Stucki and others proposed a statically typed language that have both
-features \cite{stucki2018generative}.
-Their language allows compile-time code generation (macros), and it remains to be seen
-an MSP language with both features that allows run-time code generation.
-
-In this paper, we provide \mayu, a novel MSP language that aims
-to integrate generative and analytical capabilities in a type-safe framework for runtime metaprogramming.
+In this paper, we present \mayu, a novel MSP language that aims
+to integrate generative and analytical capabilities for runtime metaproramming in a type-safe framework.
 {\mayu} extends the traditional MSP paradigm by incorporating advanced features such as
 \textbf{let polymorphism}, \textbf{environment classifiers}, and the \textbf{run primitive},
 facilitating sophisticated runtime transformations while maintaining rigorous type safety.
 Our work seeks to address the existing gap in supporting both runtime code generation and analysis,
 thereby enhancing code efficiency and adaptability across diverse computational environments.
-%
+
 In \mayu, we can implement a simple optimizer for codes as follows:
-\begin{verbatim}
- let rec opt expr1 = 
- match expr1 with
- | <$x * 0> | <0 * $x> -> <0>
- | <$x * 1> | <1 * $x> -> opt x
- | <$x * $y> -> <~(opt x) * ~(opt y)>
- | _ -> expr1 
-\end{verbatim}
-The code is strikingly simple and intuitive.
+\begin{lstlisting}[style=ocaml]
+let rec opt expr1 = 
+  match expr1 with
+  | < $x * 0 > | < 0 * $x > -> < 0 >
+  | < $x * 1 > | < 1 * $x > -> opt x
+  | < $x * $y > -> < ~(opt x) * ~(opt y) >
+  | _         -> expr1 
+\end{lstlisting}
+The code is strikingly simple and intuitive thanks to \textbf{pattern matching for codes}:
+it matches the expression \verb|expr1| (which is supposed to be a nested multiplication)
+against code patterns such as \lstinline{<$x * 0>}, and then returns a simplied result if one of
+the arguments of the multiplication is \verb|0| or \verb|1|.
+(We will explain the code in Sect.~\ref{sec:calculus} in detail.)
 We can combine \verb|opt| with \verb|power| to obtain an optimized code.
-For instance, by running the expression
-\verb|<fun x -> ~(opt (power 5 <x>)))>|,
-we get a code \verb|<fun x -> x * x * x * x * x>|,
+For instance, by executing the expression
+\lstinline{<fun x -> ~(opt (power 5 <x>))>},
+we get a code \lstinline{<fun x -> x * x * x * x * x>},
 showing that \verb|opt| works for an open code (a code with free variables).
+
+Recently, Stucki and others proposed a statically typed language that have
+generative and analytical features for compile-time metaprogramming \cite{stucki2018generative},
+from which we have borrowed the surface-language syntax.
+A fundamental difference between their language and ours lies in the type systems.
+Since \mayu\ has the \verb|run| primitive for run-time metaprogramming,
+a more involved type-theoretic tool is needed to ensure static type safety, 
+and we make use of environment classifiers by Taha and Nielsen \cite{Taha2003}.
+%
+We have extended the ML-like let-polymorphic variant \cite{Calcagno} of Taha and Nielsen's
+language to analytical metaprogramming, and proved that our language enjoys the type-safety property.
 
 Our contribution can be summarized as follows:
 \begin{itemize}
-\item We present a new MSP language {\mayu} that combines
+\item We present a novel MSP language {\mayu} that combines
 generative and analytical metaprogramming,
 open-code manipulation,
 run-time code generation, and
