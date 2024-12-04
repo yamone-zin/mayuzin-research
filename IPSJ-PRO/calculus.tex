@@ -10,18 +10,7 @@ We assume that
 \textrm{PatVar} (ranged over by $x$ and $f$), and
 \textrm{Const} (ranged over by $c$), resp. are mutually disjoint sets of 
 variables, pattern variables, and constants, resp,
-Fig.~\ref{fig:syntax} defines the syntax of \mayu\ where
-$e$ denotes an expression, 
-$v^i$ denotes a level-$i$ value.
-The metavariable $v$ denotes $v^i$ for some $i$.
-%monotypes ($t$), and
-%polytypes ($\tau$).
 
-To avoid clutter, we have chosen a minimal core language for our development:
-we only have two levels (two stages), hence the level $i$ is either $0$ or $1$.
-Also,pattern matching can be applied only for codes, namely, we do not consider ordinary pattern matching
-against non-code values, which is easy to be added.
-We will discuss these restrictions later in this paper.
 
 \begin{figure*}[t]
 \begin{align*}
@@ -45,7 +34,17 @@ v^1 & ::= a \mid c \mid \fun{a}{v^1}
 \caption{Syntax of \mayu} \label{fig:syntax}
 \end{figure*}
 
-An expression is a variable $a$, a constant $c$,
+Fig.~\ref{fig:syntax} defines the syntax of \mayu\ where
+$e$ denotes an expression, 
+$v^i$ denotes a level-$i$ value.
+We write $v$ for $v^i$ for some $i$.
+%
+To avoid clutter, we have chosen a minimal language for our development:
+we only have two levels (two stages), hence the level $i$ is either $0$ or $1$.
+Also, we consider pattern matching at the level $0$ only.
+We will discuss how to relax these restrictions later.
+
+An expression is either a variable $a$, a constant $c$,
 lambda abstraction $\fun{a}{e}$, 
 application $\app{e}{e}$,
 a let expression, 
@@ -62,38 +61,52 @@ as the last one, which always succeeds in pattern matching.
 A level-$0$ value $v^0$ is oridnary values in lambda calculus with a code value $\bracket{v^1}$,
 while a level-$1$ value $v^1$ can be arbitrary expression except the escape $\escape{e}$.
 
-A pattern in our language is either standard ones (a pattern variable $x$,
-a constant $c$, a pair $\pair{p}{p}$) or
-non-standard ones, which include a code pattern $\bracket{p}$.
-Other patterns ($\fun{x}{p}$, $\app{p}{p}$, $\Let{x}{p}{p}$, $\hop{f}(x,\cdots,x)$) are used in a code pattern
-only.
-Of particular interest is the pattern $\hop{f}(x,\cdots,x)$ where
-$f$ is a (higher-order) pattern variable, and $x$ is a (first-order) pattern variable.
+Our language has the standard patterns such as
+a pattern variable $x$,
+a constant pattern $c$, and
+a pair pattern $\pair{p}{p}$ as well as 
+a code pattern $\bracket{p}$.
+For the pattern $p$ in $\bracket{p}$, 
+not only the standard patterns are allows, but also
+other patterns such as $\fun{x}{p}$, $\app{p}{p}$, $\Let{x}{p}{p}$,
+and $\hop{f}(x,\cdots,x)$ may be used.
+Of particular interest is the pattern $\hop{f}(x_1,\cdots,x_n)$ where
+$f$ is a (higher-order) pattern variable,
+and $x$ is a (first-order) pattern variable.
+This pattern matches with any value provided its free variables are
+$x_1,\cdots,x_n$ at most.
+For instance,
+$\bracket{\fun{x}{\hop{f}(x)}}$ is a code pattern
+in which a higher-order pattern variable $f$ is used with a
+parameter $x$. This pattern matches any values in the form
+$\bracket{\fun{a}{e}}$ even if $e$ contains the variable $a$ freely.
+On the other hand, the pattern
+$\bracket{\fun{x}{\hop{f}()}}$ does not match with the value
+$\bracket{\fun{a}{a + 3}}$, since
+the value matched against $f$ is $a+3$
+which contains $a$ freely while
+the corresponding pattern variable \verb|x| is not specified as a
+parameter of $f$.
+%
+When a higher-order pattern variable has no parameters, we
+omit the parenthesis, namely, $\$ f$ denotes $\hop{f}()$.
 
+\subsection{Pattern Matching}\label{subsec:match}
 
-We sometimes write $\$ f$ for $\hop{f}()$
+Pattern matching plays an essential role in \mayu, since
+it is the only mechanism that can decompose (analyze) code values.
+Since the semantics of pattern matching is not as straightrforward as
+one may think, we will investigate its semantics deeply in this section.
 
-\subsection{Pattern Matching for Codes}\label{subsec:match}
+Fig.~\ref{fig:match-semantics} presents an operational semantics of
+pattern maching.
+Given a level-$i$ value $v^i$ and a pattern $p$,
+$\match{i}{v^i}{p}{\rho}$ denotes the result of pattern matching $v$ against
+$p$, which is either
+success with a substitution $\theta$, or fail.
+It has an extra parameter $\rho$, which will be explained shortly.
 
-Pattern matching for values against patterns results in either
-(1) success with a substitution $\theta$,
-or (2) failure.
-
-The substitution $\theta$ maps
-pattern-variables to values.
-
-The expression $X \cup Y$ (in the third clause
-returns the union of $X$ and $Y$
-if both computations succeed, and the resulting
-substitutions are compatible (no variables are
-in the domain of $X$ and the domain of $Y$),
-and fails otherwise.
-In addition to $\theta$,
-we use a renaming $\rho$ internally,
-which maps (locally bound) value-variables
-to (locally bound) pattern-variables.
-Note that the directions of $\theta$ and $\rho$ are opposite.
-
+\begin{figure*}[t]
 \begin{align*}
 \match{i}{v}{x}{\rho} & \defeq 
 \left\{
@@ -148,14 +161,14 @@ fail & \mathrm{otherwise} \\
 \end{array}
 \right. \\
 %
-\match{1}{v}{\escape{p}}{\rho} & \defeq 
-\left\{
-\begin{array}{ll}
-\match{0}{v_1}{p}{\rho} 
-& \mathrm{if}~v= \escape{v_1} \\
-fail & \mathrm{otherwise} \\
-\end{array}
-\right. \\
+%\match{1}{v}{\escape{p}}{\rho} & \defeq 
+%\left\{
+%\begin{array}{ll}
+%\match{0}{v_1}{p}{\rho} 
+%& \mathrm{if}~v= \escape{v_1} \\
+%fail & \mathrm{otherwise} \\
+%\end{array}
+%\right. \\
 %
 \match{1}{v}{\hop{f}(\vec{x})}{\rho} & \defeq 
 \left\{
@@ -165,8 +178,56 @@ fail & \mathrm{otherwise} \\
     \subset \{\vec{x}\} \\
 fail & \mathrm{otherwise}
 \end{array}
-\right. \\
+\right. 
 \end{align*}
+\caption{Semantics of Pattern Matching} \label{fig:match-semantics}
+\end{figure*}
+
+The result of successful pattern maching is a substitution $\theta$,
+which is a finite map from
+pattern variables to values, and is denoted by
+$[x_1 \mapsto v_1,\cdots, x_k \mapsto v_k]$.
+%
+The expression $X \cup Y$ in the third and fifth clauses
+denotes the union map of $X$ and $Y$
+if both are substitutions (both patern matchings succeed) 
+and they are compatible (no variables appear
+in the domain of $X$ and the domain of $Y$).
+It these conditions do not hold, $X \cup Y$ returns fail.
+In addition to $\theta$,
+we use a renaming $\rho$ internally,
+which maps (locally bound) variables
+to (locally bound) pattern variables.
+Note that the directions of $\theta$ and $\rho$ are opposite.
+
+The first three clauses in Fig.~\ref{fig:match-semantics} are
+those for a pattern variable $x$, a constant pattern $c$,
+a pair pattern $\pair{p_1}{p_2}$ and these clauses are
+sthe same as the standard semantics of pattern matching.
+
+The fourth clause performs pattern matching against a
+code pattern $\bracket{p}$ which makese sense only when $i=0$:
+it first checks if the value $v$ is a code-value,
+then performs pattern matching for its contents at the level $1$.
+
+The remaining clauses make sense only when $i=1$, namely,
+it performs pattern matching inside brackets.
+%
+For an application pattern $\app{p_1}{p_2}$, it checks if
+the value has the same shape, and performs pattern maching for
+each component.
+%
+For an abstraction pattern $\fun{x}{p}$, it checks if
+the value has the same shape, and performs pattern maching for
+the body of the abstraction. We need to record that
+the bound variable $x$ in the pattern corresponds to
+the bound variable $a$ in the value, hence we add the correspondence
+to $\rho$.
+
+The last clause is for a pattern using a higher-order pattern variable
+$\hop{f}(x_1,\cdots,x_n)$.
+The intuition behind this pattern is 
+$\escape{(\app{\app{f}{\bracket{x_1}}\cdots}{\bracket{x_n}}})$
 
 $\renamelift{\rho}{v^i}$ is defined below.
 
