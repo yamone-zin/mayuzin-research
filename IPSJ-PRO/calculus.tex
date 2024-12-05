@@ -83,18 +83,18 @@ $\bracket{\fun{a}{e}}$ even if $e$ contains the variable $a$ freely.
 On the other hand, the pattern
 $\bracket{\fun{x}{\hop{f}()}}$ does not match with the value
 $\bracket{\fun{a}{a + 3}}$, since
-the value matched against $f$ is $a+3$
-which contains $a$ freely while
+the value matched against $f$ is $a+3$,
+which contains $a$ freely, while
 the corresponding pattern variable \verb|x| is not specified as a
 parameter of $f$.
 %
 When a higher-order pattern variable has no parameters, we
-omit the parenthesis, namely, $\$ f$ denotes $\hop{f}()$.
+omit the parentheses, namely, $\$ f$ denotes $\hop{f}()$.
 
 \subsection{Pattern Matching}\label{subsec:match}
 
-Pattern matching plays an essential role in \mayu, since
-it is the only mechanism that can decompose (analyze) code values.
+Pattern matching plays an essential role in \mayu, as it 
+serves as the primary mechanism that can decompose (analyze) code values.
 Since the semantics of pattern matching is not as straightrforward as
 one may think, we will investigate its semantics deeply in this section.
 
@@ -102,9 +102,9 @@ Fig.~\ref{fig:match-semantics} presents an operational semantics of
 pattern maching.
 Given a level-$i$ value $v^i$ and a pattern $p$,
 $\match{i}{v^i}{p}{\rho}$ denotes the result of pattern matching $v$ against
-$p$, which is either
+$p$, which can either
 success with a substitution $\theta$, or fail.
-It has an extra parameter $\rho$, which store the correspondence between
+The notation includes an additional parameter $\rho$, which store the correspondence between
 pattern variables and ordinary variables (term variables) when
 both are bound variables. 
 
@@ -197,39 +197,38 @@ denotes the union map of $X$ and $Y$
 if both are substitutions (both patern matchings succeed) 
 and they are compatible (no variables appear
 in the domain of $X$ and the domain of $Y$).
-It these conditions do not hold, $X \cup Y$ returns fail.
+If these conditions do not hold, $X \cup Y$ returns fail.
 In addition to $\theta$,
 we use a renaming $\rho$ internally,
 which maps (locally bound) variables
 to (locally bound) pattern variables.
-Note that the directions of $\theta$ and $\rho$ are opposite.
+Note that the directions of the mappings in $\theta$ and $\rho$ are opposite.
 
-The first three clauses in Fig.~\ref{fig:match-semantics} are
-those for a pattern variable $x$, a constant pattern $c$,
+The first three clauses in Fig.~\ref{fig:match-semantics} correspond 
+to a pattern variable $x$, a constant pattern $c$,
 a pair pattern $\pair{p_1}{p_2}$ and these clauses are
-sthe same as the standard semantics of pattern matching.
+the same as the standard semantics of pattern matching.
 
 The fourth clause performs pattern matching against a
-code pattern $\bracket{p}$ which makese sense only when $i=0$:
-it first checks if the value $v$ is a code-value,
+code pattern $\bracket{p}$ which is applicable only when $i=0$:
+it first verifies whether the value $v$ is a code-value,
 then performs pattern matching for its contents at the level $1$.
 
-The remaining clauses make sense only when $i=1$, namely,
-it performs pattern matching inside brackets.
+The remaining clauses make sense only when $i=1$, indicating that 
+pattern matching is performed inside brackets.
 %
-For an application pattern $\app{p_1}{p_2}$, it checks if
-the value has the same shape, and performs pattern maching for
-each component.
+For an application pattern $\app{p_1}{p_2}$, it verifies whether 
+the value has the same structure and performs pattern matching for each component.
 %
-For an abstraction pattern $\fun{x}{p}$, it checks if
-the value has the same shape, and performs pattern maching for
-the body of the abstraction. We need to record that
+For an abstraction pattern $\fun{x}{p}$, it verifies 
+whether the value matches the structure and proceeds with 
+pattern matching on the abstraction body.  We need to record that
 the bound variable $x$ in the pattern corresponds to
-the bound variable $a$ in the value, hence we add the correspondence
-to $\rho$.
-
+the bound variable $a$ in the value, and therefore,
+this correspondence is added to $\rho$.
+%
 The last clause is the most interesting case,
-whose pattern $\hop{f}(x_1,\cdots,x_n)$
+where the pattern $\hop{f}(x_1,\cdots,x_n)$
 uses a higher-order pattern variable $f$ in it.
 This pattern intuitively represents a more involved pattern
 $\escape{(\app{\app{f}{\bracket{x_1}}\cdots}{\bracket{x_n}})}$,
