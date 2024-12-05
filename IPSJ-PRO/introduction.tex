@@ -3,8 +3,8 @@
 
 Multi-stage programming (MSP) has emerged as a powerful paradigm for program generation and manipulation,
 enabling programmers to write code that generates, analyzes, and executes code at different
-stages \cite{taha2000metaml,calcagno2000ml}.
-Originating from partial evaluation and runtime code generation systems \cite{jones1993partial},
+stages \cite{DBLP:journals/tcs/TahaS00} \cite{DBLP:conf/esop/CalcagnoMT04}.
+Originating from partial evaluation and runtime code generation systems \cite{DBLP:books/daglib/0072559},
 MSP empowers developers with explicit control over the timing of code generation and execution
 through staging annotations.
 This explicit control is key to improving performance and reducing runtime overhead,
@@ -15,7 +15,7 @@ Studies on MSP languages have focused on the static guarantee for type safety,
 as it subsumes that generated codes are well-formed, well-scoped and well-typed regardless of dynamic parameters.
 While fruitful theories and systems such as MetaOCaml have emerged as the results,
 they stayed in the \textbf{purely generative approach} to metaprogramming,
-where only the construction and composition of code fragments are allowed \cite{sheard1999using}.
+where only the construction and composition of code fragments are allowed \cite{DBLP:conf/dsl/SheardBP99}.
 When introspection and optimization of generated code are required,
 one needs to design another layer to transform the codes, 
 limiting the applicability of MSP languages.
@@ -122,7 +122,7 @@ generative and analytical features for compile-time metaprogramming
 A fundamental difference between their language and ours lies in the type systems.
 Since \mayu\ is a language for run-time metaprogramming which has the \verb|run| primitive,
 a way more involved type-theoretic tool is needed to ensure static type safety for \mayu, 
-and we make essential use of environment classifiers by Taha and Nielsen \cite{Taha2003}.
+and we make essential use of environment classifiers by Taha and Nielsen \cite{DBLP:conf/popl/TahaN03}.
 
 The other important feature of \mayu\ is let polymorphism, which is commonly used in all ML-family languages.
 Let polymorphism also plays an important role in MSP languages, for instance,
