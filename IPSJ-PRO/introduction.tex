@@ -36,27 +36,25 @@ let rec spower n x =
 \end{lstlisting}
 where we use \textbf{quotation} (written as $\bracket{e}$) which constructs a code), and
 \textbf{anti-quotation} (written as $\escape{e}$) which splices a code into another code.
-By executing an expression \lstinline[style=ocaml]{<fun x -> ~(spower 5 <x>)>}, we get
-a code \lstinline[style=ocaml]{<fun x -> x * x * x * x * x * 1>}.
-The generated code can be executed within the language
-by \textbf{run} (written as $\run{e}$), for instance,
-\lstinline[style=ocaml]{run <fun x -> ~(spower 5 <x>)>} would yield an ordinary function
+By executing an expression \lstinline[style=ocaml]{<fun x -> ~(spower 5 <x>)>} yields the code \lstinline[style=ocaml]{<fun x -> x * x * x * x * x * 1>}.
+This generated code can be executed within the language
+by \textbf{run} (written as $\run{e}$). For instance,
+\lstinline[style=ocaml]{run <fun x -> ~(spower 5 <x>)>} would produce an ordinary function equivalent to
 \lstinline[style=ocaml]{fun x -> x * x * x * x * x * 1}.
 While the computation above demonstrates how MSP can eliminate the run-time overhead,
-the result is not fully optimal, since it has a redundancy \verb| ... * 1|.
-Although modern compilers can eliminate simple redundancies like this,
-we cannot expect that all these redundancies can be eliminated completely, as
-we often need domain-specific knowledge to do it, which is the very reason why we use
+the result is not fully optimal, as there remains a redundant \verb| ... * 1| operation.
+Although modern compilers can eliminate such simple redundancies,
+it is often not feasible to remove all redundant operations without domain-specific knowledge, which underscores why we use
 MSP languages.
 
 While code generation enables the creation of optimized, specialized program variants,
-\textbf{code analysis} allows for the inspection and transformation of code structures,
-making programs more adaptable and capable of runtime optimization.
-Combining these capabilities, however, has remained a challenge due to the complexities
+\textbf{code analysis} allows for the inspection and transformation of code structures
+to enhance adaptability and enable runtime optimizations.
+Combining these capabilities, however, has remained significant challenges due to the complexities
 involved in maintaining type safety and hygiene during runtime transformations.
 
 In this paper, we present \mayu, a novel MSP language that aims
-to integrate generative and analytical capabilities for runtime metaproramming in a type-safe framework.
+to integrate generative and analytical capabilities for runtime metaproramming within a type-safe framework.
 {\mayu} extends the traditional MSP paradigm by incorporating advanced features such as
 \textbf{let polymorphism}, \textbf{environment classifiers}, and the \textbf{run primitive},
 facilitating sophisticated runtime transformations while maintaining rigorous type safety.
@@ -83,15 +81,15 @@ against code patterns such as \lstinline[style=ocaml]{<!x * 0>}, and then return
 the arguments of the multiplication is \verb|0| or \verb|1|.
 (Later we will explain the code in detail.)
 For instance,
-\lstinline[style=ocaml]{opt <2 * ((3 * 1) * (4 * 1))>} evaluates to \lstinline[style=ocaml]{<2 * (3 * 4)>}, which showws that
-deep occurrences of $1$ may be eliminated.
-We can combine \verb|opt| with \verb|spower| to obtain an optimized code.
+\lstinline[style=ocaml]{opt <2 * ((3 * 1) * (4 * 1))>} evaluates to \lstinline[style=ocaml]{<2 * (3 * 4)>}, which shows that
+deeply nested occurrences of $1$ may be eliminated.
+Furthermore, we can combine \verb|opt| with \verb|spower| to obtain an optimized code.
 For instance,
 \lstinline[style=ocaml]{<fun x -> ~(opt (spower 5 <x>))>} evaluates to
 code \lstinline[style=ocaml]{<fun x -> x * x * x * x * x>},
-showing that \verb|opt| works for an open code (a code with free variables).
+showing that \verb|opt| effectively handles an open code (a code with free variables).
 
-Pattern matching for codes has a potential risk of the scope extrusion problem.
+While optimizing generated code can yield significant improvements, using pattern matching for codes has a potential risk of the scope extrusion problem.
 Suppose we can extract the body of a lambda abstraction in the code as follows:
 \begin{lstlisting}[style=ocaml]
 let match_wrong expr1 = 
@@ -118,10 +116,9 @@ For instance,
 evaluating \lstinline[style=ocaml]{match_ok <fun a -> a + 7>} yields \lstinline[style=ocaml]{<3 + 7>},
 which does not have \verb|a| freely.
 
-Based on the idea, Stucki and others proposed a statically typed language that have
+Based on the idea of Stucki and others, we have adopted the surface-language syntax from their statically typed language, which have
 generative and analytical features for compile-time metaprogramming 
-\cite{DBLP:conf/gpce/StuckiBO21}
-from which we have borrowed the surface-language syntax.
+\cite{DBLP:conf/gpce/StuckiBO21}.
 A fundamental difference between their language and ours lies in the type systems.
 Since \mayu\ is a language for run-time metaprogramming which has the \verb|run| primitive,
 a way more involved type-theoretic tool is needed to ensure static type safety for \mayu, 
@@ -153,7 +150,7 @@ open-code manipulation,
 run-time code generation, and
 ML-style let polymorphism.
 \item We design a type system for {\mayu} and prove its type safety.
-\item A proof-of-concept implementation for {\mayu} is given.
+\item We provide a proof-of-concept implementation for {\mayu}.
 \end{itemize}
 
 The rest of this paper is organized as follows.
