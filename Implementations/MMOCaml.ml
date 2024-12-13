@@ -418,3 +418,23 @@ and
       match0(ValCode(ValFun1("f", ValFun1("x",ValApp1(ValVar1("f"),ValVar1("x"))))))(PCode(PFun("y", PFun("z", PHOV("g", ["y"; "z"])))))//match <fun f -> fun x -> f x> with <fun y -> fun z -> $g(y,z)>//[ g -> (fun y -> fun z -> <~y ~z>) ]
       exp0 = Match ((Code(Fun1("x", Pair1(Var1("x"), IntCons1(1))))), [(PCode(PFun("y", PHOV("f",["y"])))),(App0(Var0("f"), Code(IntCons1(2))))]) //match <fun x -> (x,1)> with
       |<fun y -> $f(y)> -> f <2>*)
+      (*      Let("opt1",Fix(Fun("opt1",Fun("expr1",Match(Var("expr1"),([(PCode(PTimes(PHOV("x",[]),PIntCons(0))), Code(IntCons(0)));
+      (PCode(PTimes(PIntCons(0),PHOV("y",[]))),Code(IntCons(0)));
+      (PCode(PTimes(PHOV("x",[]),PHOV("y",[]))),Code(Times(Splice(App(Var("opt1"),Var("x"))),
+      Splice(App(Var("opt1"),Var("y"))))))], Var("expr1")))))),
+      Let("opt",Fun("expr",Match(Var("expr"),
+      ([PCode(PFun("x",PHOV("f",["x"]))),
+      Code(Fun("x",Splice(App(Var("opt1"),App(Var("f"),Code(Var("x")))))))],Var("expr")))),
+      App(Var("opt"),Code(Fun("x",Times(Times(Var("x"),Var("x")),
+      Times(IntCons(0),Var("x"))))))))*)
+      (*fix (fun opt1 (expr1) -> 
+      match expr1 with 
+      | <$x * 0>  ->  <0> 
+      | <0 * $y>  ->  <0> 
+      | <$x * $y>  ->  <~(opt1 x) * ~(opt1 y)> 
+      | _ -> expr1)
+      
+      let opt  (expr : <int -> int>) =
+      match expr with 
+      | <fun x -> $f(x)> -> <fun x -> ~(opt1 (f<x>))>)*)
+      

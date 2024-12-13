@@ -16,7 +16,8 @@ type
 and   
   value0 = 
   | ValInt0 of int 
-  | ValFun0 of string * exp0 * env
+  | ValFun0 of string * exp * env
+  | ValFix0 of string * string * exp * env
   | ValPair0 of value0 * value0
   | ValCode0 of value1 
 
@@ -68,6 +69,7 @@ and
   case = pattern * exp 
 and 
   caseList = case list 
+and  
   exp_match_cases = (caseList * exp) (*exp0 is final case(failure case) when it can't match with any pattern we evaluate exp0*) (*include empty, list of one elements and so on*)
   (* | Empty                 (*  *)
   | Com of case * caseList   (*type term = Plus of term * term
@@ -76,11 +78,13 @@ and
   case1 = pattern * value1
 and 
   caseList1 = case1 list 
+and 
   value1_match_cases = (caseList1 * value1)
 and 
   casei = pattern * valuei
 and 
   caseListi = casei list 
+and 
   valuei_match_cases = (caseListi * valuei)
 and
   env = (string * value0) list

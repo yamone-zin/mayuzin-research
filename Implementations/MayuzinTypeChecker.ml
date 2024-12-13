@@ -1,5 +1,6 @@
-open MayuzinSyntax
 open Mayuzin
+open MayuzinSyntax
+
 
 type ty = TInt |TArrow of ty * ty |TPair of ty * ty |TCode of ty |TVar of string(*this is the type var alpha*)
 type poly = TMono of ty |TForall of string * poly
@@ -102,8 +103,9 @@ let rec tcheckargs t_f xList te= (*check t_f(it's type) and type of xList*)
     | (TArrow(TCode(t1),t2), x::xl) -> (*type of f in te TCode(t1) is the type of argument *)(*t1 = TInt and t2 = TCode(TPair(TInt, TInt))*)
         let tau = lookup x te in   
         let t3 = snd(decompose tau) in
-        let _ = unify [(t1,t3)] in
-        tcheckargs t2 xl te
+        let theta = unify [(t1,t3)] in
+        let t4 = subst_ty theta t2 in 
+        tcheckargs t4 xl te
     | _ -> failwith "checking the type of arguments of xlist"
 
 let rec tcheckcases t1 caseList t_res te i =
@@ -230,17 +232,11 @@ and
                       let t1 = tcheckpat te p1 i in 
                       let t2 = tcheckpat te p2 i in 
                       TPair(t1,t2)
-
-          | PLet(x,p1,p2) -> 
-                      let tau1 = lookup x te in (*t1 is polytype we need to decompose this to change it to monotype*)
-                      let t1 = snd(decompose tau1) in (*snd for sencond element of the pair value*)
-                      let t2 = tcheckpat te p1 i in (*t2 is monotype*)
-                      let _  = unify [(t1,t2)] in 
-                      tcheckpat te p2 i
           
           | PFix(p1) -> 
                   let t1 = tcheckpat te p1 i in 
-                  match t1 with
+                  begin 
+                      match t1 with
                         | TArrow(t10,t11) -> 
                           let theta = unify [(t10,t11)] in 
                           subst_ty theta t11   

@@ -46,6 +46,7 @@ let rec exp_to_value0 e =
     | Fun(x, e1) -> ValFun0(x,e1,emptyenv())
     |_ -> failwith ("failwith changing to value")
 and 
+
  exp_to_value1 e = 
   match e with 
    | Var(x) -> ValVar1(x)
@@ -72,13 +73,12 @@ and
     | Code(e2) -> ValCodei(exp_to_valuei e2 (i+1))
     | Splice(e1) -> 
       if i = 2 then ValSplice1(exp_to_value1 e1) 
-      else if i > 2 then ValSplicei(exp_to_valuei e1 (i-1) 
+      else if i > 2 then ValSplicei(exp_to_valuei e1 (i-1)) 
       else failwith ("stage less than 2 is not allowed in valuei")
     | App(e1, e2) -> ValAppi (exp_to_valuei e1 i, exp_to_valuei e2 i)
     | Pair(e1, e2) -> ValPairi (exp_to_valuei e1 i, exp_to_valuei e2 i)
     | Let(x,e1,e2) -> ValLeti (x, exp_to_valuei e1 i, exp_to_valuei e2 i) 
     | Match(e1,(caseListi,e2)) -> ValMatchi(exp_to_valuei e1 i,(List.map (fun(pattern,exp)-> (pattern, (exp_to_valuei exp i))) caseListi,exp_to_valuei e2 i))
-    | _ -> failwith ("fail with exp to vi")
 
 let rec insert_splice value1 env = (*env is rho*)(*downarrow function*)
   match value1 with 
@@ -184,7 +184,7 @@ let rec freeVar v1rho list= (*list for bound vars*)
     | ValFun1(x,v11) -> freeVar v11 (x::list)
     | ValFix1(v11) -> freeVar v11 list
     | ValCode1(v21) -> freeVari v21 list 
-    | ValMatch1(v11,(caseList1,v12)) -> freeVar v11 list @ (List.fold_left (fun var_list (pattern,value1)-> var_list @ freeVar value1 list)) [] caseList1 @ freeVar v12 list)(*: (string list -> case1 -> string list) -> string list-> case1 list -> string list = <fun>*)(*list.fold_left used to traverse a list from left to right and here list is caseList1 and we will get the list of freeVar from caseList1*)
+    | ValMatch1(v11,(caseList1,v12)) -> freeVar v11 list @ (List.fold_left (fun var_list (pattern,value1)-> var_list @ freeVar value1 list)) [] caseList1 @ freeVar v12 list(*: (string list -> case1 -> string list) -> string list-> case1 list -> string list = <fun>*)(*list.fold_left used to traverse a list from left to right and here list is caseList1 and we will get the list of freeVar from caseList1*)
     | ValApp1(v11,v12) -> freeVar v11 list @ freeVar v12 list (*combine two list*)
     | ValPair1(v11,v12) -> freeVar v11 list @ freeVar v12 list 
     | ValLet1(x,v11,v12) -> freeVar v11 list @ freeVar v12 (x::list)
@@ -204,7 +204,7 @@ and
     | ValCodei(v21) -> freeVari v21 list 
     | ValSplice1(v11) -> freeVar v11 list 
     | ValSplicei(vi1) -> freeVari vi1 list
-    | ValMatchi(v11,(caseListi,v12)) -> freeVari v11 list @ (List.fold_left (fun var_list (pattern,value1)-> var_list @ freeVari value1 list)) [] caseListi @ freeVari v12 list)(*: (string list -> case1 -> string list) -> string list-> case1 list -> string list = <fun>*)(*list.fold_left used to traverse a list from left to right and here list is caseList1 and we will get the list of freeVar from caseList1*)
+    | ValMatchi(v11,(caseListi,v12)) -> freeVari v11 list @ (List.fold_left (fun var_list (pattern,value1)-> var_list @ freeVari value1 list)) [] caseListi @ freeVari v12 list (*: (string list -> case1 -> string list) -> string list-> case1 list -> string list = <fun>*)(*list.fold_left used to traverse a list from left to right and here list is caseList1 and we will get the list of freeVar from caseList1*)
     | ValAppi(v11,v12) -> freeVari v11 list @ freeVari v12 list (*combine two list*)
     | ValPairi(v11,v12) -> freeVari v11 list @ freeVari v12 list 
     | ValLeti(x,v11,v12) -> freeVari v11 list @ freeVari v12 (x::list)
@@ -250,6 +250,10 @@ and
                | ValFun0(x,body,env1) ->
                   let env2 = (ext env1 x arg) in
                   eval0 body env2
+               | ValFix0(a,b,body,env1) -> 
+                  let env2 = (ext env1 b arg) in 
+                  let env3 = (ext env2 a funpart) in
+                  eval0 body env3
                | _ -> failwith "eval0 application" 
               end
 
@@ -277,10 +281,8 @@ and
             let value1 = eval0 exp1 env in (*here value1 must be lambda a.e*)
             begin    
               match value1 with
-                | ValFun0 (x, body, env1) ->
-                  let value2 = eval0 body env1 in
-                  let env2 = ext env1 x value2 in
-                  eval0 body env2
+                | ValFun0 (a, Fun(b,body), env1) ->
+                  ValFix0 (a,b,body,env1)
                 | _ -> failwith "Fix must be applied to a function"
               end
 
@@ -348,7 +350,7 @@ and
      let v0 = eval0 exp0 env in (*return value of evali must be a term not value0*)
      begin 
        match v0 with (* v0 = <value1> ->Splice(v0) -> value1*)
-       | ValCode(value1) -> value1 
+       | ValCode0(value1) -> value1 
        | _ -> failwith ("fail with splice")
      end 
 
@@ -395,8 +397,8 @@ evali exp env i =
       ValFixi (valuei)
 
    | Match(exp1, (caseList, default_exp)) -> 
-     let valuei = eval1 exp1 env in  
-     let valuei_match_cases = (List.map(fun(pattern, exp2) -> (pattern, evali exp2 env)) caseList, evali default_exp env) in 
+     let valuei = evali exp1 env i in  
+     let valuei_match_cases = (List.map(fun(pattern, exp2) -> (pattern, evali exp2 env i)) caseList, evali default_exp env i) in 
      ValMatchi (valuei, valuei_match_cases)
 
    | Code(exp1) -> 
@@ -413,7 +415,7 @@ evali exp env i =
    else failwith "The stage less than 2 in evali is not allowed."
 and 
 match0 v0 p = 
-  match (v0,p0) with 
+  match (v0,p) with 
    | (v0,PVar(x)) -> (*for this case ext the env with x,v0 and return env*)
       let env1 = emptyenv() in
       Some (ext env1 x v0) (*Some and None for success and fail*)
@@ -433,7 +435,7 @@ match0 v0 p =
       end
 
    | (ValCode0(v1), PCode(pattern1)) -> (*here it's sure that vo is code of v1 we don't need some case*)
-      match1 v1 pattern (emptyenv())
+      match1 v1 pattern1 (emptyenv())
 
    | _ -> None       
 and 
@@ -498,15 +500,6 @@ and
 
         | (ValFix1(v11), PFix(pattern1)) ->
           match1 v11 pattern1 env 
-
-        | (ValLet1(a,v11,v12), PLet(x,pattern1,pattern2)) -> 
-          let m1 = match1 v11 pattern1 env in
-          let m2 = match1 v12 pattern2 (ext env a (x)) in  
-          begin 
-            match(m1,m2) with 
-              |(Some(env1),Some(env2)) -> Some (union env1 env2)
-              | _ -> None
-          end
         
         | (v1, PHOV(f, xlist)) -> 
           let v1rho = apply env v1 [] in (*calculate v1 rho with apply fun and bound with new var*)
@@ -586,16 +579,51 @@ matchi vi p env =  (*here env is not standard one this is rho reverse map env*)
           matchi v11 pattern1 env 
 
         | (ValFixi(v11), PFix(pattern1)) ->
-          matchi v11 pattern1 env 
-
-        | (ValLeti(a,v11,v12), PLet(x,pattern1,pattern2)) -> 
-          let m1 = matchi v11 pattern1 env in
-          let m2 = matchi v12 pattern2 (ext env a (x)) in  
-          begin 
-            match(m1,m2) with 
-              |(Some(env1),Some(env2)) -> Some (union env1 env2)
-              | _ -> None
-          end                                          
+          matchi v11 pattern1 env                                          
 
         |_ -> None
-  
+(*examples (1)  Let("opt1",Fix(Fun("opt2",Fun("expr1",Match(Var("expr1"),([(PCode(PTimes(PHOV("x",[]),PIntCons(0))), Code(IntCons(0)));
+      (PCode(PTimes(PIntCons(0),PHOV("y",[]))),Code(IntCons(0)));
+      (PCode(PTimes(PHOV("x",[]),PHOV("y",[]))),Code(Times(Splice(App(Var("opt2"),Var("x"))),
+      Splice(App(Var("opt2"),Var("y"))))))], Var("expr1")))))),
+      Let("opt",Fun("expr",Match(Var("expr"),
+      ([PCode(PFun("x",PHOV("f",["x"]))),
+      Code(Fun("x",Splice(App(Var("opt1"),App(Var("f"),Code(Var("x")))))))],Var("expr")))),
+      App(Var("opt"),Code(Fun("x",Times(Times(Var("x"),Var("x")),
+      Times(IntCons(0),Var("x"))))))))  =>
+      Let opt1 = fix (fun opt2 (expr1) -> 
+      match expr1 with  
+      | <$x * $y>  -> match (opt2 x, opt2 y) with 
+                        | (<0>, x) -> <0>
+                        | (y, <0>) -> <0>
+                        | (x, y) -> <~x * ~y> 
+                        | _ -> expr1 
+      | _ -> expr1)
+      
+      Let opt  (expr : <int -> int>) =
+      match expr with 
+      | <fun x -> $f(x)> -> <fun x -> ~(opt1 (f<x>))>)
+      
+(2) Let("code", Code(Fun("x",Times(Times(Times(Times(Times(Var("x"), Var("x")), Var("x")), Var("x")), Var("x")), IntCons(1)))),
+    Match(Var("code"),([(PCode(PFun("y",PTimes(PHOV("f",["y"]),PIntCons(0)))),Code(Fun("y",IntCons(0))));
+    (PCode(PFun("y",PTimes(PHOV("f",["y"]),PIntCons(1)))),Code(Fun("y",Splice(App(Var("f"),Code(Var("y")))))))],Var("code")))) =>
+    
+    let code = <fun x -> x * x * x * x * x * 0/1> in 
+    match code with
+      | <fun y -> $f(y) * 0> -> <fun y -> 0>	 //no redundancy 	
+      | <fun y -> $f(y) * 1> -> <fun y -> ~(f <y>)>
+      | _ -> code  
+
+(3) let power = fix (fun power (x: <int>) (n: int) -> 
+if n = 0 then <1> 
+else <~x * ~(power x (n - 1))>)
+<fun x -> ~(power <x> 5)> => Let("power", )
+ *) 
+ (*Let("opt1",Fix(Fun("opt2",Fun("expr1",Match(Var("expr1"),
+ ([(PCode(PTimes(PHOV("x",[]),PHOV("y",[]))), Match(Pair(App(Var("opt2"),Var("x")),App(Var("opt2"),Var("y"))),
+ ([(PPair(PCode(PIntCons(0)),PVar("x")),Code(IntCons(0)));(PPair(PVar("y"), PCode(PIntCons(0))),Code(IntCons(0)));(PPair(PVar("x"),PVar("y")), Code(Times(Splice(Var("x")),Splice(Var("y")))))],Var("expr1"))))], Var("expr1")))))),
+      Let("opt",Fun("expr",Match(Var("expr"),
+      ([PCode(PFun("x",PHOV("f",["x"]))),
+      Code(Fun("x",Splice(App(Var("opt1"),App(Var("f"),Code(Var("x")))))))],Var("expr")))),
+      App(Var("opt"),Code(Fun("x",Times(Times(Var("x"),Var("x")),
+      Times(IntCons(0),Var("x"))))))))  *)   
