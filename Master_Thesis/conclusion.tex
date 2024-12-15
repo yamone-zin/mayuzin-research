@@ -1,12 +1,12 @@
 \chapter{Conclusion}\label{chap:conclusion}
 
-This paper has presented {\mayu}, a new multi-stage programming language that successfully integrates both generative and analytical metaprogramming capabilities while maintaining type safety. Our work makes several contributions:
+We have presented {\mayu}, a new multi-stage programming language that successfully integrates both generative and analytical metaprogramming capabilities while maintaining type safety. Our work makes several contributions:
 
-First, we have shown the feasibility of combining code generation and code analysis in a unified framework while preserving type safety and hygiene. The runtime analysis framework, based on pattern matching, enables code inspection and transformation with static guarantees. This addresses a gap in multi-stage programming theory, where foundations for code analysis have received limited attention.
+First, we have demonstrated how a unified approach can combine runtime code generation and analysis. Based on pattern matching, the analysis framework enables code inspection and transformation with static guarantees. This addresses a gap in multi-stage programming theory, where foundations for code analysis have received limited attention.
 
-Second, the integration of let polymorphism within the multi-stage setting, built on the Hindley-Milner type system, provides a type system that accommodates generative  metaprogramming. The support for manipulation of open codes maintains type safety in this extended setting, showing the compatibility of code manipulation with static type checking.
+Second, the integration of let polymorphism within the multi-stage setting, built on the Hindley-Milner type system, provides a type system that accommodates generative metaprogramming. The support for manipulating open codes maintains type safety in this extended setting, showing the compatibility of code manipulation with static type checking.
 
 Third, we have shown through practical examples that {\mayu}'s unified approach to metaprogramming facilitates efficient domain-specific optimizations. The ability to eliminate redundant computations in generated numerical code illustrates how combining generative and analytical capabilities can lead to more effective program transformations.
 
-The type safety proof for our system establishes the theoretical soundness of these mechanisms. Our formal treatment serves as a basis for further research, and our implementation demonstrates the feasibility of these concepts in a practical programming language.
+The type safety proof for our system establishes the theo- retical soundness of these mechanisms. Our formal treatment serves as a basis for further research, and our implementa- tion will provides evidence of its practicality. This foundation sets the stage for future exploration into broader applications of multi-stage metaprogramming, particularly in domains requiring dynamic code analysis and optimization.
 

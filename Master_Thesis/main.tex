@@ -1,4 +1,4 @@
-\documentclass[a4paper]{article}
+\documentclass[a4paper,11pt]{report}
 
 \usepackage[english]{babel}
 \usepackage[utf8]{inputenc}
@@ -60,6 +60,23 @@ MAYUZIN: Runtime Generative and Analytical Metaprogramming
   \textbf{Abstract}
 \end{center}
 
-\input{abstract.tex}
+\input{abstract}
+
 \thispagestyle{empty}
+\newpage
+
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+
+\pagebreak \setcounter{page}{1}
+\pagenumbering{arabic}
+
+\input{conclusion}
+\input{acknowledgments}
+%\newpage
+%\addcontentsline{toc}{chapter}{\numberline{}Bibliography}
+%\bibliography{bibliography}
+%\bibliographystyle{plain}
+
 \end{document}
