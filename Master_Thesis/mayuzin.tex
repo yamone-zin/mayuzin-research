@@ -1,0 +1,83 @@
+\chapter{The Language \mayu}\label{chap:Mayuzin}
+We introduce {\mayu}, a language for runtime code generation and code analysis.
+
+\section{Syntax }\label{sec:syntax}
+
+We assume that 
+\textrm{Var} (ranged over by $a$)
+\textrm{PatVar} (ranged over by $x$ and $f$), and
+\textrm{Int} (ranged over by $n$), resp. are mutually disjoint sets of 
+variables, pattern variables, and integers, respectively.
+
+\begin{figure*}[t]
+\begin{eqnarray*}
+e & ::= & a \mid n \mid \fun{a}{e} \mid \app{e}{e} \mid  \add{e}{e} \mid \mul{e}{e} \mid \fix{e} \mid \pair{e}{e} \mid \Let{a}{e}{e} \mid \\ && \ematch{e}{(\mid \case{p}{e} \mid ... \mid  \case{p}{e} \mid \case{\_}{e} )} \mid \bracket{e} \mid \escape{e}\\
+v^0 & ::= & \phantom{a} \mid n \mid \fun{a}{e} \mid \pair{v^0}{v^0} \mid \bracket{v^1}\\
+v^1 & ::= & a \mid n \mid \fun{a}{v^1} \mid \app{v^1}{v^1} \mid  \add{v^1}{v^1} \mid \mul{v^1}{v^1} \mid \fix{v^1} \mid \pair{v^1}{v^1} \mid \\ && \ematch{v^1}{(\mid \case{p}{v^1} \mid ... \mid  \case{p}{v^1} \mid \case{\_}{v^1})}\mid \bracket{v^2} \mid \Let{a}{v^1}{v^1} \\
+v^i & ::= & a \mid n \mid \fun{a}{v^i} \mid \app{v^i}{v^i} \mid  \add{v^i}{v^i} \mid \mul{v^i}{v^i} \mid \fix{v^i} \mid \pair{v^i}{v^i} \mid \\ && \ematch{v^i}{(\mid \case{p}{v^i} \mid ... \mid  \case{p}{v^i} \mid \case{\_}{v^i} )} \mid \bracket{v^{i+1}} \mid \escape{v^{i-1}} \mid \Let{a}{v^i}{v^i}\\
+p & ::= & x \mid n \mid \fun{x}{p} \mid \app{p}{p} \mid  \add{p}{p} \mid \mul{p}{p} \mid \fix{p}  \mid \pair{p}{p} \mid \bracket{p} \mid \escape{p} \mid \hop{f}(x,\cdots,x)
+\end{eqnarray*}
+\caption{Syntax of \mayu} \label{fig:syntax}
+\end{figure*}
+
+Fig.~\ref{fig:syntax} defines the syntax of \mayu\ where
+$e$ denotes an expression, 
+$v^0$ denotes a level-$0$ value,
+$v^1$ denotes a level-$1$ value,
+$v^i$ denotes a value at level $2$ or more.
+%
+
+\mayu is a multi-level language supporting arbitrary levels of staging. This extension enables flexibility in generating and analyzing code across multiple levels, compared to the traditional two-stage programming model.
+
+An expression is either a variable $a$, an integer constant 
+$n$,
+lambda abstraction $\fun{a}{e}$, 
+application $\app{e}{e}$,
+arithmetic operations $\add{e}{e}$ and $\mul{e}{e}$,
+a fixed-point operator $\fix{e}$,
+a pair expression $\pair{e}{e}$,
+a let expression, 
+a match expression,
+a bracket expression $\bracket{e}$,
+an escape expression $\escape{e}$.
+%
+In a match expression, $\case{p}{e}$ denotes a case where
+$p$ is a pattern to be matched, and if it succeeds, its body $e$ is executed.
+We assume that all match expressions has the last case $\case{\_}{e}$
+as the last one, which always succeeds in pattern matching.
+
+A level-$0$ value $v^0$ is ordinary values in lambda calculus with a code value $\bracket{v^1}$,
+while a level-$1$ value $v^1$ extends level-$0$ values to include applications, arithmetic operations, fixed-point operators, pairs, match expressions, code values$\bracket{v^2}$ and let expressions.
+Level-$i$ values $v^i$ ($i \geq 2$) generalized level-$1$ values to support code values $\bracket{v^{i+1}}$ and escape $\escape{v^{i-1}}$ to allow transitioning between levels.
+This hierarchy ensures consistency across stages, supporting advanced multi-level metaprogramming. 
+
+Our language has standard patterns such as
+a pattern variable $x$,
+an integer pattern $n$, and
+a pair pattern $\pair{p}{p}$ as well as 
+a code pattern $\bracket{p}$.
+For the pattern $p$ in $\bracket{p}$, 
+not only the standard patterns are allowed, but also
+other patterns such as $\fun{x}{p}$, $\fix{p}$, $\app{p}{p}$, $\Let{x}{p}{p}$,
+and $\hop{f}(x,\cdots,x)$ may be used.
+For particular interest is the pattern $\hop{f}(x_1,\cdots,x_n)$ where
+$f$ is a higher-order pattern variable,
+and $x$ is a first-order pattern variable.
+This pattern matches with any value provided its free variables are
+$x_1,\cdots,x_n$ at most.
+For instance,
+$\bracket{\fun{x}{\hop{f}(x)}}$ is a code pattern
+in which a higher-order pattern variable $f$ is used with a
+parameter $x$. This pattern matches any values in the form
+$\bracket{\fun{a}{e}}$ even if $e$ contains the variable $a$ freely.
+On the other hand, the pattern
+$\bracket{\fun{x}{\hop{f}()}}$ does not match with the value
+$\bracket{\fun{a}{a + 3}}$, since
+the value matched against $f$ is $a+3$,
+which contains $a$ freely, while
+the corresponding pattern variable $x$ is not specified as a
+parameter of $f$.
+%
+When a higher-order pattern variable has no parameters, we
+omit the parentheses, namely, $\$ f$ denotes $\hop{f}()$.
+

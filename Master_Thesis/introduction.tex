@@ -1,0 +1,32 @@
+\chapter{Introduction}\label{chap:introduction}
+
+Multi-stage programming (MSP) has emerged as a powerful paradigm for program generation and manipulation,
+enabling programmers to write code that generates, analyzes, and executes code at different
+stages \cite{DBLP:journals/tcs/TahaS00,DBLP:conf/esop/CalcagnoMT04}. 
+Originating from partial evaluation and runtime code generation systems \cite{DBLP:books/daglib/0072559},
+MSP empowers developers with explicit control over the timing of code generation and execution
+through staging annotations.
+This explicit control is key to improving performance and reducing runtime overhead,
+making MSP a significant advancement in modern programming methodologies.
+
+This work introduces \mayu, a novel MSP language that integrates both generative and analytical metaprogramming capabilities while maintaining rigorous type safety. Unlike existing MSP frameworks, which predominantly focus on generative metaprogramming, \mayu\ fills the theoretical gap in supporting code analysis. Our language introduces several key features, including:
+\begin{itemize}
+    \item A code analysis framework leveraging pattern matching for code inspection and transformation.
+    \item Integration of ML-style let polymorphism within the multi-stage setting, inspired by the Hindley-Milner type system.
+    \item Support for manipulation of open codes, enabling the generation of efficient, type-safe programs.
+\end{itemize}
+\mayu's unified approach addresses significant challenges in combining runtime code generation and analysis, offering new possibilities for domain-specific optimizations and rigorous proof of type safety.
+
+The contributions of this work include:
+\begin{itemize}
+    \item We introduce \mayu, an innovative MSP language that integrates generative and analytical metaprogramming. By supporting open-code manipulation and runtime code generation with ML-style let polymorphism, {\mayu} addresses critical gaps in existing MSP frameworks.
+    \item We propose a comprehensive type system tailored for \mayu, ensuring type safety across multiple stages of computation. Our approach not only preserves static guarantees but also facilitates code transformations securely.
+    \item We implement a proof-of-concept for \mayu, demonstrating its practical utility in enabling advanced program optimizations and runtime code analyses. This implementation underscores the feasibility of \mayu’s approach in real-world scenarios.
+\end{itemize}
+The rest of this thesis is organized as follows:\\
+\textbf{Chapter 2} provides background on multi-stage programming, highlighting its limitations and the motivation for developing \mayu.\\
+\textbf{Chapter 3} introduces the syntax, semantics, and key features of \mayu, with examples to illustrate its capabilities.\\
+\textbf{Chapter 4} presents the type system, including proofs of key properties like soundness and progress.\\
+\textbf{Chapter 5} demonstrates practical applications, such as optimizing runtime code and eliminating redundant computations.\\
+\textbf{Chapter 6} concludes with a summary of contributions and future directions for multi-stage metaprogramming.
+

@@ -4,6 +4,12 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath}
 \usepackage[top = 2in, left = 1in]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\lstdefinestyle{ocaml}{ % style for listings
+  language=[Objective]caml, xleftmargin=100pt
+}
+
 \begin{document}
 
 \begin{center}
@@ -72,11 +78,15 @@ MAYUZIN: Runtime Generative and Analytical Metaprogramming
 \pagebreak \setcounter{page}{1}
 \pagenumbering{arabic}
 
+\input{introduction}
+\input{background}
+\input{mayuzin}
 \input{conclusion}
 \input{acknowledgments}
-%\newpage
-%\addcontentsline{toc}{chapter}{\numberline{}Bibliography}
-%\bibliography{bibliography}
-%\bibliographystyle{plain}
+
+\newpage
+\addcontentsline{toc}{chapter}{\numberline{}Bibliography}
+\bibliography{bibliography}
+\bibliographystyle{plain}
 
 \end{document}
