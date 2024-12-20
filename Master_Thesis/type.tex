@@ -1,0 +1,258 @@
+\chapter{Type System}\label{chap:type}
+This section presents a type system for \mayu, which is based on
+the type system for implicit classifiers by Calcagno, Moggi and Taha
+\cite{DBLP:conf/esop/CalcagnoMT04}.
+We extend it to support code analysis,
+namely, code-level pattern matching.
+The calculus for implicit classifiers 
+is a proper subset of
+the one for environment classifiers \cite{DBLP:conf/popl/TahaN03}.
+Whereas both systems enjoy type soundness,
+the latter is too expressive to enjoy the principal
+type property, that would destroy the big merit of ML-like languages.
+
+%\subsection{Implicit environment classifiers}
+
+An environment classifier (a classifier for short)
+is an abstract notion of a typing environment,
+which corresponds to a level or a stage. Namely, a sequence of
+classifiers $\gamma_1 \gamma_2 \gamma_3$ denotes the level-$3$ world,
+whose first successor is classified by $\gamma_1$, and the next
+one by $\gamma_2$, and so on. In other words, each single classifier
+corresponds to advancing one level. In this paper, we consider only
+level-$0$ world, denoted by an empty sequence $\present$, and 
+level-$1$ world, denoted by a single classifier $\gamma$ or $\gamma_i$.
+
+In ML-family languages, we distinguish monotypes (ranged over by $t$), and
+polytypes (ranged over by $\tau$). The former does not invole universal
+quantifiers, while the latter may have a sequence of universal quantifiers
+at the outermost position.  
+
+The syntax of
+a stage (a sequence of classifiers),
+a monotype (a monomorphic type), and a polytype (a polymorphic 
+type) are defined as follows:
+
+\begin{eqnarray*}
+t &::= & \Int \mid  t \to t  \mid \pair{t}{t} \mid \bracket{t} \mid \alpha\\ %alpha is the type var
+\tau & ::= & t \mid \forall\alpha. \tau % alpha is type var and tau is the return type
+\end{eqnarray*}
+
+Most types are standard except the code type $\codeT{t}{\gamma}$,
+which is the type for code values of type $t$ whose stage is $\Gamma$.
+
+Fig.~\ref{fig:typing_pattern} defines the type sytsem for \mayu.
+
+\begin{figure*}
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^i   n : \Int$} % Int is the type of constant \vdash is for |-
+\end{prooftree}
+\center{\textsc{(T-Int)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ a : ^i \tau \in \Gamma $}
+\AxiomC{$ t = \inst{\tau} $}
+ % While we don't need the assumption
+\BinaryInfC{$ \Gamma \vdash ^i a : t $} 
+\end{prooftree}
+\center{\textsc{(T-Var)}}
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma, a : ^i t_1 \vdash ^i e : t_2 $} % \vdash is for |-
+\UnaryInfC{$\Gamma \vdash ^i \fun{a}{e} : t_1 \to t_2  $}
+\end{prooftree}
+\center{\textsc{(T-Fun)}}
+\end{minipage}
+\newline
+\newline
+\newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  e_1 : t_2 \to t $} % \vdash is for |-
+\AxiomC{$\Gamma \vdash ^i  e_2 : t_2$}
+\BinaryInfC{$ \Gamma \vdash ^i \app{e_1}{e_2} : t$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-App)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.45\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  e_1 : \Int $} % \vdash is for |-
+\AxiomC{$\Gamma \vdash ^i  e_2 : \Int $}
+\BinaryInfC{$ \Gamma \vdash ^i \add{e_1}{e_2} : \Int$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Add)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  e_1 : \Int $} % \vdash is for |-
+\AxiomC{$\Gamma \vdash ^i  e_2 : \Int $}
+\BinaryInfC{$ \Gamma \vdash ^i \mul{e_1}{e_2} : \Int$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Mul)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.45\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  e_1 : t_1 $}
+\AxiomC{$ \Gamma \vdash ^i  e_2 : t_2 $}
+ % While we don't need the assumption
+\BinaryInfC{$ \Gamma \vdash ^i \pair{e_1}{e_2} : \pair{t_1}{t_2} $} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pair)}}
+\end{minipage}
+\newline \newline \newline
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  e : t \to t $} % \vdash is for |-
+\UnaryInfC{$ \Gamma \vdash ^i \fix{e} : t$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Fix)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^{i+1}  e : t$} % \vdash is for |-
+\UnaryInfC{$ \Gamma \vdash ^i \bracket{e} : \bracket{t}$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Code)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^{i-1}  e : \bracket{t} $} % while we don't need assumption
+\AxiomC{$ i > 0 $}
+\BinaryInfC{$ \Gamma \vdash ^i \escape{e} : t $} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Splice)}}
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i e_1 : t $} % \vdash is for |-
+\AxiomC{$ \Gamma, a :^i \forall \hat{\alpha}.t \vdash ^i e_2 : t' $}
+\AxiomC{$ \hat{\alpha} = free(t) - free(\Gamma) $}
+\TrinaryInfC{$\Gamma \vdash ^i \Let{a}{e_1}{e_2} : t'$}
+\end{prooftree}
+\center{\textsc{(T-Let)}}
+\end{minipage}
+\newline
+\newline \newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  e : t_1 $} % while we don't need assumption
+\AxiomC{$\forall j \in [1, n] \  (\emptyset \vdash ^i p_j: t_1 \dashv \Gamma_{pj} \ \land \  \Gamma,\Gamma_{pj} \vdash ^i  e_j : t \ ) $}
+\AxiomC{$ \Gamma \vdash ^i  e_{n+1} : t $}
+\TrinaryInfC{$ \Gamma \vdash ^i \ematch{e}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} : t $} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Match)}}
+\end{minipage}
+\\[10pt]
+\caption{Typing Rules} \label{fig:typing}
+\end{figure*}
+
+\begin{figure*}
+%
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^i   n : \Int \dashv \emptyset$} % Int is the type of constant \vdash is for |-
+\end{prooftree}
+\center{\textsc{(T-Pat-Int)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.3\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ x : ^i t \in \Gamma $}
+ % While we don't need the assumption
+ \AxiomC{$ i > 0$}
+\BinaryInfC{$ \Gamma \vdash ^i x : t \dashv \emptyset$} 
+\end{prooftree}
+\center{\textsc{(T-Pat-Var-Plus)}}
+\end{minipage}
+\begin{minipage}{0.22\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^0 x : t \dashv x :^0 t $} %we need to output an environment whose type is specified. so we need to specify polytype tau and its \forall\hat{\alpha}. t. the output doesn't contain gamma and all free var must be bound in hat alpha so def of ^a is only free(t)in assumption.
+\end{prooftree}
+\center{\textsc{(T-Pat-Var-0)}}
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.4\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma, x : ^i t_1 \vdash ^i p : t_2 \dashv \Gamma_p $} %\Gamma_p is the environment for the result of type checking for pattern % \vdash is for |-
+\UnaryInfC{$\Gamma \vdash ^i \fun{x}{p} : t_1 \to t_2  \dashv \Gamma_p$}
+\end{prooftree}
+\center{\textsc{(T-Pat-Fun)}}
+\end{minipage}
+\begin{minipage}{0.6\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \vdash ^i  p_1 : t_2 \to t  \dashv \Gamma_{p1}$} % \vdash is for |-
+\AxiomC{$\Gamma \vdash ^i  p_2 : t_2 \dashv \Gamma_{p2}$}
+\BinaryInfC{$ \Gamma \vdash ^i \app{p_1}{p_2} : t \dashv \Gamma_{p1},\Gamma_{p2}$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-App)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline\newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  p_1 : t_1 \dashv \Gamma_{p1}$}
+\AxiomC{$ \Gamma \vdash ^i  p_2 : t_2 \dashv \Gamma_{p2}$}
+ % While we don't need the assumption
+\BinaryInfC{$ \Gamma \vdash ^i \pair{p_1}{p_2} : \pair{t_1}{t_2} \dashv \Gamma_{p1},\Gamma_{p2}$} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Pair)}}
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  p : t \to t \dashv \Gamma_{p}$}
+ % While we don't need the assumption
+\UnaryInfC{$ \Gamma \vdash ^i \fix{p} :t \dashv \Gamma_{p}$} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-fix)}}
+\end{minipage}
+\newline
+\newline \newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  p_1 : \Int \dashv \Gamma_{p1}$}
+\AxiomC{$ \Gamma \vdash ^i  p_2 : \Int \dashv \Gamma_{p2}$}
+ % While we don't need the assumption
+\BinaryInfC{$ \Gamma \vdash ^i \add{p_1}{p_2} : \Int \dashv \Gamma_{p1},\Gamma_{p2}$} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Add)}}
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i  p_1 : \Int \dashv \Gamma_{p1}$}
+\AxiomC{$ \Gamma \vdash ^i  p_2 : \Int \dashv \Gamma_{p2}$}
+ % While we don't need the assumption
+\BinaryInfC{$ \Gamma \vdash ^i \mul{p_1}{p_2} : \Int \dashv \Gamma_{p1},\Gamma_{p2}$} %conclusion which need two assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Mul)}}
+\end{minipage}
+\newline \newline \newline
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^{i+1}  p : t \dashv \Gamma_p$} % \vdash is for |-
+\UnaryInfC{$ \Gamma \vdash ^i \bracket{p} : \bracket{t} \dashv \Gamma_p$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Code)}} %textsc is a small capital 
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \ \vdash ^{i-1}  p : \bracket{t} \dashv \Gamma_p$} % \vdash is for |-
+\AxiomC{$i > 0$}
+\BinaryInfC{$ \Gamma \vdash ^i \escape{p} : t \dashv \Gamma_p$} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Splice)}} %textsc is a small capital 
+\end{minipage}
+\newline\newline \newline
+\begin{minipage}{1\textwidth}
+\begin{prooftree}
+\AxiomC{$ \forall j \in [1,n] ( x_j : ^i t_j \in \Gamma) $}
+\UnaryInfC{$ \Gamma \vdash ^i \hop{f(x_1,...,x_n)} : t \dashv f:^{i-1}\bracket{t_1} \to ... \bracket{t_n} \to \bracket{t} $} %conclusion which need one assumption
+\end{prooftree}
+\center{\textsc{(T-Pat-Hop)}} %textsc is a small capital 
+\end{minipage}
+\\[10pt]
+\caption{Typing Rules for Patterns} \label{fig:typing_pattern}
+\end{figure*}
+
