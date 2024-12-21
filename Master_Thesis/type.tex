@@ -1,47 +1,44 @@
 \chapter{Type System}\label{chap:type}
-This section presents a type system for \mayu, which is based on
-the type system for implicit classifiers by Calcagno, Moggi and Taha
-\cite{DBLP:conf/esop/CalcagnoMT04}.
-We extend it to support code analysis,
-namely, code-level pattern matching.
-The calculus for implicit classifiers 
-is a proper subset of
-the one for environment classifiers \cite{DBLP:conf/popl/TahaN03}.
-Whereas both systems enjoy type soundness,
-the latter is too expressive to enjoy the principal
-type property, that would destroy the big merit of ML-like languages.
 
-%\subsection{Implicit environment classifiers}
+\section{Type System of \mayu}\label{sec:typesystem}
+This section introduces the type system for \mayu, which supports both code analysis, specifically code-level pattern matching, and let-polymorphism in a multi-stage programming context.
 
-An environment classifier (a classifier for short)
-is an abstract notion of a typing environment,
-which corresponds to a level or a stage. Namely, a sequence of
-classifiers $\gamma_1 \gamma_2 \gamma_3$ denotes the level-$3$ world,
-whose first successor is classified by $\gamma_1$, and the next
-one by $\gamma_2$, and so on. In other words, each single classifier
-corresponds to advancing one level. In this paper, we consider only
-level-$0$ world, denoted by an empty sequence $\present$, and 
-level-$1$ world, denoted by a single classifier $\gamma$ or $\gamma_i$.
+In ML-family languages, type systems distinguish between \textbf{monotypes} (denoted by $t$) and \textbf{polytypes} (denoted by $\tau$). Monotypes are types without universal quantifiers, while polytypes may include a sequence of universal quantifiers at the outermost position, enabling polymorphism.
 
-In ML-family languages, we distinguish monotypes (ranged over by $t$), and
-polytypes (ranged over by $\tau$). The former does not invole universal
-quantifiers, while the latter may have a sequence of universal quantifiers
-at the outermost position.  
-
-The syntax of
-a stage (a sequence of classifiers),
-a monotype (a monomorphic type), and a polytype (a polymorphic 
-type) are defined as follows:
+The syntax of monotypes (monomorphic types) and polytypes (polymorphic types) is defined as follows:
 
 \begin{eqnarray*}
-t &::= & \Int \mid  t \to t  \mid \pair{t}{t} \mid \bracket{t} \mid \alpha\\ %alpha is the type var
-\tau & ::= & t \mid \forall\alpha. \tau % alpha is type var and tau is the return type
+t & ::= & \Int \mid t \to t \mid \pair{t}{t} \mid \bracket{t} \mid \alpha \\ % alpha is the type variable
+\tau & ::= & t \mid \forall\alpha. \tau % alpha is a type variable and tau is the return type
 \end{eqnarray*}
 
-Most types are standard except the code type $\codeT{t}{\gamma}$,
-which is the type for code values of type $t$ whose stage is $\Gamma$.
+In alignment with ML-family languages, we distinguish monotypes from polytypes. Monotypes include types from the simply typed lambda calculus, the code type $\bracket{t}$, or a type variable $\alpha$. Polytypes, on the other hand, may include universal quantifiers for type variables, allowing for more flexible and reusable type definitions. Most of these types are standard, except for the code type $\bracket{t}$, which represents code fragments whose content has type $t$.
+Fig.~\ref{fig:typing} and Fig.~\ref{fig:typing_pattern} define the type system for \mayu.
 
-Fig.~\ref{fig:typing_pattern} defines the type sytsem for \mayu.
+A typing judgment for terms takes the form $\Gamma \vdash^i e : t$, where $\Gamma$ is a finite sequence of pairs in the form of $ a :^i \tau $ , which means that the variable a has the polytype $\tau$ at the stage $i$. The judgment $ \Gamma \vdash^i e : t $ means that, the term $e$ is of type $t$ under $\Gamma$ at the stage $i$.
+
+A typing judgment for a pattern $p$ takes a more involved form $\Gamma \vdash^i p : t \dashv \Gamma_p$, which means that $p$ has type $t$ at the stage $i$ under the typing environment $\Gamma$. It has $\Gamma_p$ as the last argument, which stores a binding for variables.
+
+Fig.~\ref{fig:typing} illustrates the typing rules for expressions in \mayu, providing the foundation for assigning types in the context of multi-stage programming.
+
+The first ninth rules in Fig.~\ref{fig:typing} are standard except that each judgment as well as the variable-type pair in typing contexts. The rules \textsc{T-Var} and \textsc{T-let} together allow a type variable to be polymorphic. The side condition $t = \inst{\tau}$ in \textsc{T-Var} means that the monotype $t$ is an instance of the polytype $\tau$, where the 'instance-of' relation is defined as usual. $\free{X}$ denotes the set of free type variables in $X$, where $\forall$ binds a type variable.
+
+The next two rules, \textsc{T-Code} and \textsc{T-Splice}, introduce constructs specific to multi-stage programming. \textsc{T-Code} types a code fragment $\bracket{e}$ as $\bracket{t}$, where $t$ is the type of $e$ at the next stage, ensuring type safety for code fragments.
+\textsc{T-Splice} types a spliced expression $(\escape{e})$ by extracting the type $t$ from $e$, ensuring well-formed transitions between stages.
+
+Finally, the rule \textsc{T-Match} is worth discussing, as it performs not only pattern matching for values, but also pattern matching for code values. The second assumption in this rule means that, for each case $p_j \to e_j$, the judgments $\Gamma \vdash^i p_j : t_j \dashv \Gamma_{pj}$ and $\Gamma,\Gamma_{pj} \vdash^i e_j : t_j$ hold for some $\Gamma_{pj}$. Here, $\Gamma_{pj}$ denotes a typing context, that intuitively means the set of free variables in $p_j$. We need to collect free variables in the pattern $p_j$, since they are bound in $e_j$, hence, we must remember these variables when we type $e_j$. The default clause $ \case{\_} e_{n+1}$ binds no pattern variables.
+\newline\newline
+Fig.~\ref{fig:typing_pattern} defines the typing rules for patterns, which are necessary in the rule \textsc{T-Match}. In several rules, we use the notation $\Gamma_{p1}, \Gamma_{p2}$, which is defined only when the contexts $\Gamma_{p1}$ and $\Gamma_{p2}$ do not share any variables.
+
+Let us elaborate on a few interesting typing rules for patterns. There are two distinct rules for variables, depending on their level:
+
+The second rule (\textsc{T-Pat-Var-0}): is applicable for level-$0$ variables (variables at the stage $0$). Since a level-$0$ variable cannot be bound in a pattern, it must be a free variable. Therefore, we store its information $(x :^0 t)$, as shown below: $\Gamma \vdash^0 x : t \dashv x :^0 t$.
+
+The third rule (T-Pat-Var-Plus): is applicable for level-$i$ variables (variables at the stage $i>0$). Since level-$i$ variables must not be free; they must be present in the current typing context $\Gamma$, and we store no information as shown here: $\Gamma \vdash^i x : t \dashv \emptyset$.
+
+The last rule \textsc{T-Pat-Hop} checks the typability of patterns with higher-order pattern variables. The rule states that the pattern $\hop{f(x_1,...,x_n)}$ is well-typed if and only if all the variables $x_1,..., x_n$ are bound in the current typing context. Additionally, the higher-order pattern variable $f$ is treated as a free variable in this pattern, and its information is stored along with its type.
+The remaining rules are either trivial or straightforward; therefore, we omit detailed explanations for them.
+A concrete example of a typing derivation can be found in Sec.~\ref{sec:derivation}.
 
 \begin{figure*}
 \begin{minipage}{0.3\textwidth}
@@ -104,6 +101,17 @@ Fig.~\ref{fig:typing_pattern} defines the type sytsem for \mayu.
 \center{\textsc{(T-Pair)}}
 \end{minipage}
 \newline \newline \newline
+\begin{minipage}{1.0\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^i e_1 : t $} % \vdash is for |-
+\AxiomC{$ \Gamma, a :^i \forall \hat{\alpha}.t \vdash ^i e_2 : t' $}
+\AxiomC{$ \hat{\alpha} = free(t) - free(\Gamma) $}
+\TrinaryInfC{$\Gamma \vdash ^i \Let{a}{e_1}{e_2} : t'$}
+\end{prooftree}
+\center{\textsc{(T-Let)}}
+\end{minipage}
+\newline
+\newline \newline
 \begin{minipage}{0.3\textwidth}
 \begin{prooftree}
 \AxiomC{$\Gamma \vdash ^i  e : t \to t $} % \vdash is for |-
@@ -129,26 +137,15 @@ Fig.~\ref{fig:typing_pattern} defines the type sytsem for \mayu.
 \newline\newline\newline
 \begin{minipage}{1.0\textwidth}
 \begin{prooftree} % for typing rules
-\AxiomC{$ \Gamma \vdash ^i e_1 : t $} % \vdash is for |-
-\AxiomC{$ \Gamma, a :^i \forall \hat{\alpha}.t \vdash ^i e_2 : t' $}
-\AxiomC{$ \hat{\alpha} = free(t) - free(\Gamma) $}
-\TrinaryInfC{$\Gamma \vdash ^i \Let{a}{e_1}{e_2} : t'$}
-\end{prooftree}
-\center{\textsc{(T-Let)}}
-\end{minipage}
-\newline
-\newline \newline
-\begin{minipage}{1.0\textwidth}
-\begin{prooftree} % for typing rules
 \AxiomC{$ \Gamma \vdash ^i  e : t_1 $} % while we don't need assumption
-\AxiomC{$\forall j \in [1, n] \  (\emptyset \vdash ^i p_j: t_1 \dashv \Gamma_{pj} \ \land \  \Gamma,\Gamma_{pj} \vdash ^i  e_j : t \ ) $}
+\AxiomC{$\forall j \in [1, n] \  (\Gamma \vdash ^i p_j: t_1 \dashv \Gamma_{pj} \ \land \  \Gamma,\Gamma_{pj} \vdash ^i  e_j : t \ ) $}
 \AxiomC{$ \Gamma \vdash ^i  e_{n+1} : t $}
 \TrinaryInfC{$ \Gamma \vdash ^i \ematch{e}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} : t $} %conclusion which need two assumption
 \end{prooftree}
 \center{\textsc{(T-Match)}}
 \end{minipage}
 \\[10pt]
-\caption{Typing Rules} \label{fig:typing}
+\caption{Typing Rules for Expressions} \label{fig:typing}
 \end{figure*}
 
 \begin{figure*}
@@ -159,6 +156,12 @@ Fig.~\ref{fig:typing_pattern} defines the type sytsem for \mayu.
 \end{prooftree}
 \center{\textsc{(T-Pat-Int)}} %textsc is a small capital 
 \end{minipage}
+\begin{minipage}{0.22\textwidth}
+\begin{prooftree} % for typing rules
+\AxiomC{$ \Gamma \vdash ^0 x : t \dashv x :^0 t $} %we need to output an environment whose type is specified. so we need to specify polytype tau and its \forall\hat{\alpha}. t. the output doesn't contain gamma and all free var must be bound in hat alpha so def of ^a is only free(t)in assumption.
+\end{prooftree}
+\center{\textsc{(T-Pat-Var-0)}}
+\end{minipage}
 \begin{minipage}{0.3\textwidth}
 \begin{prooftree} % for typing rules
 \AxiomC{$ x : ^i t \in \Gamma $}
@@ -167,12 +170,6 @@ Fig.~\ref{fig:typing_pattern} defines the type sytsem for \mayu.
 \BinaryInfC{$ \Gamma \vdash ^i x : t \dashv \emptyset$} 
 \end{prooftree}
 \center{\textsc{(T-Pat-Var-Plus)}}
-\end{minipage}
-\begin{minipage}{0.22\textwidth}
-\begin{prooftree} % for typing rules
-\AxiomC{$ \Gamma \vdash ^0 x : t \dashv x :^0 t $} %we need to output an environment whose type is specified. so we need to specify polytype tau and its \forall\hat{\alpha}. t. the output doesn't contain gamma and all free var must be bound in hat alpha so def of ^a is only free(t)in assumption.
-\end{prooftree}
-\center{\textsc{(T-Pat-Var-0)}}
 \end{minipage}
 \newline\newline\newline
 \begin{minipage}{0.4\textwidth}
@@ -256,3 +253,134 @@ Fig.~\ref{fig:typing_pattern} defines the type sytsem for \mayu.
 \caption{Typing Rules for Patterns} \label{fig:typing_pattern}
 \end{figure*}
 
+\section{Typing Derivation Example}\label{sec:derivation}
+\begin{figure*}
+\begin{prooftree}
+\AxiomC{$\emptyset \vdash^1 \hop{x}: \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\emptyset \vdash^1 0: \Int \dashv \emptyset$}
+\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{0} : \Int \dashv x :^0 \bracket{\Int}$}
+\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}$} % t_1 = <t> here inside
+\AxiomC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^1 0 : \Int $}
+\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \bracket{0}:\bracket{\Int}$}% t_1 = <t> here inside
+\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : \bracket{\Int} \dashv x :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \bracket{0}:\bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\diamondsuit$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$x :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}$}
+\AxiomC{$\bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 x : \bracket{\Int}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \app{f}{x}:\bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\triangle$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\emptyset \vdash^1 \hop{x} : \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\emptyset \vdash^1 1 : \Int \dashv \emptyset$}
+\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{1} : \Int \dashv x :^0 \bracket{\Int}$}
+\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{1}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\triangle$}
+\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{1}} : \bracket{\Int} \dashv x :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \app{f}{x}:\bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\square$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$ x :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 x : \bracket{\Int} $}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \app{f}{x} : \bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\bigstar$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\bigstar$}
+\AxiomC{$ 1 > 0 $}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \escape{(\app{f}{x})} : \Int$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\blacksquare$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$ y :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 y : \bracket{\Int} $}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \app{f}{y} : \bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\blacklozenge$}    
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\blacklozenge$}
+\AxiomC{$ 1 > 0 $}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \escape{(\app{f}{y})} : \Int$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\blacktriangle$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\emptyset \vdash^1 \hop{x} : \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\emptyset \vdash^1 \hop{y} : \Int \dashv y :^0 \bracket{\Int}$}
+\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{\hop{y}} : \Int \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$\blacksquare$}
+\AxiomC{$\blacktriangle$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}} : \Int$}
+\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:\bracket{\Int}$}
+\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:\bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\fullmoon$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ e :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 e : \bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\bigotimes$}
+\end{prooftree}
+\begin{prooftree}
+ % $\fix{(\fun{f}{\fun{x}{\mul{x}{\app{f}{(\add{x}{(-1)})}}}})}$   %factorial example   
+   %let opt1 = fix (fun opt1 expr1 ->
+ % match expr1 with
+ %| <$x * 0>  -> <0>
+ % | <$x * 1> -> opt1 x
+ % | <$x * $y> -> <~(opt1 x) * ~(opt1 y)>
+ % | _ -> expr1 
+ 
+\AxiomC{$ e :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int}$} % e has type t_1 in gamma and \tau can be monotype so. e : t_1 
+\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
+\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 e : \bracket{\Int}$}
+\AxiomC{$\diamondsuit$}
+\AxiomC{$\square$}
+\AxiomC{$\fullmoon$}
+\AxiomC{$\bigotimes$}
+\QuinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 \ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)} : \bracket{\Int}$}
+\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int} \vdash^0 \fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}} : \bracket{\Int} \to \bracket{\Int}$}
+\UnaryInfC{$\emptyset \vdash^0 \fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}} : (\bracket{\Int} \to \bracket{\Int}) \to (\bracket{\Int} \to \bracket{\Int})$}
+\UnaryInfC{$\emptyset \vdash^0 \fix{(\fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}})} : \bracket{\Int} \to \bracket{\Int}$}
+\end{prooftree}
+\caption{Example of Typing Derivation where $t1 = \bracket{int}$ and $\Gamma_0$ is arbitrary} \label{fig:typing_example_1} 
+\end{figure*}
