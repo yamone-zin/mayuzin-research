@@ -141,7 +141,7 @@ We can prove the following lemma:
         \end{itemize}
     \end{proof}
 \end{lem}
-The lemma is proved by a straightforward induction on $e$.
+%The lemma is proved by a straightforward induction on $e$.
 As a corollary, we obtain the progress property.
 % progress
 \begin{thm}[Progress for Terms] \label{progress} %thm1
@@ -159,7 +159,7 @@ As is usual, the key lemma to prove the subject-reduction property is the preser
     \begin{align}
         \Gamma \vdash^j e_1 : t_1 \label{l4-1-1}\\
         \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i e_2 : t_2 \label{l4-1-2} \\
-        \hat{\alpha} = free(t_1) - free(\Gamma) \label{l4-1-3} 
+        \hat{\alpha} \subseteq free(t_1) - free(\Gamma,\Gamma_1) \label{l4-1-3} 
     \end{align} then $ \Gamma,\Gamma_1 \vdash^i [ a \mapsto  e_1] e_2 : t_2$.
     \begin{proof}
         Proof by induction on the typing derivation of (\ref{l4-1-2}).
@@ -167,11 +167,18 @@ As is usual, the key lemma to prove the subject-reduction property is the preser
             \item Case \textsc{T-Int}: $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i n : Int $: The substitution yields n which is trivially typeable with T-Int as $\Gamma,\Gamma_1 \vdash^i n : Int $.
              \item Case \textsc{T-Var}: $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i b : t_2  $: 
              \begin{itemize}
-                 \item Case $i = j$. If $ a \neq b $, substitution will return $b$. We can derive $b :^i \tau \in \Gamma,\Gamma_1$, $t_2 = \inst{\tau}$ and $free(t_2) \subset free(\Gamma,\Gamma_1)$. By T-Var, $\Gamma,\Gamma_1 \vdash^i b  : t_2 $.
+                 \item Case $i = j$. If $ a \neq b $, substitution will return $b$. We can derive $b :^i \tau \in \Gamma,\Gamma_1$, $t_2 \leq \tau$ and $free(t_2) \subset free(\Gamma,\Gamma_1)$. By T-Var, $\Gamma,\Gamma_1 \vdash^i b  : t_2 $.
                  \newline
-                 If $ a = b$, substitution will return $e_1$, and we can derive $t_2 = \inst{\forall\hat{\alpha}.t_1}$ by $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i a : t_2$ in \textsc{T-Var}. \newline
+                 If $ a = b$, substitution will return $e_1$, and we can derive $t_2 \leq \forall\hat{\alpha}.t_1$ by $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i a : t_2$  in \textsc{T-Var}. \newline
+                 By (\ref{l4-1-3}) then 
+                 \begin{align}
+                     \forall \alpha \in \hat{\alpha} \      (\alpha \not \in \free{\Gamma}) \label{l4-2-5}
+                 \end{align}
+                 $t_1$ may contain $\alpha$.
+                 By (\ref{l4-2-5}), $\alpha$ in (\ref{l4-1-1}) can be instantiated with arbitrary type.
+                 \newline
                  %We replaced $b$ with $a$ in this case.
-                 By (\ref{l4-1-1}) then
+                 By $t_2 \leq \forall\hat{\alpha}.t_1$ then
                  \begin{align}
                      \Gamma \vdash^i e_1 : t_2 \label{l4-2-4}
                  \end{align}
@@ -255,7 +262,7 @@ As is usual, the key lemma to prove the subject-reduction property is the preser
                  \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i e_3: t_3 \label{l4-8-1}\\
                  \Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1, b :^i \forall \hat{\beta}.t_3 %because it must be the same as the type of first assumption.
                  \vdash^i e_4: t_2 \label{l4-8-2}\\
-                 \hat{\beta} = free(t_3) - free(\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1) \label{l4-8-3}
+                 \hat{\beta} \subseteq free(t_3) - free(\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1) \label{l4-8-3}
              \end{align}
              By induction hypothesis on (\ref{l4-1-1}),(\ref{l4-8-1}) and (\ref{l4-1-3}), we get \begin{align}
                  \Gamma,\Gamma_1 \vdash^i [ a \mapsto  e_1] e_3 : t_3 \label{l4-8-5}
@@ -265,23 +272,32 @@ As is usual, the key lemma to prove the subject-reduction property is the preser
              \begin{align}
                  \Gamma,\Gamma_1, b :^i \forall \hat{\beta}.t_3, a :^j \forall \hat{\alpha}.t_1 \vdash^i e_4: t_2 \label{l4-8-4}
              \end{align}
-             By induction hypothesis on (\ref{l4-1-1}), (\ref{l4-8-4}) and (\ref{l4-1-3}), we get 
-             \begin{align}
-                 \Gamma,\Gamma_1,b :^i \forall \hat{\beta}.t_3  \vdash^i [ a \mapsto  e_1] e_4 : t_2 \label{l4-8-6}
-             \end{align}
+             We assume that ($\exists\alpha \in \hat{\alpha}(\alpha \in \free{\forall \beta.t_3})$). So, ($\alpha \in \free{t_3} - \hat{\beta})$.\newline
              By (\ref{l4-8-3}), 
              \begin{align}
-                 \hat{\beta} = free(t_3) - free(\Gamma,\Gamma_1) - free(a :^j \forall\hat{\alpha}.t_1) \label{l4-8-7} % we are looking for the free type variable so only need to focus on the type variable and x:^j is not needed so free(\forall\hat{\alpha}.t1)
-                 \\ 
-                  \hat{\beta} = free(t_3) - free(\Gamma,\Gamma_1) - free(\forall\hat{\alpha}.t_1) % would be all free vars in t_1 except \alpha
-                  \\
-                    \hat{\beta} = free(t_3) - free(\Gamma,\Gamma_1) - (free(t_1) - {\hat{\alpha}} )
+                 \free{t_3} - \hat{\beta} \subset \free{\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1}
+             \end{align} 
+              By $\alpha \in \free{t_3} - \hat{\beta}$, 
+              \begin{align}
+                  \alpha \in \free{\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1}
+              \end{align}is a contradiction. 
+              %proof by contradiction is when we assume something first and if we can derive the contradiction then the assumption is wrong.
+             \newline
+             Therefore the assumption is incorrect. So, 
+             \begin{align}
+                 \forall\alpha \in \hat{\alpha}(\alpha \not \in \free{\forall\beta.t_3})
              \end{align}
              By (\ref{l4-1-3}), 
              \begin{align}
-                  \hat{\beta} = free(t_3) - free(\Gamma,\Gamma_1) - (free(t_1) - (free(t_1) - free(\Gamma)))\\
-                  \hat{\beta} = free(t_3) - free(\Gamma,\Gamma_1) - (free(t_1) \cap free(\Gamma))\\
-                  \hat{\beta} = free(t_3) - free(\Gamma,\Gamma_1) \label{l4-8-8}
+                 \hat{\alpha} \subseteq \free{t_1} - \free{\Gamma,\Gamma_1,b :^i \forall \hat{\beta}.t_3 } \label{l4-8-9}
+             \end{align}
+             By induction hypothesis on (\ref{l4-1-1}), (\ref{l4-8-4}) and (\ref{l4-8-9}), we get 
+             \begin{align}
+                 \Gamma,\Gamma_1,b :^i \forall \hat{\beta}.t_3  \vdash^i [ a \mapsto  e_1] e_4 : t_2 \label{l4-8-6}
+             \end{align}
+             By (\ref{l4-8-3}), it's trivial that we can derive:
+             \begin{align}
+                 \hat{\beta} &\subseteq free(t_3) - free(\Gamma,\Gamma_1) \label{l4-8-8}
              \end{align}
               We apply \textsc{T-Let} with (\ref{l4-8-4}), (\ref{l4-8-6}) and (\ref{l4-8-8}) then we derive  $\Gamma,\Gamma_1 \vdash^i \Let{b}{[ a \mapsto  e_1]e_3}{[ a \mapsto  e_1]e_4} : t_2$.
               \item Case \textsc{T-Match}: $\Gamma,\Gamma_1, a :^j \forall\hat{\alpha}.t_1 \vdash^i \ematch{e_m}{(\mid \case{p_1}{e_{m1}} \mid ... \mid  \case{p_n}{e_{mn}} \mid  \case{\_}{e_{mn+1}})} : t_2$ %t_2 is the same as t'
@@ -308,7 +324,10 @@ As is usual, the key lemma to prove the subject-reduction property is the preser
               \begin{align}
                   \Gamma,\Gamma_1 \vdash^i [ a \mapsto  e_1] e_{mn+1} : t_2 \label{l4-9-7}
               \end{align}
-              We apply \textsc{T-Match} with (\ref{l4-9-5}), (\ref{l4-9-6}) and (\ref{l4-9-7}) then we derive $\Gamma,\Gamma_1 \vdash^i \ematch{[ a \mapsto  e_1]e_m}{(\mid \case{p_1}{[ a \mapsto  e_1]e_{m1}} \mid ... \mid  \case{p_n}{[ a \mapsto  e_1]e_{mn}} \mid  \case{\_}{[ a \mapsto  e_1]e_{mn+1}})} : t_2$.
+              We apply \textsc{T-Match} with (\ref{l4-9-5}), (\ref{l4-9-6}) and (\ref{l4-9-7}) then we derive: 
+              \begin{align*}
+                  \Gamma,\Gamma_1 \vdash^i \ematch{[ a \mapsto  e_1]e_m}{(\mid \case{p_1}{[ a \mapsto  e_1]e_{m1}} \mid ... \mid} \\ {\case{p_n}{[ a \mapsto  e_1]e_{mn}} \mid  \case{\_}{[ a \mapsto  e_1]e_{mn+1}})} : t_2
+              \end{align*}
         \end{itemize}
     \end{proof}
 \end{lem}
@@ -316,7 +335,7 @@ The following lemma, referred to as the extended substitution lemma, generalizes
 
 % the extended substitution lemma (multiple substitutions are performed at once)
 \begin{lem}[Extended Substitution] \label{extended_substitution} % We need to extend the current one for multiple variables not only a.
-    If  $\forall l.(\Gamma \vdash^j e_l : t_l \ \land \hat{\alpha_l} = free(t_l) - free(\Gamma))$ and $\Gamma,\Gamma_1, \overline{a_l :^j \forall\hat{\alpha_l}.t_l} \vdash^i e : t$ then $ \Gamma,\Gamma_1 \vdash^i [ \overline{a_l \mapsto  e_l}] e : t$.%\overline{x_l :^j \tau_l} means x_1 :^j \tau_1, x_2 :^j \tau_2, and so on
+    If  $\forall l.(\Gamma \vdash^j e_l : t_l \ \land \hat{\alpha_l} \subseteq free(t_l) - free(\Gamma,\Gamma_1))$ and $\Gamma,\Gamma_1, \overline{a_l :^j \forall\hat{\alpha_l}.t_l} \vdash^i e : t$ then $ \Gamma,\Gamma_1 \vdash^i [ \overline{a_l \mapsto  e_l}] e : t$.%\overline{x_l :^j \tau_l} means x_1 :^j \tau_1, x_2 :^j \tau_2, and so on
     \begin{proof}
         This lemma is proved by straightforward induction, following the detailed steps outlined in the previous lemma.
     \end{proof}
@@ -359,9 +378,9 @@ If
                 a :^1 t \in \overline{a_l :^1 t_l} \label{l8-2-4} \\
                 x :^0 \bracket{t} \in \overline{x_l :^0 \bracket{t_l}} \label{l8-2-5}
             \end{align}
-            By the definition of instantiation, we derive 
+            By 'instance-of' relation, we derive 
             \begin{align}
-                \bracket{t} = \inst{\bracket{t}} \label{l8-2-6}
+                \bracket{t} \leq \bracket{t} \label{l8-2-6}
             \end{align}
             By \textsc{T-Var} with (\ref{l8-2-5}) and (\ref{l8-2-6}),
             \begin{align}
@@ -380,7 +399,7 @@ If
             \begin{align}
             a :^i t \in \Gamma,\overline{a_l :^1 t_l}
             \label{l8-3-2} \\
-            t = inst(t) \label{l8-3-3}
+            t \leq t \label{l8-3-3}
             \end{align}
             By (\ref{l8-3-2}) and $(a/x) \not \in [\overline{(a_l/x_l)}]$,
             \begin{align}
@@ -651,7 +670,7 @@ If
 \end{proof}
 \end{lem}
 
-The following lemma states that pattern variables introduced at stage $ i \geq 1$ are properly bound and adhere to the typing rules of the language. It ensures that these variables do not violate the stage distinction and are handled correctly within the type system. This is also another supportive lemma for proving the preservation property of \mayu.
+The following lemma states that pattern variables introduced at stage $ i > 0$ are properly bound and adhere to the typing rules of the language. It ensures that these variables do not violate the stage distinction and are handled correctly within the type system. This is also another supportive lemma for proving the preservation property of \mayu.
 % the lemma about types of pattern variables at stage >=1, which is needed to prove preservation
 % this should be lemma 6
 \begin{lem} \label{pattern_matching}
@@ -660,10 +679,11 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
         i > 0 \label{l7-0-4} \\
         \match{v^i}{p}{\rho} = [\overline{x_l \mapsto v^0_l}] \label{l7-0-1} \\
         \Gamma,\Gamma_a \vdash^i v^i : t \label{l7-0-2} \\
-        \Gamma_a \ \rho \vdash^i p : t \dashv \Gamma_p \label{l7-0-3}
-    \end{align} then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l)$. %The result of substitution(the return of pattern matching) only appears in stage 0.
+        \Gamma_a \ \rho \vdash^i p : t \dashv \Gamma_p \label{l7-0-3}\\
+        var(\Gamma_a) = \Domain{\rho} \label{l7-0-5}
+    \end{align} then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l)$. Note that $var(\Gamma_a)$ denotes as variables in $\Gamma_a$.%The result of substitution(the return of pattern matching) only appears in stage 0.
     \begin{proof}
-        The proof proceeds by induction on the structure of the pattern $p$.
+        The proof proceeds by induction on the structure of the pattern $p$. 
     \begin{itemize}
     \item Case $p = x$: By the definition of pattern matching, $\match{v^i}{x}{\rho} = [] $.
        \newline
@@ -693,12 +713,12 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
         \Gamma,\Gamma_a \vdash^i v^i_1 : t_1 \label{l7-3-7} \\
         \Gamma,\Gamma_a \vdash^i v^i_2 : t_2 \label{l7-3-8}
         \end{align}
-         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-3-1}), (\ref{l7-3-7}) and (\ref{l7-3-4}) then we obtain
+         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-3-1}), (\ref{l7-3-7}), (\ref{l7-3-4}) and (\ref{l7-0-5}) then we obtain
         \newline
         $\Gamma_{p1} = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
         \newline
-         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-3-2}), (\ref{l7-3-8}) and (\ref{l7-3-5}) then we obtain
+         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-3-2}), (\ref{l7-3-8}), (\ref{l7-3-5}) and (\ref{l7-0-5}) then we obtain
         \newline
         $\Gamma_{p2} = \overline{{y_{l_2}}' : {t_{l_2}}'}$ and 
         $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
@@ -724,12 +744,12 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
         \Gamma,\Gamma_a \vdash^i v^i_1 : t_2 \to t \label{l7-4-7} \\
         \Gamma,\Gamma_a \vdash^i v^i_2 : t_2 \label{l7-4-8}
         \end{align}
-        By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-4-1}), (\ref{l7-4-7}) and (\ref{l7-4-4}) then we obtain
+        By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-4-1}), (\ref{l7-4-7}), (\ref{l7-4-4}) and (\ref{l7-0-5}) then we obtain
         \newline
         $\Gamma_{p1} = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
         \newline
-         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-4-2}), (\ref{l7-4-8}) and (\ref{l7-4-5}) then we obtain
+         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-4-2}), (\ref{l7-4-8}), (\ref{l7-4-5}) and (\ref{l7-0-5}) then we obtain
         \newline
         $\Gamma_{p2} = \overline{{y_{l_2}'} : {t_{l_2}}'}$ and 
         $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
@@ -755,12 +775,12 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
         \Gamma,\Gamma_a \vdash^i v^i_1 : \Int \label{l7-10-7} \\
         \Gamma,\Gamma_a \vdash^i v^i_2 : \Int \label{l7-10-8}
         \end{align}
-        By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-10-1}), (\ref{l7-10-7}) and (\ref{l7-10-4}) then we obtain
+        By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-10-1}), (\ref{l7-10-7}), (\ref{l7-10-4}) and (\ref{l7-0-5}) then we obtain
         \newline
             $\Gamma_{p1} = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
         \newline
-         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-10-2}), (\ref{l7-10-8}) and (\ref{l7-10-5}) then we obtain
+         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-10-2}), (\ref{l7-10-8}), (\ref{l7-10-5}) and (\ref{l7-0-5}) then we obtain
         \newline
         $\Gamma_{p2} = \overline{{y_{l_2}'} : {t_{l_2}}'}$ and 
         $\forall l_2 .(\Gamma \vdash^0 {w^0_{l_2}}' : {t_{l_2}}')$.
@@ -786,7 +806,7 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
          \begin{align}
              \Gamma,\Gamma_a \vdash^i v^i_1 : t \to t \label{l7-12-3}
          \end{align}
-          By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-12-1}), (\ref{l7-12-3}) and (\ref{l7-12-2}) then we obtain 
+          By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-12-1}), (\ref{l7-12-3}), (\ref{l7-12-2}) and (\ref{l7-0-5}) then we obtain 
            $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
         
@@ -811,7 +831,11 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
          \begin{align}
              \Gamma,\Gamma_a,a :^i t_1 \vdash^i v^i_1 : t_2  \label{l7-5-5}
          \end{align}
-         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-5-1}), (\ref{l7-5-5}) and (\ref{l7-5-4}) then we obtain
+         By (\ref{l7-0-5}), we can derive: 
+         \begin{align}
+             var(\Gamma_a,a :^i t_1) = \Domain{\rho\cup[(a/x)]} \label{l7-5-6}
+         \end{align}
+         By induction hypothesis on (\ref{l7-0-4}), (\ref{l7-5-1}), (\ref{l7-5-5}), (\ref{l7-5-4}) and (\ref{l7-5-6}) then we obtain
           $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$. %within the conclusion part of this case the env gamma needs to extend with a but in the conclusion part of this lemma doesn't contain extended env so to remove this extended env we need to show that variable a is not included in w^0_l
          \item Case $p = \bracket{p_1}$: By the definition of pattern matching, $\match{v^i}{\bracket{p_1}}{\rho } = \match{v^{i+1}_1}{p_1}{\rho}$ and $v^i =\bracket{v^{i+1}_1}$
@@ -833,7 +857,7 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
         \begin{align}
             i + 1 > 0 \label{l7-7-5}
         \end{align}
-        By induction hypothesis with (\ref{l7-7-5}), (\ref{l7-7-1}), (\ref{l7-7-4}) and (\ref{l7-7-3}) then we obtain  $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
+        By induction hypothesis with (\ref{l7-7-5}), (\ref{l7-7-1}), (\ref{l7-7-4}), (\ref{l7-7-3}) and (\ref{l7-0-5}) then we obtain  $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
         \item Case $p = \escape{p_1}$: By the definition of pattern matching, $\match{v^i}{\escape{p_1}}{\rho } = \match{v^{i-1}_1}{p_1}{\rho}$, $v^i =\escape{v^{i-1}_1}$ and $i \geq 2$.
          We assume 
@@ -853,7 +877,7 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
         \begin{align}
             i - 1 > 0 \label{l7-8-4}
         \end{align}
-        By induction hypothesis with (\ref{l7-8-4}), (\ref{l7-8-1}), (\ref{l7-8-3}) and (\ref{l7-8-2}) then we obtain  $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
+        By induction hypothesis with (\ref{l7-8-4}), (\ref{l7-8-1}), (\ref{l7-8-3}), (\ref{l7-8-2}) and (\ref{l7-0-5}) then we obtain  $\Gamma_p = \overline{y_{l_1} : t_{l_1}}$ and 
         $\forall l_1 .(\Gamma \vdash^0 w^0_{l_1} : t_{l_1})$.
          \item Case $p = \hop{f}(x_1,\cdots,x_n)$: By the definition of pattern matching, $\match{v^1}{\hop{f}(x_1,\cdots,x_n)}{\rho} = \subst{f}{\fun{x_1}{\cdots\fun{x_n}
       {\bracket{\renamelift{\rho}{v^1}}}}}$.
@@ -863,7 +887,7 @@ The following lemma states that pattern variables introduced at stage $ i \geq 1
            \Gamma_p = f:^0 \bracket{t_1} \to ... \bracket{t_n} \to \bracket{t} \label{l7-9-1}\\
            \forall j \in [1,n](x_j :^1 t_j \in \Gamma_a \rho) \label{l7-9-2} 
       \end{align}
-      By (\ref{l7-9-2}), we assume
+      By (\ref{l7-0-5}), we assume
       \begin{align}
           \Gamma_a = a_1 :^1 t_1, \ldots, a_n :^1 t_n \label{l7-9-6} \\ %this a is expr var 
           \rho = [\overline{(a_l/x_l)}] \label{l7-9-15}
@@ -962,9 +986,9 @@ If
 \end{proof}
 \end{lem}
 
-Theorem~\ref{preservation} establishes that the type of an expression remains consistent throughout its evaluation in \mayu's type system. Specifically, if an expression $e$ is well-typed with type $t$ in a given typing context $\Gamma$ and evaluation stage $i$, then any resulting expression $e'$ after evaluating $e$ will also have the type $t$ under the same context and stage. This theorem ensures the fundamental property of type preservation, which is crucial for the correctness and safety of the type system.
+Theorem~\ref{preservation} establishes that the type of an expression remains consistent throughout its evaluation in \mayu's type system. Specifically, if an expression $e$ is well-typed with type $t$ in a given typing context $\Gamma$ and evaluation stage $i$, then the resulting expression $e'$ after evaluating $e$ will also have the type $t$ under the same context and stage. This theorem ensures the fundamental property of type preservation, which is crucial for the correctness and safety of the type system.
 % preservation
-\begin{thm}[Preservation for Terms (Subject Reduction)] \label{preservation}
+\begin{thm}[Type Preservation (Subject Reduction)] \label{preservation}
     if $\Gamma \vdash^i e : t$ and $e \longrightarrow^i e'$, then $\Gamma \vdash^i e' : t$.
     \begin{proof}
         The proof proceeds by induction on the typing derivation.
@@ -1027,11 +1051,35 @@ Theorem~\ref{preservation} establishes that the type of an expression remains co
                 \end{align}
                 So obviously, 
                 \begin{align}
-                   [\ ] = free(t_2) - free(\Gamma) \label{t2-4-7}
+                   [\ ] \subseteq \free{t_2} - \free{\Gamma} \label{t2-4-7}
                 \end{align}
                 By Lemma \ref{substitution} with (\ref{t2-4-2}), (\ref{t2-4-5}) and (\ref{t2-4-7}), $\Gamma \vdash^0 [a \mapsto e_2]e_0 : t$. 
                 
                 % We got the type of evaluated result and it is the same as before the evaluation so it's ok we don't need to use T-App.
+                \item Case \textsc{E-Fix-Beta}: $\app{(\fix{\fun{a}{\fun{b}{e_3}}})}{e_2} \longrightarrow^0 [ a \mapsto \fix{\fun{a}{\fun{b}{e_3}}}, b \mapsto e_2]e_3$.
+                 \newline
+                By (\ref{t2-4-1}),
+                \begin{align}
+                    \Gamma \vdash^0 \fix{\fun{a}{\fun{b}{e_3}}} : t_2 \to t \label{t2-4-9}
+                \end{align}
+                By \textsc{T-Fix} with (\ref{t2-4-9}), we can derive: 
+                \begin{align}
+                    \Gamma \vdash^0 \fun{a}{\fun{b}{e_3}} : (t_2 \to t) \to (t_2 \to t) \label{t2-4-10}
+                \end{align}
+                By \textsc{T-Fun} with (\ref{t2-4-10}), we can derive: 
+                \begin{align}
+                    \Gamma, a :^0 t_2 \to t \vdash^0 \fun{b}{e_3} : t_2 \to t \label{t2-4-11}
+                \end{align}
+                By \textsc{T-Fun} with (\ref{t2-4-11}), we can derive: 
+                \begin{align}
+                    \Gamma, a :^0 t_2 \to t, b :^0 t_2 \vdash^0 e_3 : t \label{t2-4-12}
+                \end{align}
+                And trivially,
+                \begin{align}
+                    [\ ] &\subseteq \free{t_2 \to t} - \free{\Gamma} \label{t2-4-13}\\
+                    [\ ] &\subseteq \free{t} - \free{\Gamma} \label{t2-4-14}
+                \end{align}
+                By Lemma \ref{extended_substitution} with ((\ref{t2-4-9}),(\ref{t2-4-2}) and (\ref{t2-4-13}),(\ref{t2-4-14})) and (\ref{t2-4-12}), $\Gamma \vdash^0 [ a \mapsto \fix{\fun{a}{\fun{b}{e_3}}}, b \mapsto e_2]e_3 : t$.
             \end{itemize}
              \item Case \textsc{T-Add}: $\Gamma \vdash^i \add{e_1}{e_2} : \Int $, then we obtain 
              \begin{align}
@@ -1078,25 +1126,6 @@ Theorem~\ref{preservation} establishes that the type of an expression remains co
                 \Gamma \vdash^i {e_1}' : t_1 \to t_1 \label{t2-12-3}
             \end{align}
             We apply \textsc{T-Fix} with (\ref{t2-12-3})to get $\Gamma \vdash^i \fix{{e_1}'} : t_1 $.
-            \item Case \textsc{E-Fix-Red}: as $\fix{\fun{a}{e_2}} \longrightarrow^0 [a \mapsto \fix{\fun{a}{e_2}}]e_2$.
-            \newline
-            By (\ref{t2-12-1}), 
-            \begin{align}
-                \Gamma \vdash^0 \fun{a}{e_2} : t_1 \to t_1 \label{t2-12-4}
-            \end{align}
-            By \textsc{T-Fix} with (\ref{t2-12-4}), we can derive 
-            \begin{align}
-                \Gamma \vdash^0 \fix{\fun{a}{e_2}} : t_1 \label{t2-12-7}
-            \end{align}
-            By \textsc{T-Fun} with (\ref{t2-12-4}), we can derive
-            \begin{align}
-                \Gamma,a :^0 t_1 \vdash^0 e_2 : t_1 \label{t2-12-5}
-            \end{align}
-            \\
-            \begin{align}
-                [\ ] = free(t_2) - free(\Gamma) \label{t2-12-6}
-            \end{align}
-            By Lemma \ref{substitution} with (\ref{t2-12-7}), (\ref{t2-12-5}) and (\ref{t2-12-6}), $\Gamma \vdash^0 [a \mapsto \fix{\fun{a}{e_2}}]e_2 : t_1$.
             \end{itemize}
             \item Case \textsc{T-Pair}: $\Gamma \vdash^i \pair{e_1}{e_2} : \pair{t_1}{t_2} $, then we obtain 
              \begin{align}
@@ -1162,7 +1191,7 @@ Theorem~\ref{preservation} establishes that the type of an expression remains co
              \begin{align}
                 \Gamma \vdash^i e_1 : t_1 \label{t2-8-1}\\
                 \Gamma, a :^i \forall \hat{\alpha}.t_1 \vdash^i e_2 : t \label{t2-8-2}\\
-                \hat{\alpha} = free(t_1) - free(\Gamma) \label{t2-8-3}
+                \hat{\alpha} \subseteq free(t_1) - free(\Gamma) \label{t2-8-3}
             \end{align} 
              \begin{itemize}
             \item Case \textsc{E-Let-1}: as $\Let{a}{e_1}{e_2} \longrightarrow^i \Let{a}{{e_1}'}{e_2}$, then we derive 
@@ -1241,9 +1270,9 @@ Theorem~\ref{preservation} establishes that the type of an expression remains co
             \end{align}
             By Lemma \ref{extended_substitution} with (\ref{t2-9-13}) and (\ref{t2-9-14}),
             \begin{align}
-                \Gamma \vdash^0 [ \overline{x_l \mapsto  v^0_l}] e^0_k : t \label{t2-9-15}
+                \Gamma \vdash^0 [ \overline{x_l \mapsto  v^0_l}] e_k : t \label{t2-9-15}
             \end{align}
-            Therefore, by (\ref{t2-9-9}) $\Gamma \vdash^0 \theta e^0_k : t$.
+            Therefore, by (\ref{t2-9-9}) $\Gamma \vdash^0 \theta e_k : t$.
             \newline
             \item Case \textsc{E-Match-Plus}: \\
             $\ematch{e_0}{(\mid \case{p_1}{e_1} \mid ... \mid \case{p_{j-1}}{e_{j-1}} \mid \case{p_j}{e_j} \mid ... \mid \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^i$ \\ $\ematch{e_0}{(\mid \case{p_1}{e_1} \mid ... \mid \case{p_{j-1}}{e_{j-1}} \mid \case{p_j}{e_j'} \mid ... \mid \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})}$ 

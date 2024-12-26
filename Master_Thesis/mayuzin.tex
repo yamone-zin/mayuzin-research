@@ -8,7 +8,7 @@ Combining these capabilities, however, has remained significant challenges due t
 involved in maintaining type safety and hygiene during runtime transformations.
 
 In this study, we present \mayu, a novel MSP language that aims
-to integrate generative and analytical capabilities for runtime metaproramming within a type-safe framework.
+to integrate generative and analytical capabilities for runtime metaprogamming within a type-safe framework.
 {\mayu} extends the traditional MSP paradigm by incorporating advanced feature like multi-stage
 \textbf{let polymorphism},
 facilitating sophisticated runtime transformations while maintaining rigorous type safety.
@@ -196,7 +196,7 @@ fail & ~~\mathrm{otherwise} \\
 \left\{
 \begin{array}{ll}
 \match{v^i_1}{p_1}{\rho}\cup
-\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ v^i=\add{v^i_1}{v^i_2} \\
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ i > 0 \land v^i=\add{v^i_1}{v^i_2} \\
 fail & ~~\mathrm{otherwise} \\
 \end{array}
 \right. \\
@@ -205,7 +205,7 @@ fail & ~~\mathrm{otherwise} \\
 \left\{
 \begin{array}{ll}
 \match{v^i_1}{p_1}{\rho}\cup
-\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ v^i=\mul{v^i_1}{v^i_2} \\
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ i > 0 \land v^i=\mul{v^i_1}{v^i_2} \\
 fail & ~~\mathrm{otherwise} \\
 \end{array}
 \right. \\
@@ -223,7 +223,7 @@ fail & ~~\mathrm{otherwise} \\
 \left\{
 \begin{array}{ll}
 \match{v^i_1}{p_1}{\rho}\cup
-\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ v^i=\app{v^i_1}{v^i_2} \\
+\match{v^i_2}{p_2}{\rho} & ~~\mathrm{if}~ i > 0 \land v^i=\app{v^i_1}{v^i_2} \\
 fail & ~~\mathrm{otherwise} \\
 \end{array}
 \right. \\
@@ -241,7 +241,7 @@ fail & ~~\mathrm{otherwise} \\
 \left\{
 \begin{array}{ll}
 \match{v^i_1}{p}{\rho} 
-& ~~\mathrm{if}~ v^i=\fix{v^i_1} \\
+& ~~\mathrm{if}~ i > 0 \land v^i=\fix{v^i_1} \\
 fail & ~~\mathrm{otherwise} \\
 \end{array}
 \right. \\
@@ -250,7 +250,7 @@ fail & ~~\mathrm{otherwise} \\
 \left\{
 \begin{array}{ll}
 \match{v^{i-1}}{p}{\rho} 
-& ~~\mathrm{if}~v^i= \escape{v^{i-1}} \\
+& ~~\mathrm{if}~ i > 1 \land v^i= \escape{v^{i-1}} \\
 fail & ~~\mathrm{otherwise} \\
 \end{array}
 \right. \\
@@ -259,7 +259,8 @@ fail & ~~\mathrm{otherwise} \\
 \left\{
 \begin{array}{ll}
  \subst{f}{\fun{\vec{x}}{\bracket{\renamelift{\rho}{v}}}}
-& \mathrm{if}~ i = 1  \land \renameapp{\rho}{(\FV{v^i} \cap \Range{\rho})} \subset \{\vec{x}\} \\
+& \mathrm{if}~ i = 1  \land \renameapp{\rho}{(\FV{v^i} \cap \Domain{\rho})} \subset \{\vec{x}\} \\
+%Rho maps a to x, Range(rho) include x, and Domain(rho) include a. So, if we want to apply rho the target should be a, So it must be Domain(rho).
 fail & \mathrm{otherwise}
 \end{array}
 \right. \\
@@ -283,6 +284,13 @@ we use a renaming $\rho$ internally,
 which maps (locally bound) ordinary variables
 to (locally bound) pattern variables.
 Note that the directions of the mappings in $\theta$ and $\rho$ are opposite.
+
+To formalize this process, we define the domain of $\rho$, denoted as $\Domain{\rho}$, which is the set of ordinary variables bound by the renaming. The definition is as follows:
+\begin{align*}
+    \Domain{[]} &= \emptyset \\  
+    \Domain{\rho\cup (a,x)} &= \Domain{\rho} \cup \{a\}
+\end{align*} 
+This equation specifies that the domain of an empty renaming is an empty set, and for any renaming extended with a new mapping $(a, x)$, the domain includes the new ordinary variable $a$ along with the domain of the existing renaming $\rho$.Note that the directions of the mappings in $\theta$ and $\rho$ are opposite.
 
 The first three clauses in Fig.~\ref{fig:match-semantics} correspond 
 to a pattern variable $x$, an integer pattern $n$,
@@ -397,7 +405,7 @@ will be substituted for this $x$.
 Otherwise, $a$ is bound outside of the current pattern matching (which
 means that we are manipulating an open code), and we keep $a$ intact.
 Other cases are homomorphic and their explanations are omitted.
-\subsection{Examples for Operational Semantics of Higher-Order Pattern Matching}
+\subsection{Examples of Higher-Order Pattern Matching}
 
 To clarify the operational semantics of pattern matching presented in Fig.~\ref{fig:match-semantics}, we present an example where a code expression is matched against a pattern involving a higher-order pattern variable. This example demonstrates how the
 matching function operates according to the rules defined, particularly focusing on the side condition for higher-order pattern matching, which ensures type safety and prevents scope extrusion.\\
@@ -408,12 +416,12 @@ Consider the following value and pattern to match:
 \end{align*}
 To perform pattern matching, we apply the matching function at the level $0$ with $\rho = []$ :
 \begin{align*}
-    \match{{(\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_3)}}})}^0}{{(\bracket{\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}}})}^0}{[]} \\
-   \  =  \match{{(\fun{a_1}{\fun{a_2}{(a_1, a_3)}})}^1}{{(\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}})}^1}{[]} \\
-   \  =  \match{{(\fun{a_2}{(a_1, a_3)})}^1}{{(\fun {x_2}{\hop{f(x_1)}})}^1}{[\rename{a_1}{x_1}]} \\
-   \  =  \match{{(a_1, a_3)}^1}{{(\hop{f(x_1)})}^1}{[\rename{a_1}{x_1},\rename{a_2}{x_2}]}
+    &\match{{(\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_3)}}})}}{{(\bracket{\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}}})}}{[]} \\
+   = \ &\match{{(\fun{a_1}{\fun{a_2}{(a_1, a_3)}})}}{{(\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}})}}{[]} \\
+   = \ &\match{{(\fun{a_2}{(a_1, a_3)})}}{{(\fun {x_2}{\hop{f(x_1)}})}}{[\rename{a_1}{x_1}]} \\
+   = \ &\match{{(a_1, a_3)}}{{(\hop{f(x_1)})}}{[\rename{a_1}{x_1},\rename{a_2}{x_2}]}
 \end{align*}
-To continue the process, we need to check the side condition for higher-order patterns $\renameapp{\rho}{(\FV{v^i} \cap \Range{\rho})} \subset \{\vec{x}\}$ where $v^1 = (a_1, a_3)$, $ \rho = [\rename{a_1}{x_1},\rename{a_2}{x_2}]$, and $\vec{x} = x_1$. Since $\FV{v^1} = \{a1, a3 \}$ and $\Range{\rho} = \{a1, a2 \}$ hold, we can conclude that the side condition is satisfied, and pattern match succeeds. While the value contains an irrelevant variable $a_3$, we do not have to worry about it.
+To continue the process, we need to check the side condition for higher-order patterns $\renameapp{\rho}{(\FV{v^i} \cap \Domain{\rho})} \subset \{\vec{x}\}$ where $v^1 = (a_1, a_3)$, $ \rho = [\rename{a_1}{x_1},\rename{a_2}{x_2}]$, and $\vec{x} = x_1$. Since $\FV{v^1} = \{a_1, a_3 \}$ and $\Domain{\rho} = \{a_1, a_2 \}$ hold, we can conclude that the side condition is satisfied, and pattern match succeeds. While the value contains an irrelevant variable $a_3$, we do not have to worry about it.
 
 To get the result of pattern matching, we compute as follows:
 \begin{align*}
@@ -427,12 +435,12 @@ The result shows that the higher-order pattern variable $f$ gets bound to a leve
 
 Let us consider another example by taking $\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_2)}}}$ as a value and the same pattern as before. We perform pattern matching as:
 \begin{align*}
-        \match{{(\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_2)}}})}^0}{{(\bracket{\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}}})}^0}{[]} \\
-        =  \match{{(a_1, a_2)}^1}{{(\hop{f(x_1)})}^1}{\rho}
+        &\match{{(\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_2)}}})}^0}{{(\bracket{\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}}})}^0}{[]} \\
+        = \ &\match{{(a_1, a_2)}^1}{{(\hop{f(x_1)})}^1}{\rho}
 \end{align*}
-where $\rho = [\rename{a_1}{x_1},\rename{a_2}{x_2}]$. Then we have $\renameapp{\rho}{(\FV{(a_1,a_2)} \cap \Range{\rho})} = \{ x_1, x_2 \}$ while $\{ \vec{x} \} = \{x_1 \}$, and this pattern matching fails.
+where $\rho = [\rename{a_1}{x_1},\rename{a_2}{x_2}]$. Then we have $\renameapp{\rho}{(\FV{(a_1,a_2)} \cap \Domain{\rho})} = \{ x_1, x_2 \}$ while $\{ \vec{x} \} = \{x_1 \}$, and this pattern matching fails.
 
-These examples demonstrate the importance of the side condition for higher-order pattern matching in maintaining type safety and ensuring that no bound variables escape their intended scope. If the side condition were incorrectly mod- ified, it could lead to improperly scoped variables, resulting in unsafe or ill-formed generated code.
+These examples demonstrate the importance of the side condition for higher-order pattern matching in maintaining type safety and ensuring that no bound variables escape their intended scope. If the side conditions were incorrectly modified, it could lead to improperly scoped variables, resulting in unsafe or ill-formed generated code.
 
 \section{Operational Semantics}
 The operational semantics of {\mayu} is standard except that we need pattern matching for codes explained in Sect.~\ref{sec:match}. We show the semantics in Fig.~\ref{fig:evaluation} and Fig.~\ref{fig:evaluation-match} for completeness.
@@ -567,9 +575,9 @@ The operational semantics of \mayu, as presented, establishes a rigorous and sys
 \end{minipage}
 \begin{minipage}{0.5\textwidth}
 \begin{prooftree}
-\AxiomC{$ \fix{\fun{a}{e}} \longrightarrow^0 [ a \mapsto \fix{\fun{a}{e}}] \ {e} $} % we should use long arrow for eval
+\AxiomC{$\app{(\fix{\fun{a}{\fun{b}{e_1}}})}{v_2} \longrightarrow^0 [a \mapsto \fix{\fun{a}{\fun{b}{e_1}}}, b \mapsto v_2] \ e_1$}
 \end{prooftree}
-\center{\textsc{(E-fix-Red)}} %after using e-let-2 for substitution let disappear so we don't need e-let-3
+\center{\textsc{(E-Fix-Beta)}} %textsc is a small capital 
 \end{minipage}
 \newline\newline\newline
 \begin{minipage}{0.5\textwidth}

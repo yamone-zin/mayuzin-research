@@ -24,13 +24,14 @@
 \newcommand{\hop}[1]{\${#1}}
 \newcommand{\Let}[3]{\texttt{let} \ {#1} = {#2} \ \texttt{in} \ {#3}}%1st is variable, 2nd is the result which is bound by 1st var, 3rd is result of the whole expression.
 \newcommand{\run}[1]{\texttt{run}\ {#1}}
-\newcommand{\match}[4]{{\cal M}^{#1}_{#4}(#2,#3)}
+%\newcommand{\match}[4]{{\cal M}^{#1}_{#4}(#2,#3)}
+\newcommand{\match}[3]{{\cal M}(#1,#2,#3)}
 \newcommand{\typeof}[1]{{\texttt{type}}(#1)}
 \newcommand{\present}{\bullet}
 
 \newcommand{\subst}[2]{[{#1}\mapsto{#2}]}
 \newcommand{\subapp}[2]{{#2}~{#1}}
-\newcommand{\rename}[2]{({#2}/{#1})}
+\newcommand{\rename}[2]{({#1}/{#2})}
 \newcommand{\renameapp}[2]{{#2}~{#1}}
 \newcommand{\renamelift}[2]{{#2}\downarrow{#1}}
 
@@ -42,4 +43,9 @@
 
 \newcommand{\kam}[1]{{\color{blue} Kameyama says {#1}.}}
 \newcommand{\yamone}[1]{{\color{red} Ya Mone says {#1}.}}
+\newcommand{\Ryo}[1]{{\color{green} Ryo says {#1}.}}
+
+%1st is variable, 2nd is the result which is bound by 1st var, 3rd is result of the whole expression.
+
+
 

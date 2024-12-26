@@ -1,0 +1,73 @@
+\chapter{Implementation}\label{chap:implementation}
+This chapter describes the implementation details of the proposed {\mayu} system, emphasizing the foundational work done to realize the design goals.
+The main motivation for this work was to provide a type-safe Multi-Stage Programming (MSP) language that supports both runtime generative and analytical approaches. To assess the practical utility of the approach, we implemented {\mayu} from scratch with a new type system that supports let-polymorphism, inspired by the Hindley-Milner type system \cite{DBLP:journals/jcss/Milner78} and code-level pattern matching.
+
+The implementation of {\mayu} introduces a type-safe framework for staged programming, supporting multi-levels for code generation.
+The syntax of \mayu, as defined in Chap.~\ref{chap:Mayuzin}, was implemented through a custom parser. The parser uses combinator parsing techniques in OCaml to handle the multi-level constructs inherent in {\mayu}, such as brackets and escapes. Parsing ensures that the input conforms to the grammar rules, producing an Abstract Syntax Tree (AST) representation for subsequent phases.
+The type system, detailed in Chap.~\ref{chap:type}, was encoded in OCaml to provide static guarantees of type safety across all stages of computation. An evaluator was implemented to execute programs written in \mayu. The operational semantics defined in Chap.~\ref{chap:Mayuzin} formed the backbone of this implementation.
+
+\section{Extensions and Additional Features}
+\subsection{Let-Polymorphism}
+The extension of ML-style let-polymorphism to a multi-stage setting posed unique challenges. This feature was implemented by extending the core type inference algorithm to support generalization and instantiation rules within the context of multiple stages. This allows polymorphic functions, such as $eta$ combinators, to be used seamlessly across various generative and analytical tasks.
+\subsection{Pattern Matching Framework}
+\mayu’s analytical metaprogramming relies heavily on pattern matching for code values. The implementation includes: a pattern-matching that adheres to the semantics outlined in Sec.~\ref{sec:match} and support for matching open codes while ensuring the scope extrusion problem is avoided, as discussed in Sec.~\ref{sec:scope}.
+
+\section{Practical Utility Example}
+To demonstrate the capabilities of \mayu, we include an example that showcases higher-order pattern matching and dynamic optimization of generated code.
+The task is to calculate the square of the distance from the origin to a point $(x, y)$ in 2D space, given by 
+$x^2 + y^2$. By partial application, the function is transformed to optimize dynamically when one argument is known.
+
+Fig.~\ref{fig:PAexample} shows the implementation of the partial application transformation and its application to optimize a function dynamically.
+
+The transformation, represented as a function $p\_apply$, was designed to match and replace a partially applied function with an optimized version.
+The code transforms the original function $<(fun \ a \ -> fun \ b \ -> a * a + b * b)\  5>$ into its partially applied form $<fun \ b \ -> 5 * 5 + b * b>$.
+
+If one argument is known as $a = 0$, the function can be dynamically optimized further to $<fun \ b \ -> b * b>$. This eliminates redundant computations, improving efficiency.
+
+The {\mayu} system demonstrates its practicality through examples like partial application. By leveraging its unique features, {\mayu} provides a powerful framework for type-safe and efficient multi-stage programming, applicable to a wide range of computational tasks.
+
+\begin{figure*}
+\begin{lstlisting}[style=ocaml]
+let p_apply = fun code ->
+    match code with
+        | <(fun x -> $f(x)) $y> -> f y
+        | _ -> code
+    in
+    p_apply <(fun a -> fun b -> a*a + b*b) 5> 
+
+ result = <fun b -> 5 * 5 + b * b>
+\end{lstlisting}
+    \caption{The Partial Application Example}
+    \label{fig:PAexample}
+\end{figure*}
+
+We tested the system with a partial application transformation example.
+The testing process involved defining an environment and expression for transformation as: 
+\begin{lstlisting}[style=ocaml]
+let env = emptyenv();;
+let exp = Let("p_apply",
+  Fun("code",
+    Match(Var("code"),
+      ([(PCode (PApp (PFun ("x", PHOV ("f", ["x"])), 
+        PHOV ("y", []))),
+        App (Var "f", Var "y"))],
+       Var "code"))),
+  App (Var "p_apply",
+    Code
+      (App
+        (Fun ("a",
+          Fun ("b", Plus (Times (Var "a", Var "a"), 
+          Times (Var "b", Var "b")))),
+        IntCons 5))))
+;;
+\end{lstlisting}
+And the above definitions were evaluated using the system's interpreter and then the output was as shown below.
+\begin{lstlisting}[style=ocaml]
+ValCode0
+ (ValFun1 ("b",
+   ValPlus1 (ValTimes1 (ValInt1 5, ValInt1 5),
+    ValTimes1 (ValVar1 "b", ValVar1 "b"))))
+\end{lstlisting}
+This result represents the optimized function $<fun \ b \ -> 5 * 5 + b * b>$, confirming the correct execution of the transformation.
+
+The results demonstrate the correctness and practicality of {\mayu} for dynamically optimizing higher-order patterns. This approach eliminates redundant computations, showcasing the utility of {\mayu} in real-world scenarios such as dynamic code generation and optimization.

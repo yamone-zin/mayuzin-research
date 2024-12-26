@@ -1,7 +1,8 @@
 \chapter{Type System}\label{chap:type}
 
+This chapter introduces the type system for \mayu, which supports both code analysis, specifically code-level pattern matching, and let-polymorphism in a multi-stage programming context.
+
 \section{Type System of \mayu}\label{sec:typesystem}
-This section introduces the type system for \mayu, which supports both code analysis, specifically code-level pattern matching, and let-polymorphism in a multi-stage programming context.
 
 In ML-family languages, type systems distinguish between \textbf{monotypes} (denoted by $t$) and \textbf{polytypes} (denoted by $\tau$). Monotypes are types without universal quantifiers, while polytypes may include a sequence of universal quantifiers at the outermost position, enabling polymorphism.
 
@@ -12,16 +13,16 @@ t & ::= & \Int \mid t \to t \mid \pair{t}{t} \mid \bracket{t} \mid \alpha \\ % a
 \tau & ::= & t \mid \forall\alpha. \tau % alpha is a type variable and tau is the return type
 \end{eqnarray*}
 
-In alignment with ML-family languages, we distinguish monotypes from polytypes. Monotypes include types from the simply typed lambda calculus, the code type $\bracket{t}$, or a type variable $\alpha$. Polytypes, on the other hand, may include universal quantifiers for type variables, allowing for more flexible and reusable type definitions. Most of these types are standard, except for the code type $\bracket{t}$, which represents code fragments whose content has type $t$.
+In alignment with ML-family languages, we distinguish monotypes from polytypes. Monotypes include types from the constant type, the simply typed lambda calculus, the code type $\bracket{t}$, or a type variable $\alpha$. Polytypes, on the other hand, may include universal quantifiers for type variables, allowing for more flexible and reusable type definitions. Most of these types are standard, except for the code type $\bracket{t}$, which represents code fragments whose content has type $t$.
 Fig.~\ref{fig:typing} and Fig.~\ref{fig:typing_pattern} define the type system for \mayu.
 
-A typing judgment for terms takes the form $\Gamma \vdash^i e : t$, where $\Gamma$ is a finite sequence of pairs in the form of $ a :^i \tau $ , which means that the variable a has the polytype $\tau$ at the stage $i$. The judgment $ \Gamma \vdash^i e : t $ means that, the term $e$ is of type $t$ under $\Gamma$ at the stage $i$.
+A typing judgment for terms takes the form $\Gamma \vdash^i e : t$, where $\Gamma$ is a typing environment, a finite sequence of pairs in the form of $ a :^i \tau $ , which means that the variable a has the polytype $\tau$ at the stage $i$. The judgment $ \Gamma \vdash^i e : t $ means that, the term $e$ is of type $t$ under $\Gamma$ at the stage $i$.
 
-A typing judgment for a pattern $p$ takes a more involved form $\Gamma \vdash^i p : t \dashv \Gamma_p$, which means that $p$ has type $t$ at the stage $i$ under the typing environment $\Gamma$. It has $\Gamma_p$ as the last argument, which stores a binding for variables.
+A typing judgment for a pattern $p$ takes a more involved form $\Gamma \vdash^i p : t \dashv \Gamma_p$, which means that $p$ has type $t$ at the stage $i$ under the typing environment $\Gamma$. It has $\Gamma_p$ as the last argument, which stores pattern variables to be bound.
 
 Fig.~\ref{fig:typing} illustrates the typing rules for expressions in \mayu, providing the foundation for assigning types in the context of multi-stage programming.
 
-The first ninth rules in Fig.~\ref{fig:typing} are standard except that each judgment as well as the variable-type pair in typing contexts. The rules \textsc{T-Var} and \textsc{T-let} together allow a type variable to be polymorphic. The side condition $t = \inst{\tau}$ in \textsc{T-Var} means that the monotype $t$ is an instance of the polytype $\tau$, where the 'instance-of' relation is defined as usual. $\free{X}$ denotes the set of free type variables in $X$, where $\forall$ binds a type variable.
+The first ninth rules in Fig.~\ref{fig:typing} are standard except that each judgment as well as the variable-type pair in typing contexts. The rules \textsc{T-Var} and \textsc{T-let} together allow a type variable to be polymorphic. The side condition $t \leq \tau$ in \textsc{T-Var} means that the monotype $t$ is an instance of the polytype $\tau$, where the 'instance-of' relation is defined as usual. $\free{X}$ denotes the set of free type variables in $X$, where $\forall$ binds a type variable.
 
 The next two rules, \textsc{T-Code} and \textsc{T-Splice}, introduce constructs specific to multi-stage programming. \textsc{T-Code} types a code fragment $\bracket{e}$ as $\bracket{t}$, where $t$ is the type of $e$ at the next stage, ensuring type safety for code fragments.
 \textsc{T-Splice} types a spliced expression $(\escape{e})$ by extracting the type $t$ from $e$, ensuring well-formed transitions between stages.
@@ -30,11 +31,11 @@ Finally, the rule \textsc{T-Match} is worth discussing, as it performs not only 
 \newline\newline
 Fig.~\ref{fig:typing_pattern} defines the typing rules for patterns, which are necessary in the rule \textsc{T-Match}. In several rules, we use the notation $\Gamma_{p1}, \Gamma_{p2}$, which is defined only when the contexts $\Gamma_{p1}$ and $\Gamma_{p2}$ do not share any variables.
 
-Let us elaborate on a few interesting typing rules for patterns. There are two distinct rules for variables, depending on their level:
+Let us elaborate on a few interesting typing rules for patterns. There are two distinct rules for variables, depending on their level.
 
-The second rule (\textsc{T-Pat-Var-0}): is applicable for level-$0$ variables (variables at the stage $0$). Since a level-$0$ variable cannot be bound in a pattern, it must be a free variable. Therefore, we store its information $(x :^0 t)$, as shown below: $\Gamma \vdash^0 x : t \dashv x :^0 t$.
+The second rule (\textsc{T-Pat-Var-0}) is applicable for level-$0$ variables (variables at the stage $0$). Since a level-$0$ variable cannot be bound in a pattern, it must be a free variable. Therefore, we store its information $(x :^0 t)$, as shown below: $\Gamma \vdash^0 x : t \dashv x :^0 t$.
 
-The third rule (T-Pat-Var-Plus): is applicable for level-$i$ variables (variables at the stage $i>0$). Since level-$i$ variables must not be free; they must be present in the current typing context $\Gamma$, and we store no information as shown here: $\Gamma \vdash^i x : t \dashv \emptyset$.
+The third rule (T-Pat-Var-Plus) is applicable for level-$i$ variables (variables at the stage $i>0$). Since level-$i$ variables must not be free; they must be present in the current typing context $\Gamma$, and we store no information as shown here: $\Gamma \vdash^i x : t \dashv \emptyset$.
 
 The last rule \textsc{T-Pat-Hop} checks the typability of patterns with higher-order pattern variables. The rule states that the pattern $\hop{f(x_1,...,x_n)}$ is well-typed if and only if all the variables $x_1,..., x_n$ are bound in the current typing context. Additionally, the higher-order pattern variable $f$ is treated as a free variable in this pattern, and its information is stored along with its type.
 The remaining rules are either trivial or straightforward; therefore, we omit detailed explanations for them.
@@ -50,7 +51,7 @@ A concrete example of a typing derivation can be found in Sec.~\ref{sec:derivati
 \begin{minipage}{0.3\textwidth}
 \begin{prooftree} % for typing rules
 \AxiomC{$ a : ^i \tau \in \Gamma $}
-\AxiomC{$ t = \inst{\tau} $}
+\AxiomC{$ t \le \tau $}
  % While we don't need the assumption
 \BinaryInfC{$ \Gamma \vdash ^i a : t $} 
 \end{prooftree}
@@ -105,7 +106,7 @@ A concrete example of a typing derivation can be found in Sec.~\ref{sec:derivati
 \begin{prooftree} % for typing rules
 \AxiomC{$ \Gamma \vdash ^i e_1 : t $} % \vdash is for |-
 \AxiomC{$ \Gamma, a :^i \forall \hat{\alpha}.t \vdash ^i e_2 : t' $}
-\AxiomC{$ \hat{\alpha} = free(t) - free(\Gamma) $}
+\AxiomC{$ \hat{\alpha} \subseteq free(t) - free(\Gamma) $}
 \TrinaryInfC{$\Gamma \vdash ^i \Let{a}{e_1}{e_2} : t'$}
 \end{prooftree}
 \center{\textsc{(T-Let)}}
@@ -254,53 +255,81 @@ A concrete example of a typing derivation can be found in Sec.~\ref{sec:derivati
 \end{figure*}
 
 \section{Typing Derivation Example}\label{sec:derivation}
+We will show how the function $opt$ in Sect.~\ref{sec:overview} can be typed in our type system. Fig.~\ref{fig:typing_example_a} and Fig.~\ref{fig:typing_example_b} demonstrate the typing derivation for the introduced function $opt$, which is designed to perform code optimizations by recognizing and reducing specific patterns involving arithmetic expressions. Note that Fig.~\ref{fig:typing_example_b} serves as a continuation of Fig.~\ref{fig:typing_example_a}. This detailed explanation aims to break down the derivation step-by-step and illustrate how our type system ensures that the function $opt$ is type-safe in the context of \mayu.
+
+We assume that the overall function is used to manipulate open code, namely, it should be typed under an arbitrary typing context $\Gamma_0$.
+
+The overall function uses $fix$ for general recursion and the derivation steps in Fig.~\ref{fig:typing_example_a} are mostly standard except for the top-most step deriving the type for the match expression. This step requires verifying that the expression being pattern-matched is correctly typed and ensuring that all cases of pattern-matching are properly typed.
+
+The interesting part of the derivation lies in how higher-order variables are controlled. The rules ensure that higher-order variables in patterns, like $\hop{f(x)}$, are properly scoped and that their free variables are bounded within the current typing environment. This strict control prevents scope extrusion and ensures type safety during pattern matching. For instance, The typing derivation marked $\square$ in Fig.~\ref{fig:typing_example_b}   provides a type for the pattern $\bracket{\mul{\hop{x}} {1}}$ where $x$ is a higher-order pattern variable$\footnote{Although the pattern variable x is not really higher order, we call it a higher-order pattern variable for uniformity.}$. This derivation produces a typing environment $x:^0 \bracket{int}$, which holds the typing for pattern variables. This typing environment may be used to type the body of the case, $\app{f}{x}$ for this example. The typing derivation marked $\triangle$ gives a typing for this expression under the typing context extended with $x:^0 \bracket{int}$.
+Other cases in the derivation follow standard approaches and are thus omitted for brevity.
+
+Note that the body of each case may dereference to a variable in $\Gamma_0$, which is bound outside of this function, revealing the fact that our language allows analytical metaprogramming for open codes freely and soundly.
+
+Therefore, these figures demonstrate how \mayu's type system handles complex pattern-matching scenarios while maintaining rigorous type safety. This capability is central to supporting advanced analytical metaprogramming constructs in a multi-stage programming context.
+
 \begin{figure*}
+\scriptsize{
 \begin{prooftree}
-\AxiomC{$\emptyset \vdash^1 \hop{x}: \Int \dashv x :^0 \bracket{\Int}$}
-\AxiomC{$\emptyset \vdash^1 0: \Int \dashv \emptyset$}
-\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{0} : \Int \dashv x :^0 \bracket{\Int}$}
-\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}$} % t_1 = <t> here inside
-\AxiomC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^1 0 : \Int $}
-\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \bracket{0}:\bracket{\Int}$}% t_1 = <t> here inside
-\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{0}} : \bracket{\Int} \dashv x :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \bracket{0}:\bracket{\Int}$}
+\AxiomC{$\Gamma_0 \vdash^1 \hop{x}: \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\Gamma_0 \vdash^1 0: \Int \dashv \emptyset$}
+\BinaryInfC{$\Gamma_0 \vdash^1 \mul{\hop{x}}{0} : \Int \dashv x :^0 \bracket{\Int}$}
+\UnaryInfC{$\Gamma_0 \vdash^0 \bracket{\mul{\hop{x}}{0}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}$} % t_1 = <t> here inside
+\AxiomC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^1 0 : \Int $}
+\UnaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \bracket{0}:\bracket{\Int}$}% t_1 = <t> here inside
+\BinaryInfC{$\Gamma_0 \vdash^0 \bracket{\mul{\hop{x}}{0}} : \bracket{\Int} \dashv x :^0 \bracket{\Int} \land \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \bracket{0}:\bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\diamondsuit$}
 \end{prooftree}
 \begin{prooftree}
-\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}$}
-\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
-\AxiomC{$x :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}$}
-\AxiomC{$\bracket{\Int} = \inst{\bracket{\Int}}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 x : \bracket{\Int}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \app{f}{x}:\bracket{\Int}$}
+\AxiomC{$x :^0 \bracket{\Int} \in \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}$}
+\AxiomC{$\bracket{\Int} \leq \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 x : \bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\bigwedge$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} \leq \bracket{\Int} \to \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$\bigwedge$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \app{f}{x}:\bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\triangle$}
 \end{prooftree}
 \begin{prooftree}
-\AxiomC{$\emptyset \vdash^1 \hop{x} : \Int \dashv x :^0 \bracket{\Int}$}
-\AxiomC{$\emptyset \vdash^1 1 : \Int \dashv \emptyset$}
-\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{1} : \Int \dashv x :^0 \bracket{\Int}$}
-\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{1}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\Gamma_0 \vdash^1 \hop{x} : \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\Gamma_0 \vdash^1 1 : \Int \dashv \emptyset$}
+\BinaryInfC{$\Gamma_0 \vdash^1 \mul{\hop{x}}{1} : \Int \dashv x :^0 \bracket{\Int}$}
+\UnaryInfC{$\Gamma_0 \vdash^0 \bracket{\mul{\hop{x}}{1}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}$}
 \AxiomC{$\triangle$}
-\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{1}} : \bracket{\Int} \dashv x :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \app{f}{x}:\bracket{\Int}$}
+\BinaryInfC{$\Gamma_0 \vdash^0 \bracket{\mul{\hop{x}}{1}} : \bracket{\Int} \dashv x :^0 \bracket{\Int} \land \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int} \vdash^0 \app{f}{x}:\bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\square$}
 \end{prooftree}
 \begin{prooftree}
-\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
-\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
-\AxiomC{$ x :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
-\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 x : \bracket{\Int} $}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \app{f}{x} : \bracket{\Int}$}
+\AxiomC{$ x :^0 \bracket{\Int} \in \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \leq \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 x : \bracket{\Int} $}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\bigodot$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} \leq \bracket{\Int} \to \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$\bigodot$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \app{f}{x} : \bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
@@ -309,20 +338,33 @@ A concrete example of a typing derivation can be found in Sec.~\ref{sec:derivati
 \begin{prooftree}
 \AxiomC{$\bigstar$}
 \AxiomC{$ 1 > 0 $}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \escape{(\app{f}{x})} : \Int$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \escape{(\app{f}{x})} : \Int$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\blacksquare$}
 \end{prooftree}
+}
+ \caption{Example of Typing Derivation-a} \label{fig:typing_example_a}    
+\end{figure*}
+
+\begin{figure*} 
+\scriptsize{
 \begin{prooftree}
-\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
-\AxiomC{$ \bracket{\Int} \to \bracket{\Int} = \inst{\bracket{\Int} \to \bracket{\Int}}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
-\AxiomC{$ y :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
-\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 y : \bracket{\Int} $}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \app{f}{y} : \bracket{\Int}$}
+\AxiomC{$ y :^0 \bracket{\Int} \in \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \leq \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 y : \bracket{\Int} $}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\bigtriangledown$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$ f :^0 \bracket{\Int} \to \bracket{\Int} \in \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \to \bracket{\Int} \leq \bracket{\Int} \to \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 f : \bracket{\Int} \to \bracket{\Int}$}
+\AxiomC{$\bigtriangledown$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \app{f}{y} : \bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
@@ -331,31 +373,38 @@ A concrete example of a typing derivation can be found in Sec.~\ref{sec:derivati
 \begin{prooftree}
 \AxiomC{$\blacklozenge$}
 \AxiomC{$ 1 > 0 $}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \escape{(\app{f}{y})} : \Int$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \escape{(\app{f}{y})} : \Int$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\blacktriangle$}
 \end{prooftree}
 \begin{prooftree}
-\AxiomC{$\emptyset \vdash^1 \hop{x} : \Int \dashv x :^0 \bracket{\Int}$}
-\AxiomC{$\emptyset \vdash^1 \hop{y} : \Int \dashv y :^0 \bracket{\Int}$}
-\BinaryInfC{$\emptyset \vdash^1 \mul{\hop{x}}{\hop{y}} : \Int \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
-\UnaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
 \AxiomC{$\blacksquare$}
 \AxiomC{$\blacktriangle$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}} : \Int$}
-\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:\bracket{\Int}$}
-\BinaryInfC{$\emptyset \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \land \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:\bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^1 \mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}} : \Int$}
+\UnaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:\bracket{\Int}$}
+\noLine
+\UnaryInfC{$\mid \mid$}
+\noLine
+\UnaryInfC{$\CIRCLE$}
+\end{prooftree}
+\begin{prooftree}
+\AxiomC{$\Gamma_0 \vdash^1 \hop{x} : \Int \dashv x :^0 \bracket{\Int}$}
+\AxiomC{$\Gamma_0 \vdash^1 \hop{y} : \Int \dashv y :^0 \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0 \vdash^1 \mul{\hop{x}}{\hop{y}} : \Int \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\UnaryInfC{$\Gamma_0 \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int}$}
+\AxiomC{$\CIRCLE$}
+\BinaryInfC{$\Gamma_0 \vdash^0 \bracket{\mul{\hop{x}}{\hop{y}}} : \bracket{\Int} \dashv x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \land \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int},x :^0 \bracket{\Int}, y :^0 \bracket{\Int} \vdash^0 \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}}:\bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
 \UnaryInfC{$\fullmoon$}
 \end{prooftree}
 \begin{prooftree}
-\AxiomC{$ e :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int}$}
-\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 e : \bracket{\Int}$}
+\AxiomC{$ e :^0 \bracket{\Int} \in \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int}$}
+\AxiomC{$ \bracket{\Int} \leq \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 e : \bracket{\Int}$}
 \noLine
 \UnaryInfC{$\mid \mid$}
 \noLine
@@ -370,17 +419,23 @@ A concrete example of a typing derivation can be found in Sec.~\ref{sec:derivati
  % | <$x * $y> -> <~(opt1 x) * ~(opt1 y)>
  % | _ -> expr1 
  
-\AxiomC{$ e :^0 \bracket{\Int} \in \emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int}$} % e has type t_1 in gamma and \tau can be monotype so. e : t_1 
-\AxiomC{$ \bracket{\Int} = \inst{\bracket{\Int}}$}
-\BinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 e : \bracket{\Int}$}
+\AxiomC{$ e :^0 \bracket{\Int} \in \Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int}$} % e has type t_1 in gamma and \tau can be monotype so. e : t_1 
+\AxiomC{$ \bracket{\Int} \leq \bracket{\Int}$}
+\BinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 e : \bracket{\Int}$}
 \AxiomC{$\diamondsuit$}
 \AxiomC{$\square$}
 \AxiomC{$\fullmoon$}
 \AxiomC{$\bigotimes$}
-\QuinaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 \ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)} : \bracket{\Int}$}
-\UnaryInfC{$\emptyset, f :^0 \bracket{\Int} \to \bracket{\Int} \vdash^0 \fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}} : \bracket{\Int} \to \bracket{\Int}$}
-\UnaryInfC{$\emptyset \vdash^0 \fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}} : (\bracket{\Int} \to \bracket{\Int}) \to (\bracket{\Int} \to \bracket{\Int})$}
-\UnaryInfC{$\emptyset \vdash^0 \fix{(\fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}})} : \bracket{\Int} \to \bracket{\Int}$}
-\end{prooftree}
-\caption{Example of Typing Derivation where $t1 = \bracket{int}$ and $\Gamma_0$ is arbitrary} \label{fig:typing_example_1} 
+\QuinaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int}, e :^0 \bracket{\Int} \vdash^0 \ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)} : \bracket{\Int}$}
+\UnaryInfC{$\Gamma_0, f :^0 \bracket{\Int} \to \bracket{\Int} \vdash^0 \fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}} : \bracket{\Int} \to \bracket{\Int}$}
+\UnaryInfC{$\Gamma_0 \vdash^0 \fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}} : (\bracket{\Int} \to \bracket{\Int}) \to (\bracket{\Int} \to \bracket{\Int})$}
+\UnaryInfC{$\Gamma_0 \vdash^0 \fix{(\fun{f}{\fun{e}{\ematch{e}{(\mid \bracket{\mul{\hop{x}}{0}} \to \bracket{0} \mid \bracket{\mul{\hop{x}}{1}} \to \app{f}{x} \mid \bracket{\mul{\hop{x}}{\hop{y}}} \to \bracket{\mul{\escape{(\app{f}{x})}}{\escape{(\app{f}{y})}}} \mid \_ \to e)}}})} : \bracket{\Int} \to \bracket{\Int}$}
+\end{prooftree}}
+\caption{Example of Typing Derivation-b} \label{fig:typing_example_b} 
 \end{figure*}
+
+
+
+%let curry = fun code ->                                             match code with
+%| <fun (x,y) -> $f(x,y)> -> <fun a -> fun b -> ~(f <a> <b>)>
+%| _ -> code                                                                  curry <fun (a1,b1) -> a1 * a1 + b1 * b1> the result will be    <fun a -> fun b -> a * a + b * b> .  As a background we want to know the distance between the origin and specific point in (x,y) dimension. That square of distance is calculated by  x^2 + y^2. The code before currying is a function that takes a pair of (x,y) positions as an argument and returns square of the distance. By applying curry we can separate the pair arguments to individually, in this way we can optimize the code by knowing only one argument. for instance if we know x position is 0 then we can optimize the code like <fun b -> b * b>.

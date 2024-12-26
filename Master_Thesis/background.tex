@@ -36,7 +36,7 @@ Although modern compilers can eliminate such simple redundancies,
 it is often not feasible to remove all redundant operations without domain-specific knowledge, which underscores why we use
 MSP languages.
 
-\section{Scope Extrusion Problem}
+\section{Scope Extrusion Problem} \label{sec:scope}
 While optimizing generated code can yield significant improvements, using pattern matching for codes has a potential risk of the scope extrusion problem.
 Suppose we can extract the body of a lambda abstraction in the code as follows:
 \begin{lstlisting}[style=ocaml]

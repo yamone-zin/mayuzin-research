@@ -1,34 +1,37 @@
-\chapter{Related Wok}\label{chap:relatedwork}
-\textbf{Multi-Stage Programming (MSP)}: is a concept that underlies {\mayu}, 
+\chapter{Related Work}\label{chap:relatedwork}
+This chapter describes the work related to ours.
+
+\textbf{Multi-Stage Programming (MSP)} is a concept that underlies {\mayu}, 
 providing statically-scoped, type-safe mechanisms for staged computation. 
 MSP was first popularized by languages such as MetaML and MetaOCaml, which 
 allowed developers to specify different stages of code generation and 
-evaluation \cite{DBLP:conf/dsl/SheardBP99} \cite{DBLP:journals/jfp/CalcagnoMS03}. 
+evaluation \cite{DBLP:conf/dsl/SheardBP99,DBLP:journals/jfp/CalcagnoMS03}. 
 These systems helped narrow the gap in generative programming, enabling tasks such 
 as code optimizations and Domain-Specific Language (DSL) implementations more effectively. 
 Similar to MetaOCaml, {\mayu} facilitates type-safe staging and emphasizes runtime code generation 
 and simplification, optimizing generated code through an efficient staged evaluation mechanism.
 
-\textbf{Scala 3}: inspired by MetaML and MacroML, has extended the capabilities of MSP by 
+\textbf{Scala 3}, inspired by MetaML and MacroML\cite{DBLP:conf/icfp/GanzST01}, has extended the capabilities of MSP by 
 integrating generative and analytical macros into a statically typed system \cite{DBLP:conf/gpce/StuckiBO21}. 
 Unlike purely generative approaches, Scala 3 supports compile-time transformations that allow developers 
 to analyze and optimize code during compilation. {\mayu} similarly aims to provide both generative and analytical 
 capabilities but focuses primarily on runtime code generation. This distinction makes {\mayu} particularly suitable for 
 applications that require runtime adaptability, whereas Scala 3 emphasizes compile-time guarantees.
 
-\textbf{LISP}: has long served as a foundational example of treating code as data through its 
-uniform representation of programs as lists. Techniques such as quotation (') and quasiquotation 
+\textbf{LISP} has long served as a foundational example of treating code as data through its 
+uniform representation of programs as lists\cite{DBLP:conf/acm/000159}. Techniques such as quotation (') and quasi-quotation 
 (\texttt{`}) allow seamless transitions between code fragments and data, making LISP powerful for 
-metaprogramming tasks. The notion of quasiquotation allows one to mix data and evaluable code fragments 
+metaprogramming tasks. The notion of quasi-quotation allows one to mix data and evaluable code fragments 
 within the same expression, as seen in \texttt{`(1 2 ,(+ 3 4))}, where unquote (\texttt{,}) facilitates 
 the evaluation of part of the quoted list. This approach to code manipulation provides significant flexibility 
 in generating and transforming code \cite{DBLP:journals/cacm/McCarthy60}.
 
-\textbf{MacoCaml}: an extension of OCaml, focuses on compile-time code generation using macros combined 
+\textbf{MacoCaml}, an extension of OCaml, focuses on compile-time code generation using macros combined 
 with phase separation and staging \cite{DBLP:journals/pacmpl/XieWNY23}. It introduces composable and compilable 
-macros as compile-time bindings, and provides a framework that integrates these macros with OCaml's type system, 
+macros as compile-time bindings and provides a framework that integrates these macros with OCaml's type system, 
 enabling a safe and structured form of macro staging. MacoCaml supports both compile-time bindings for 
 macro definitions and runtime evaluations, effectively interleaving typing and code generation. 
 The emphasis on phase separation allows for precise control over different stages of evaluation, 
 offering benefits for compile-time efficiency and correctness.
 
+Apart from extending MSP languages to allow analytical metaprogramming, a number of researchers have devised a way to analyze and transform programs either after program generation or simultaneously during program generation. Typically, they design Domain-Specific Languages (DSL) for this purpose to exploit domain-specific knowledge for custom optimizations. Among many studies, Kiselyov developed the typed tagless-final encoding for embedded DSL and showed that various low-level optimizations for high-performance computation can actually be implemented in this DSL \cite{DBLP:journals/ftpl/Kiselyov18}. While powerful and general, these approaches have obvious drawbacks that the expressiveness of DSL is limited by the host language and encoding, and it is not easy to cover polymorphism and other sophisticated typing mechanisms. Our work, as presented in this paper, provides strong evidence that combining generative and analytical metaprogramming in a single language can be achieved in a type-safe way. Further investigation into the merits and defects of our single-language approach is to be left for future work.
