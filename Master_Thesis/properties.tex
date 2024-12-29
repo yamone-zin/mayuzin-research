@@ -24,7 +24,7 @@ We define a level $\geq 1$ typing context as follows:
 We can prove the following lemma:
 % a lemma to prove progress
 \begin{lem} \label{progress_aux} %2
-    If \ $ \Gamma^{\geq 1} \vdash^i e : t $, then $ e $  is a value or there exists $ e' $ such $ e \longrightarrow^i e' $.
+    If \ $ \Gamma^{\geq 1} \vdash^i e : t $, then $ e $  is a level-$i$ value or there exists $ e' $ such $ e \longrightarrow^i e' $.
     \begin{proof}
         This can be proven by the induction of typing derivation.
         \begin{itemize}
@@ -34,7 +34,7 @@ We can prove the following lemma:
             \item Case \textsc{T-Var}: we assume \ $ e = a $. 
             \begin{itemize}
             \item Case $ i = 0 $. As $a : ^0 \tau \not \in \Gamma^{\geq 1} $ by definition of $\Gamma^{\geq 1}$, the precondition $\Gamma^{\geq 1} \vdash^0 a :^0 t$ cannot hold.
-            \item Case $ i \geq 1$. Trivial, $e$ is a value. 
+            \item Case $ i \geq 1$. Trivial.
             \end{itemize}
             \item Case \textsc{T-Fun}: we assume \ $ e = \fun{a}{e_1} $ and $ t = t_1 \to t_2 $. 
             \begin{itemize}
@@ -137,7 +137,7 @@ We can prove the following lemma:
             \newline
             $\ematch{e_m}{(\mid \case{p_1}{e_1} \mid ...  \mid \case{p_j}{e_j'} \mid ... \mid \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})}$.
             \newline
-            If $e_m \longrightarrow^i {e_m}'$ then $ \ematch{e_m}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^i \ematch{{e_m}'}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})}$ is satisfied by \textsc{E-Match-Scrut}.
+            If $e_m \longrightarrow^i {e_m}'$ then $ \ematch{e_m}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})} \longrightarrow^i$ \\ $\ematch{{e_m}'}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid \case{\_}{e_{n+1}})}$ is satisfied by \textsc{E-Match-Scrut}.
         \end{itemize}
     \end{proof}
 \end{lem}
@@ -681,7 +681,7 @@ The following lemma states that pattern variables introduced at stage $ i > 0$ a
         \Gamma,\Gamma_a \vdash^i v^i : t \label{l7-0-2} \\
         \Gamma_a \ \rho \vdash^i p : t \dashv \Gamma_p \label{l7-0-3}\\
         var(\Gamma_a) = \Domain{\rho} \label{l7-0-5}
-    \end{align} then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l)$. Note that $var(\Gamma_a)$ denotes as variables in $\Gamma_a$.%The result of substitution(the return of pattern matching) only appears in stage 0.
+    \end{align} then there exist $\{\overline{t_l}\}$ such that $\Gamma_p = \overline{x_l : t_l}$ and $\forall l. (\Gamma \vdash^0 v^0_l : t_l)$. Note that $var(\Gamma_a)$ denotes variables in $\Gamma_a$.%The result of substitution(the return of pattern matching) only appears in stage 0.
     \begin{proof}
         The proof proceeds by induction on the structure of the pattern $p$. 
     \begin{itemize}
@@ -1227,7 +1227,7 @@ Theorem~\ref{preservation} establishes that the type of an expression remains co
             \end{align} 
             \begin{itemize}
             \item Case \textsc{E-Match-Scrut}: \\
-              $\ematch{e_0}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} \longrightarrow^i \ematch{{e_0}'}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})}$, then we derive 
+              $\ematch{e_0}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} \longrightarrow^i$ \\$\ematch{{e_0}'}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})}$, then we derive 
             \begin{align}
                 e_0 \longrightarrow^i {e_0}' \label{t2-9-4}
             \end{align}
@@ -1236,7 +1236,7 @@ Theorem~\ref{preservation} establishes that the type of an expression remains co
                 \Gamma \vdash^i {e_0}' : t_1 \label{t2-9-16}
             \end{align}
              \newline
-            We apply \textsc{T-Match} with (\ref{t2-9-16}), (\ref{t2-9-2}) and (\ref{t2-9-3}) to get $\Gamma \vdash ^i \ematch{{e_0}'}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} : t$.
+            We apply \textsc{T-Match} with (\ref{t2-9-16}), (\ref{t2-9-2}) and (\ref{t2-9-3}) to get \\ $\Gamma \vdash ^i \ematch{{e_0}'}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} : t$.
             \item Case \textsc{E-Match-Fail}: \\
              $\ematch{e_0}{(\mid \case{p_1}{e_1} \mid ... \mid  \case{p_n}{e_n} \mid  \case{\_}{e_{n+1}})} \longrightarrow^0 e_{n+1}$ 
             \newline 

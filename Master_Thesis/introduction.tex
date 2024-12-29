@@ -21,12 +21,22 @@ The contributions of this work include:
 \begin{itemize}
     \item We introduce \mayu, an innovative MSP language that integrates generative and analytical metaprogramming. By supporting open-code manipulation and runtime code generation with ML-style let polymorphism, {\mayu} addresses critical gaps in existing MSP frameworks.
     \item We propose a comprehensive type system tailored for \mayu, ensuring type safety across multiple stages of computation. Our approach not only preserves static guarantees but also facilitates code transformations securely.
-    \item We implement a proof-of-concept for \mayu, demonstrating its practical utility in enabling advanced program optimizations and runtime code analyses. This implementation underscores the feasibility of \mayu’s approach in real-world scenarios.
+    \item We present a proof-of-concept implementation for {\mayu} by demonstrating its practical utility in enabling advanced program optimizations and runtime code analyses. This implementation underscores the feasibility of \mayu’s approach in real-world scenarios.
 \end{itemize}
-The rest of this thesis is organized as follows:\\
-\textbf{Chapter 2} provides background on multi-stage programming, highlighting its limitations and the motivation for developing \mayu.\\
-\textbf{Chapter 3} introduces the syntax, semantics, and key features of \mayu, with examples to illustrate its capabilities.\\
-\textbf{Chapter 4} presents the type system, including proofs of key properties like soundness and progress.\\
-\textbf{Chapter 5} demonstrates practical applications, such as optimizing runtime code and eliminating redundant computations.\\
-\textbf{Chapter 6} concludes with a summary of contributions and future directions for multi-stage metaprogramming.
+The rest of this thesis is organized as follows:
+
+\textbf{Chapter 2} provides a comprehensive background on multi-stage programming, highlighting challenges like the scope extrusion problem and the role of let polymorphism in the Hindley-Milner type system.
+
+\textbf{Chapter 3} introduces the syntax, semantics, and pattern matching capabilities of \mayu, including examples of higher-order pattern matching to demonstrate its analytical metaprogramming potential.
+
+\textbf{Chapter 4} presents the type system of \mayu, explaining its core principles and offering detailed examples of type derivation for expressions and patterns.
+
+\textbf{Chapter 5} explores key properties of the language, such as type soundness, with proofs for progress and subject reduction.
+
+\textbf{Chapter 6} details the implementation of \mayu, including the design of its interpreter, type checker, and syntax parsing. The chapter illustrates how the language's theoretical foundations are practically realized, with specific examples such as partial application and code optimization to showcase the system's functionality and utility.
+
+\textbf{Chapter 7} situates {\mayu} within the broader context of related work, comparing it to other metaprogramming frameworks and languages.
+
+\textbf{Chapter 8} concludes with a summary of contributions, emphasizing the integration of generative and analytical metaprogramming, and outlines future directions for research.
+
 

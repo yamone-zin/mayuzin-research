@@ -22,7 +22,7 @@ A typing judgment for a pattern $p$ takes a more involved form $\Gamma \vdash^i 
 
 Fig.~\ref{fig:typing} illustrates the typing rules for expressions in \mayu, providing the foundation for assigning types in the context of multi-stage programming.
 
-The first ninth rules in Fig.~\ref{fig:typing} are standard except that each judgment as well as the variable-type pair in typing contexts. The rules \textsc{T-Var} and \textsc{T-let} together allow a type variable to be polymorphic. The side condition $t \leq \tau$ in \textsc{T-Var} means that the monotype $t$ is an instance of the polytype $\tau$, where the 'instance-of' relation is defined as usual. $\free{X}$ denotes the set of free type variables in $X$, where $\forall$ binds a type variable.
+The first nine rules in Fig.~\ref{fig:typing} are standard except that each judgment as well as the variable-type pair in typing contexts. The rules \textsc{T-Var} and \textsc{T-let} together allow a type variable to be polymorphic. The side condition $t \leq \tau$ in \textsc{T-Var} means that the monotype $t$ is an instance of the polytype $\tau$, where the 'instance-of' relation is defined as usual. $\free{X}$ denotes the set of free type variables in $X$, where $\forall$ binds a type variable.
 
 The next two rules, \textsc{T-Code} and \textsc{T-Splice}, introduce constructs specific to multi-stage programming. \textsc{T-Code} types a code fragment $\bracket{e}$ as $\bracket{t}$, where $t$ is the type of $e$ at the next stage, ensuring type safety for code fragments.
 \textsc{T-Splice} types a spliced expression $(\escape{e})$ by extracting the type $t$ from $e$, ensuring well-formed transitions between stages.

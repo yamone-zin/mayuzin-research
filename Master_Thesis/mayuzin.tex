@@ -160,7 +160,7 @@ Given a level-$i$ value $v^i$ and a pattern $p$,
 $\match{v^i}{p}{\rho}$ denotes the result of pattern matching $v^i$ against
 $p$, which can either
 success with a substitution $\theta$, or fail.
-The notation includes an additional parameter $\rho$, which store the correspondence between
+The notation includes an additional parameter $\rho$, which stores the correspondence between
 pattern variables and ordinary variables (term variables) when
 both are bound variables. 
 
@@ -288,9 +288,9 @@ Note that the directions of the mappings in $\theta$ and $\rho$ are opposite.
 To formalize this process, we define the domain of $\rho$, denoted as $\Domain{\rho}$, which is the set of ordinary variables bound by the renaming. The definition is as follows:
 \begin{align*}
     \Domain{[]} &= \emptyset \\  
-    \Domain{\rho\cup (a,x)} &= \Domain{\rho} \cup \{a\}
+    \Domain{\rho\cup \rename{a}{x}} &= \Domain{\rho} \cup \{a\}
 \end{align*} 
-This equation specifies that the domain of an empty renaming is an empty set, and for any renaming extended with a new mapping $(a, x)$, the domain includes the new ordinary variable $a$ along with the domain of the existing renaming $\rho$.Note that the directions of the mappings in $\theta$ and $\rho$ are opposite.
+This equation specifies that the domain of an empty renaming is an empty set, and for any renaming extended with a new mapping $\rename{a}{x}$, the domain includes the new ordinary variable $a$ along with the domain of the existing renaming $\rho$.Note that the directions of the mappings in $\theta$ and $\rho$ are opposite.
 
 The first three clauses in Fig.~\ref{fig:match-semantics} correspond 
 to a pattern variable $x$, an integer pattern $n$,
@@ -416,10 +416,10 @@ Consider the following value and pattern to match:
 \end{align*}
 To perform pattern matching, we apply the matching function at the level $0$ with $\rho = []$ :
 \begin{align*}
-    &\match{{(\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_3)}}})}}{{(\bracket{\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}}})}}{[]} \\
-   = \ &\match{{(\fun{a_1}{\fun{a_2}{(a_1, a_3)}})}}{{(\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}})}}{[]} \\
-   = \ &\match{{(\fun{a_2}{(a_1, a_3)})}}{{(\fun {x_2}{\hop{f(x_1)}})}}{[\rename{a_1}{x_1}]} \\
-   = \ &\match{{(a_1, a_3)}}{{(\hop{f(x_1)})}}{[\rename{a_1}{x_1},\rename{a_2}{x_2}]}
+    &\matche{{(\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_3)}}})}}{{(\bracket{\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}}})}}{[]}{0} \\
+   = \ &\matche{{(\fun{a_1}{\fun{a_2}{(a_1, a_3)}})}}{{(\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}})}}{[]}{1} \\
+   = \ &\matche{{(\fun{a_2}{(a_1, a_3)})}}{{(\fun {x_2}{\hop{f(x_1)}})}}{[\rename{a_1}{x_1}]}{1} \\
+   = \ &\matche{{(a_1, a_3)}}{{(\hop{f(x_1)})}}{[\rename{a_1}{x_1},\rename{a_2}{x_2}]}{1}
 \end{align*}
 To continue the process, we need to check the side condition for higher-order patterns $\renameapp{\rho}{(\FV{v^i} \cap \Domain{\rho})} \subset \{\vec{x}\}$ where $v^1 = (a_1, a_3)$, $ \rho = [\rename{a_1}{x_1},\rename{a_2}{x_2}]$, and $\vec{x} = x_1$. Since $\FV{v^1} = \{a_1, a_3 \}$ and $\Domain{\rho} = \{a_1, a_2 \}$ hold, we can conclude that the side condition is satisfied, and pattern match succeeds. While the value contains an irrelevant variable $a_3$, we do not have to worry about it.
 
@@ -435,8 +435,8 @@ The result shows that the higher-order pattern variable $f$ gets bound to a leve
 
 Let us consider another example by taking $\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_2)}}}$ as a value and the same pattern as before. We perform pattern matching as:
 \begin{align*}
-        &\match{{(\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_2)}}})}^0}{{(\bracket{\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}}})}^0}{[]} \\
-        = \ &\match{{(a_1, a_2)}^1}{{(\hop{f(x_1)})}^1}{\rho}
+        &\matche{{(\bracket{\fun{a_1}{\fun{a_2}{(a_1, a_2)}}})}}{{(\bracket{\fun {x_1}{\fun {x_2}{\hop{f(x_1)}}}})}}{[]}{0} \\
+        = \ &\matche{{(a_1, a_2)}}{{(\hop{f(x_1)})}}{\rho}{1}
 \end{align*}
 where $\rho = [\rename{a_1}{x_1},\rename{a_2}{x_2}]$. Then we have $\renameapp{\rho}{(\FV{(a_1,a_2)} \cap \Domain{\rho})} = \{ x_1, x_2 \}$ while $\{ \vec{x} \} = \{x_1 \}$, and this pattern matching fails.
 
