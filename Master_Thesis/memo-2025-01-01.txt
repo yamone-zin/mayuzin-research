@@ -1,0 +1,26 @@
+Memo (as of Jan. 1, 2025)
+
+* The fix operator is handled somewhat inconsistently.
+    reduction:  fix(\f.\x.e)v -> e [f->fix(\f.\x.e), x->v]
+    value:      fix   (fix(\f.\x.e) is not a value)
+
+    Progress Property doesn't hold.
+        fix (\f.\x.e) is neither a value or can be reduced.
+
+  To cope with the problem:
+  Solution 1) change the reduction rule for fix:
+    	      fix(\f.e) -> e [f->fix(\f.e)]
+  Solution 2) change the syntax for fix:
+              fix f.e is a new form of a term where f is a
+	      bound variable in this term.
+	      fix f.e is a value
+	      reduction:  (fix f.e)v -> e[f->fix f.e] v
+	 From the 'semantics' aspect (which determines this
+	 term *denotes* that function etc.), it's not ideal,
+	 but I think this works for your purpose.
+	 (In the call-by-value calculus, we usually
+	 have the syntax fix f.x.e  where f and x are bound
+	 variables.)
+
+	      
+  
