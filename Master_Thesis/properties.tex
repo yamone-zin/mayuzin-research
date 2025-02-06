@@ -83,7 +83,9 @@ We can prove the following lemma:
             \newline
             If $e_1 \longrightarrow^i {e_1}'$ then $\fix{e_1} \longrightarrow^i \fix{{e_1}'}$ is satisfied by \textsc{E-Fix}.
             \newline
-            If $e_1$ is a value then $\fix{e_1}$ is also a value.
+            If $e_1$ is a value and $i = 0$ then by Lemma \ref{canonical_forms}, $e_1 = \fun{a}{e_2}$, therefore, we can use \textsc{E-Fix-Red} to get $e' = [a \mapsto \fix{e_1}]e_2$ such that $ e \longrightarrow^0 e'$.
+            \newline
+            If $e_1$ is a value and $ i \geq 1$ then $\fix{e_1}$ is also a value.
             \newline
              \item Case \textsc{T-Code}: we assume $e = \bracket{e_1}$ and $\Gamma^{\geq 1} \vdash^{i+1} e_1 : t_1 $. 
              \newline
@@ -1054,30 +1056,6 @@ Theorem~\ref{preservation} establishes that the type of an expression remains co
                 By Lemma \ref{substitution} with (\ref{t2-4-2}), (\ref{t2-4-5}) and (\ref{t2-4-7}), $\Gamma \vdash^0 [a \mapsto e_2]e_0 : t$. 
                 
                 % We got the type of evaluated result and it is the same as before the evaluation so it's ok we don't need to use T-App.
-                \item Case \textsc{E-Fix-Beta}: $\app{(\fix{\fun{a}{\fun{b}{e_3}}})}{e_2} \longrightarrow^0 [ a \mapsto \fix{\fun{a}{\fun{b}{e_3}}}, b \mapsto e_2]e_3$.
-                 \newline
-                By (\ref{t2-4-1}),
-                \begin{align}
-                    \Gamma \vdash^0 \fix{\fun{a}{\fun{b}{e_3}}} : t_2 \to t \label{t2-4-9}
-                \end{align}
-                By \textsc{T-Fix} with (\ref{t2-4-9}), we can derive: 
-                \begin{align}
-                    \Gamma \vdash^0 \fun{a}{\fun{b}{e_3}} : (t_2 \to t) \to (t_2 \to t) \label{t2-4-10}
-                \end{align}
-                By \textsc{T-Fun} with (\ref{t2-4-10}), we can derive: 
-                \begin{align}
-                    \Gamma, a :^0 t_2 \to t \vdash^0 \fun{b}{e_3} : t_2 \to t \label{t2-4-11}
-                \end{align}
-                By \textsc{T-Fun} with (\ref{t2-4-11}), we can derive: 
-                \begin{align}
-                    \Gamma, a :^0 t_2 \to t, b :^0 t_2 \vdash^0 e_3 : t \label{t2-4-12}
-                \end{align}
-                And trivially,
-                \begin{align}
-                    [\ ] &\subseteq \free{t_2 \to t} - \free{\Gamma} \label{t2-4-13}\\
-                    [\ ] &\subseteq \free{t} - \free{\Gamma} \label{t2-4-14}
-                \end{align}
-                By Lemma \ref{extended_substitution} with ((\ref{t2-4-9}),(\ref{t2-4-2}) and (\ref{t2-4-13}),(\ref{t2-4-14})) and (\ref{t2-4-12}), $\Gamma \vdash^0 [ a \mapsto \fix{\fun{a}{\fun{b}{e_3}}}, b \mapsto e_2]e_3 : t$.
             \end{itemize}
              \item Case \textsc{T-Add}: $\Gamma \vdash^i \add{e_1}{e_2} : \Int $, then we obtain 
              \begin{align}
@@ -1123,7 +1101,25 @@ Theorem~\ref{preservation} establishes that the type of an expression remains co
             \begin{align}
                 \Gamma \vdash^i {e_1}' : t_1 \to t_1 \label{t2-12-3}
             \end{align}
-            We apply \textsc{T-Fix} with (\ref{t2-12-3})to get $\Gamma \vdash^i \fix{{e_1}'} : t_1 $.
+            We apply \textsc{T-Fix} with (\ref{t2-12-3}) to get $\Gamma \vdash^i \fix{{e_1}'} : t_1 $.
+            \item Case \textsc{E-Fix-Red}: as $\fix{(\fun{f}{e_2})} \longrightarrow^0 [f \mapsto \fix{(\fun{f}{e_2})}] e_2$.\\
+            By (\ref{t2-12-1}), 
+            \begin{align}
+                \Gamma \vdash^0 \fun{f}{e_2} : t_1 \to t_1  \label{t2-12-4}
+            \end{align}
+            By \textsc{T-Fix} with (\ref{t2-12-4}), we can derive 
+            \begin{align}
+                \Gamma \vdash^0 \fix{\fun{f}{e_2}} : t_1 \label{t2-12-7}
+            \end{align}
+            By \textsc{T-Fun} with (\ref{t2-12-4}), we can derive
+                \begin{align}
+                    \Gamma, f :^0 t_1 \vdash^0 e_2 : t_1 \label{t2-12-5}
+                \end{align}
+            So obviously, 
+            \begin{align}
+                [\ ] \subseteq \free{t_1} - \free{\Gamma} \label{t2-12-6}
+            \end{align}
+            By Lemma \ref{substitution} with (\ref{t2-12-7}), (\ref{t2-12-5}) and (\ref{t2-12-6}), then $\Gamma \vdash^0 [f \mapsto \fix{(\fun{f}{e_2})}] e_2 : t_1$.
             \end{itemize}
             \item Case \textsc{T-Pair}: $\Gamma \vdash^i \pair{e_1}{e_2} : \pair{t_1}{t_2} $, then we obtain 
              \begin{align}
