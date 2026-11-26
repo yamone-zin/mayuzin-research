@@ -48,3 +48,20 @@ Thumbs.db
 *.mov
 *.wmv
 
+# Environment / credentials / local AI-tool configuration
+.env
+.env.*
+.envrc
+!.env.example
+opencode.jsonc
+
+# OCaml build artifacts (regenerable; sources are what matters)
+*.cmi
+*.cmo
+Implementations/MSyntax
+Implementations/Mayusyntax
+Implementations/MayuzinSyntax
+Implementations/Mayutype
+Implementations/Mayuzin
+Implementations/Mayuzin1
+
